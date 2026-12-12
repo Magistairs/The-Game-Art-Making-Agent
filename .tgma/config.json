@@ -19,6 +19,10 @@
       "./tools/test.ps1"
     ]
   },
+  "sensitivePaths": [
+    "requirements.txt",
+    ".claude-plugin/**"
+  ],
   "claudePlan": "max5",
   "parallelism": 2,
   "maintenanceLanes": 1,
