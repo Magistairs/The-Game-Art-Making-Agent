@@ -2,7 +2,7 @@
 
 | Kind | Used | Why | Command |
 |---|---|---|---|
-| Unit | yes | declaration lint, post-processing scripts on fixtures | `pwsh -File tools/test.ps1` |
+| Unit | yes | declaration lint, post-processing scripts on fixtures | `./tools/test.ps1` (the only form agents may run) |
 | Integration | no | the processes are independent scripts; nothing to integrate yet | |
 | Real play tests | yes, as functional tests | a test project re-runs each unattended process and compares the output to a reference | playtester only |
 | Screenshots or captures | no | outputs are images already, compared directly | |
