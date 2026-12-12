@@ -5,9 +5,9 @@ claim below is an **estimate** unless a link says otherwise. No sales or user fi
 
 ## Target audience
 
-Solo developers using Claude Code without art skills, with or without gma, making 2D
+Solo developers using Claude Code without art skills, with or without tgma, making 2D
 games in a simple non-pixel style (flat shapes, vector, simple illustration). First users:
-the gma projects (Greenwood).
+the tgma projects (Greenwood).
 
 ## Comparable tools
 
@@ -49,12 +49,12 @@ this plugin); hosted credits; providers billed per use.
 ## What we do differently
 
 A machine-readable declaration per process (unattended or human, cost and keys, licence,
-styles, verification), so gma can choose; every asset committed with its recipe so it can
+styles, verification), so tgma can choose; every asset committed with its recipe so it can
 be made again.
 
 ## What this tool brings
 
-Replayable simple-2D art for agent-made games, choosable by gma, with no billing.
+Replayable simple-2D art for agent-made games, choosable by tgma, with no billing.
 
 ## Conclusions
 
