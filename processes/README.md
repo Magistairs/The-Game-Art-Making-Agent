@@ -9,7 +9,7 @@ The catalogue of art processes, one folder per process:
 
 ```
 processes/<id>/
-  process.json   the declaration, read by gma and by the craft skills
+  process.json   the declaration, read by tgma and by the craft skills
   SKILL.md       the skill: the recipe an agent follows
   scripts/       the process's own scripts (post-processing, checks)
 ```
