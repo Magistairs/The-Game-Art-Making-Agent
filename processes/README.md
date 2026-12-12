@@ -1,6 +1,8 @@
 # Processes
 
-The catalogue of art processes, one folder per process. It is empty for now.
+The catalogue of art processes, one folder per process:
+
+- [`code-drawn`](code-drawn/SKILL.md): art drawn by a committed Pillow script.
 
 ## Folder layout
 
