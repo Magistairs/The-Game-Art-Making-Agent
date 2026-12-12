@@ -1,5 +1,21 @@
 {
   "outline": "#3a2a1a",
   "gold": "#f2b632",
-  "shine": "#ffe08a"
+  "gold_shade": "#c8861e",
+  "gold_light": "#ffe08a",
+  "shine": "#ffe08a",
+  "skin": "#f4c28f",
+  "skin_shade": "#d8925f",
+  "skin_light": "#ffdcb4",
+  "hair": "#8a4a2a",
+  "hair_shade": "#62301c",
+  "hair_light": "#b06a3c",
+  "tunic": "#3f8a5c",
+  "tunic_shade": "#2a6245",
+  "tunic_light": "#64b07c",
+  "boot": "#7a5236",
+  "boot_shade": "#553722",
+  "boot_light": "#a0744e",
+  "shadow": "#00000050",
+  "glow": "#ffe08a60"
 }

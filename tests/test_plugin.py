@@ -18,6 +18,22 @@ class TestPlugin(unittest.TestCase):
     def test_processes_are_loaded_as_skills(self):
         self.assertIn("./processes/", manifest("plugin.json")["skills"])
 
+    def test_readme_install_commands_match_the_manifests(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        plugin = manifest("plugin.json")["name"]
+        marketplace = manifest("marketplace.json")["name"]
+        self.assertIn("claude plugin marketplace add Magistairs/The-Game-Art-Making-Agent", readme)
+        self.assertIn(f"claude plugin install {plugin}@{marketplace}", readme)
+
+    def test_no_external_tool_selects_the_code_drawn_process(self):
+        # The README example: the declarations alone must lead to this choice.
+        declarations = [
+            json.loads(path.read_text(encoding="utf-8"))
+            for path in (ROOT / "processes").glob("*/process.json")
+        ]
+        selected = [d["id"] for d in declarations if d["backend"] == "none"]
+        self.assertEqual(selected, ["code-drawn"])
+
 
 if __name__ == "__main__":
     unittest.main()
