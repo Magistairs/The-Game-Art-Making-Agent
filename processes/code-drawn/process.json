@@ -1,0 +1,14 @@
+{
+  "formatVersion": 1,
+  "id": "code-drawn",
+  "name": "Code-drawn art (Pillow)",
+  "assetKinds": ["sprites", "icons", "ui", "effects", "backgrounds"],
+  "styles": ["flat shapes", "vector", "simple illustration"],
+  "mode": "unattended",
+  "backend": "none",
+  "cost": "free",
+  "keys": [],
+  "outputLicence": "Belongs to the project: drawn by its own script, no third-party material.",
+  "verification": "Re-run scripts/draw.py with the committed drawing script and palette: with the same Pillow version the pixels are identical. Then look at it and compare it with the project's style document.",
+  "replay": "The drawing script next to its PNG (seed included if it uses randomness), the palette file it reads and the Pillow version."
+}
