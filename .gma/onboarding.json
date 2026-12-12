@@ -1,5 +1,5 @@
 {
-  "step": "plugins",
+  "step": "tickets",
   "done": [
     "name",
     "tools",
@@ -8,10 +8,14 @@
     "definition",
     "market",
     "tech",
-    "tests"
+    "tests",
+    "plugins",
+    "workflow",
+    "rules"
   ],
   "skipped": [
-    "voice"
+    "voice",
+    "byok-tools"
   ],
   "projectName": "The Game Art Making Agent",
   "repoName": "The-Game-Art-Making-Agent",
@@ -28,5 +32,6 @@
     "Final scope": "decided",
     "First milestone": "decided",
     "Test strategy": "decided"
-  }
+  },
+  "plugins": {}
 }
