@@ -93,8 +93,8 @@ renders better. Cost: fewer tools, some manual one-off renders excluded.
 
 ## First use
 
-A setup assistant skill: it writes the project's style document and palette file (the
-user's own style, no preset), checks which backends are available (agy installed or not)
+A setup assistant skill: it writes the project's style document and palette file (a JSON
+object of colour names to hex strings; the user's own style, no preset), checks which backends are available (agy installed or not)
 and says what each process needs, plans a coherent asset kit from the game design (each asset with its process), then
 produces a first asset. Cost: longer than a
 zero-config first asset; it lands after M1 (M1 proves the processes first).
@@ -118,7 +118,8 @@ Windows, like tgma. Scripts in pwsh or node.
 M1 — **Declaration format and two processes**. Proves pillar 1 (declared) and the
 choice: tgma can choose between two processes by reading their declarations.
 - In: the declaration format and its lint; two processes from Greenwood: code-drawn art
-  (free, unattended) and sprite generation through agy (best render, own quota); install
+  (free, unattended) and sprite generation through agy (best render, own quota; optional,
+  skipped when agy is missing or out of quota); install
   instructions.
 - Out: the setup assistant, other processes, post-processing beyond what the two need.
 

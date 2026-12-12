@@ -1,4 +1,5 @@
 {
+  "formatVersion": 1,
   "id": "cost-per-use",
   "name": "Fixture billed per use",
   "assetKinds": ["icons"],
