@@ -52,7 +52,7 @@ def frame(palette, i, blobs, puffs, sparks):
             disc(pen, x - r * 0.25, y - r * 0.3, r * 0.55, rgba(palette["smoke_light"], alpha))
 
     # Fireball: blobs grow fast then shrink; colour cools from the core outwards.
-    grow = math.sin(min(t / 0.7, 1) * math.pi) if t < 0.7 else 0
+    grow = math.sin(t / 0.7 * math.pi) if t < 0.7 else 0
     if grow > 0:
         layers = [("ember", 1.0), ("fire", 0.78), ("hot", 0.55)]
         if t < 0.45:
