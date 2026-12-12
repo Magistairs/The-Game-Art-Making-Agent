@@ -1,4 +1,5 @@
 {
+  "formatVersion": 1,
   "id": "code-drawn",
   "name": "Code-drawn art (Pillow)",
   "assetKinds": ["sprites", "icons", "ui", "effects", "backgrounds"],

@@ -1,3 +1,4 @@
+import hashlib
 import subprocess
 import sys
 import tempfile
@@ -9,6 +10,8 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 RUNNER = ROOT / "processes" / "code-drawn" / "scripts" / "draw.py"
 EXAMPLE = ROOT / "tests" / "fixtures" / "code-drawn"
+# The reference of the example: update it only when coin.py, palette.json or Pillow changes.
+COIN_PIXELS_SHA256 = "0ba8f7deaac124a00ef197071e1a49e11459df8d19c816865c01ba28d3b289f6"
 
 
 def draw_example(output):
@@ -31,15 +34,13 @@ class TestCodeDrawn(unittest.TestCase):
                          (self.folder / "second.png").read_bytes())
 
     def test_example_matches_the_reference(self):
-        reference = EXAMPLE / "coin.png"
-        if not reference.is_file():
-            self.skipTest(f"{reference} not generated yet: run {EXAMPLE / 'coin.py'}")
         draw_example(self.folder / "coin.png")
         # Pixels, not bytes: the PNG compression may differ between OSes.
-        with Image.open(self.folder / "coin.png") as drawn, Image.open(reference) as expected:
-            self.assertEqual((drawn.format, drawn.mode, drawn.size),
-                             (expected.format, expected.mode, expected.size))
-            self.assertEqual(drawn.tobytes(), expected.tobytes())
+        with Image.open(self.folder / "coin.png") as drawn:
+            self.assertEqual(
+                (drawn.format, drawn.mode, drawn.size,
+                 hashlib.sha256(drawn.tobytes()).hexdigest()),
+                ("PNG", "RGBA", (64, 64), COIN_PIXELS_SHA256))
 
 
 if __name__ == "__main__":
