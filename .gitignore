@@ -1,4 +1,4 @@
-.gma/state/
+.tgma/state/
 node_modules/
 .venv/
 __pycache__/

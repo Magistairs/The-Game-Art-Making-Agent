@@ -76,7 +76,7 @@ Stop, with no retry and no fallback, when:
 - the run ends and there is no new image file at `<asset folder>/<name>.png`.
 
 Report which of these happened, with agy's error message but no account detail, and say
-that gma (or the user) should pick another process, such as the code-drawn one. Do not
+that tgma (or the user) should pick another process, such as the code-drawn one. Do not
 commit a sprite.
 
 ## 5. Commit and check
