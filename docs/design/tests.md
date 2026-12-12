@@ -14,4 +14,11 @@ Unit tests run on every PR (`toolchain.test`). GitHub Actions also runs them on 
 push to `main`, on Linux and Windows with Python 3.10 and 3.14
 (`.github/workflows/test.yml`). Functional runs of the processes run in the
 playtester only. Processes with a human or agy step are checked by the playtester or the
-human, never in a PR.
+human, never in a PR: no test or CI job calls agy.
+
+## Image outputs in unit tests
+
+Agents cannot commit binary files, so no test compares against a committed PNG. A test
+renders its fixture into a temporary folder and compares the SHA-256 of the raw pixels
+(`image.tobytes()`, plus size and mode) with a hash kept as text in the repository. A
+missing reference fails the test: a test never skips.

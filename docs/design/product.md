@@ -124,11 +124,7 @@ choice: gma can choose between two processes by reading their declarations.
 
 ## Test strategy
 
-| Kind | Used | Why | Command |
-|---|---|---|---|
-| Unit | yes | declaration lint, post-processing scripts on fixtures | `toolchain.test` |
-| Functional | yes | a test project runs each unattended process and compares the output to a reference | playtester only, never per PR |
-| Human / agy processes | yes | checked by the playtester or the human, never in a PR | none |
+See [tests.md](tests.md).
 
 ## Invariants
 
