@@ -13,6 +13,7 @@ allowed. A list holds no duplicate. A text field is never empty.
 
 | Field | Type | Definition |
 |---|---|---|
+| `formatVersion` | integer | Version of this declaration format that the file follows: `1`. It is bumped when a field is removed, renamed or made stricter. |
 | `id` | string | Identifier of the process, the same as its folder name `processes/<id>/`. Matches `^[a-z0-9]+(-[a-z0-9]+)*$`. |
 | `name` | string | Name shown to the user. |
 | `assetKinds` | list of strings | What the process makes, at least one of `sprites`, `icons`, `ui`, `effects`, `backgrounds`. |
@@ -31,6 +32,7 @@ An illustrative process, not one of the catalogue:
 
 ```json
 {
+  "formatVersion": 1,
   "id": "example-icons",
   "name": "Example code-drawn icons",
   "assetKinds": ["icons", "ui"],
