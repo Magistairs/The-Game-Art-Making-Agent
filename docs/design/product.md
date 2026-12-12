@@ -90,7 +90,7 @@ tgma (or the user) chooses; the agent then calls the chosen process's skill.
 Built so far (M1):
 - `code-drawn`: the agent writes a drawing script `draw(palette)` committed next to its
   PNG; `scripts/draw.py` runs it with the project's palette file. Unattended, free,
-  byte-identical on re-run with the same Pillow version.
+  pixel-identical on re-run with the same Pillow version.
 - `agy-sprite`: the agent writes a prompt file (`<name>.prompt.md`) next to the sprite
   and runs `agy -p` headless. Unattended, subscription quota, optional (see
   [decisions.md](decisions.md)); same style on re-run, not the same pixels. It stops with
@@ -147,7 +147,7 @@ choice: tgma can choose between two processes by reading their declarations.
 | Kind | Used | Why | Command |
 |---|---|---|---|
 | Unit | yes | declaration lint, post-processing scripts on fixtures | `toolchain.test` |
-| Functional | yes | a test project runs each unattended process and compares the output to a reference | playtester only, never per PR |
+| Functional | yes | a test project runs each unattended process with a deterministic output (today `code-drawn`) and compares it to a reference | playtester only, never per PR |
 | Human / agy processes | yes | checked by the playtester or the human, never in a PR | none |
 
 ## Balance
@@ -155,8 +155,8 @@ choice: tgma can choose between two processes by reading their declarations.
 - **Option set**: the processes a project chooses between, today `code-drawn` and
   `agy-sprite` (both make sprites).
 - **Meant to differ**: by design they are not equivalent. `code-drawn` is free, always
-  available and pixel-identical on re-run; `agy-sprite` aims at the better render, costs
-  subscription quota and is optional. Each must win in its own situation: a project
+  available and pixel-identical on re-run with the same Pillow version; `agy-sprite` aims at
+  the better render, costs subscription quota and is optional. Each must win in its own situation: a project
   without agy, or needing exact replays, picks `code-drawn`; a project with agy that wants
   richer sprites picks `agy-sprite`.
 - **Metric**: open choice for the human. Placeholder: for the same sprite brief, the human
