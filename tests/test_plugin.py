@@ -18,6 +18,12 @@ class TestPlugin(unittest.TestCase):
     def test_processes_are_loaded_as_skills(self):
         self.assertIn("./processes/", manifest("plugin.json")["skills"])
 
+    def test_agy_sprite_links_to_readme_process_requirements(self):
+        skill = (ROOT / "processes/agy-sprite/SKILL.md").read_text(encoding="utf-8")
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("](../../README.md#what-each-process-needs)", skill)
+        self.assertIn("\n## What each process needs\n", readme)
+
     def test_readme_install_commands_match_the_manifests(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         plugin = manifest("plugin.json")["name"]

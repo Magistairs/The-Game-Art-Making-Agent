@@ -34,7 +34,7 @@ pip install pillow
 Windows (PowerShell), after installing Python from [python.org](https://www.python.org/downloads/):
 
 ```powershell
-python -m venv .venv
+py -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install pillow
 ```
@@ -73,6 +73,20 @@ decide between the two, since both are `unattended`.
 Then ask Claude to use the chosen process, or call its skill: `/tgma-art:code-drawn` or
 `/tgma-art:agy-sprite`. Both need your project's own style document and palette file: the
 plugin has no default style.
+
+## What each process needs
+
+**`code-drawn`**: Python 3.10+ and Pillow (see [Prerequisites](#prerequisites)). Nothing else: it
+is free and uses no external tool.
+
+**`agy-sprite`** (optional): `agy`, the Antigravity CLI, on your PATH. It uses agy's own quota.
+To add it:
+
+1. Install agy and sign in, as [antigravity.google](https://antigravity.google) explains.
+2. In a new terminal, check that it is found: `command -v agy` on Linux, `Get-Command agy` on
+   Windows.
+
+Without agy, tgma uses `code-drawn`.
 
 ## Examples
 
