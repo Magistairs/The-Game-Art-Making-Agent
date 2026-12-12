@@ -1,0 +1,14 @@
+{
+  "formatVersion": 2,
+  "id": "wrong-version",
+  "name": "Fixture of another format version",
+  "assetKinds": ["icons"],
+  "styles": ["flat shapes"],
+  "mode": "unattended",
+  "backend": "none",
+  "cost": "free",
+  "keys": [],
+  "outputLicence": "CC0-1.0",
+  "verification": "A check script.",
+  "replay": "The drawing script and its seed."
+}

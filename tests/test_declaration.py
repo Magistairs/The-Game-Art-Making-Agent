@@ -6,8 +6,13 @@ from pathlib import Path
 from tools.lint_declarations import check
 
 ROOT = Path(__file__).resolve().parents[1]
-FIELDS = ["id", "name", "assetKinds", "styles", "mode", "backend", "cost", "keys",
-          "outputLicence", "verification", "replay"]
+FIELDS = ["formatVersion", "id", "name", "assetKinds", "styles", "mode", "backend", "cost",
+          "keys", "outputLicence", "verification", "replay"]
+ENUMS = {
+    "assetKinds": {"sprites", "icons", "ui", "effects", "backgrounds"},
+    "mode": {"unattended", "human-step"},
+    "cost": {"free", "subscription-quota"},
+}
 
 
 def doc():
@@ -28,12 +33,7 @@ def rows():
 class TestDeclaration(unittest.TestCase):
     def test_doc_defines_each_field(self):
         self.assertEqual(list(rows()), FIELDS)
-        for field, values in {
-            "assetKinds": ["sprites", "icons", "ui", "effects", "backgrounds"],
-            "mode": ["unattended", "human-step"],
-            "backend": ["none", "agy"],
-            "cost": ["free", "subscription-quota"],
-        }.items():
+        for field, values in {**ENUMS, "backend": {"none", "agy"}}.items():
             for value in values:
                 self.assertIn(f"`{value}`", rows()[field][1])
 
@@ -43,12 +43,20 @@ class TestDeclaration(unittest.TestCase):
         self.assertIs(schema()["additionalProperties"], False)
         for field, rule in schema()["properties"].items():
             kind, text = rows()[field]
-            self.assertEqual(kind, {"string": "string", "array": "list of strings"}[rule["type"]], field)
+            names = {"integer": "integer", "string": "string", "array": "list of strings"}
+            self.assertEqual(kind, names[rule["type"]], field)
             item = rule.get("items", rule)
             for value in item.get("enum", []):
                 self.assertIn(f"`{value}`", text, field)
+            if "const" in item:
+                self.assertIn(f"`{item['const']}`", text, field)
             if "pattern" in item:
                 self.assertIn(f"`{item['pattern']}`", text, field)
+
+    def test_schema_enums_are_exact(self):
+        items = {field: rule.get("items", rule) for field, rule in schema()["properties"].items()}
+        found = {field: set(item["enum"]) for field, item in items.items() if "enum" in item}
+        self.assertEqual(found, ENUMS)
 
     def test_doc_example_is_valid(self):
         examples = re.findall(r"^```json\n(.*?)^```", doc(), re.MULTILINE | re.DOTALL)
