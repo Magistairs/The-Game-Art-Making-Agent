@@ -44,7 +44,7 @@ If PowerShell refuses to run the activation script, use `.venv\Scripts\activate.
 
 Start `claude` from the terminal where the environment is active, so that the processes find
 Pillow. Do not commit `.venv/`. To get identical pixels when you re-run a code-drawn asset,
-keep the same Pillow version.
+keep the same Pillow version (pin it in your project's requirements).
 
 ## Install
 
