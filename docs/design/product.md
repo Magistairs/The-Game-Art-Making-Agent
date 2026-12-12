@@ -39,8 +39,8 @@ plugins), mechanism in #1208.
 ## Audience
 
 Broad from the start: any solo developer using Claude Code who has no art skills, with or
-without tgma. The first users are the tgma projects (Greenwood, Orbis), which prove the
-processes. A broad audience from M1 means install instructions and Linux + Windows support
+without tgma. The first users are the tgma games Breakthru and Greenwood, which adopt the
+processes and prove them in real use. A broad audience from M1 means install instructions and Linux + Windows support
 are part of every process, not polish for later.
 
 ## Core loop
@@ -74,11 +74,28 @@ Anti-pillars:
 ## Interface
 
 One folder per process, `processes/<id>/`, holding:
-- the declaration (`process.json`, read by tgma and by the craft skills);
-- the skill (the recipe an agent follows);
+- the declaration (`process.json`, read by tgma and by the craft skills); its fields are
+  defined in [docs/declaration.md](../declaration.md) and
+  `processes/declaration.schema.json` (`formatVersion` 1);
+- the skill (`SKILL.md`, the recipe an agent follows);
 - its scripts (post-processing, checks), owned by the process.
 
+The plugin manifest (`.claude-plugin/plugin.json`, plugin `tgma-art`) lists `./processes/`
+as its skills folder, so each process is a skill named `tgma-art:<id>`; a new process
+needs no manifest change. `tools/lint_declarations.py` checks every declaration, and the
+unit tests run it.
+
 tgma (or the user) chooses; the agent then calls the chosen process's skill.
+
+Built so far (M1):
+- `code-drawn`: the agent writes a drawing script `draw(palette)` committed next to its
+  PNG; `scripts/draw.py` runs it with the project's palette file. Unattended, free,
+  pixel-identical on re-run with the same Pillow version.
+- `agy-sprite`: the agent writes a prompt file (`<name>.prompt.md`) next to the sprite
+  and runs `agy -p` headless. Unattended, subscription quota, optional (see
+  [decisions.md](decisions.md)); same style on re-run, not the same pixels. It stops with
+  no fallback when agy is missing, fails or writes no image. Not verified yet: that a
+  headless agy run writes an image file.
 
 ## Main features and trade-off
 
@@ -102,7 +119,9 @@ zero-config first asset; it lands after M1 (M1 proves the processes first).
 ## Platforms
 
 Distribution: `claude-plugin` (a marketplace entry in this repository). Linux and
-Windows, like tgma. Scripts in pwsh or node.
+Windows, like tgma. Process scripts in Python with Pillow (see [stack.md](stack.md));
+toolchain wrappers (`tools/install.ps1`, `tools/test.ps1`) in pwsh. Unit tests run on
+Linux and Windows in GitHub Actions.
 
 ## Final scope
 
@@ -128,8 +147,25 @@ choice: tgma can choose between two processes by reading their declarations.
 | Kind | Used | Why | Command |
 |---|---|---|---|
 | Unit | yes | declaration lint, post-processing scripts on fixtures | `toolchain.test` |
-| Functional | yes | a test project runs each unattended process and compares the output to a reference | playtester only, never per PR |
+| Functional | yes | a test project runs each unattended process with a deterministic output (today `code-drawn`) and compares it to a reference | playtester only, never per PR |
 | Human / agy processes | yes | checked by the playtester or the human, never in a PR | none |
+
+## Balance
+
+- **Option set**: the processes a project chooses between, today `code-drawn` and
+  `agy-sprite` (both make sprites).
+- **Meant to differ**: by design they are not equivalent. `code-drawn` is free, always
+  available and pixel-identical on re-run with the same Pillow version; `agy-sprite` aims at
+  the better render, costs subscription quota and is optional. Each must win in its own situation: a project
+  without agy, or needing exact replays, picks `code-drawn`; a project with agy that wants
+  richer sprites picks `agy-sprite`.
+- **Metric**: open choice for the human. Placeholder: for the same sprite brief, the human
+  or the playtester judges whether each output matches the project's style document at
+  display size.
+- **Scenario**: open choice for the human. Placeholder: one sprite brief from a test
+  project's style document, run through each process.
+- **Tolerance**: open choice for the human. Placeholder: none set; a process whose output
+  never matches the style document in that scenario is reported.
 
 ## Invariants
 
@@ -154,3 +190,6 @@ for simple non-pixel 2D.
 - Replayable over best render (above).
 - Broad audience from M1: install docs and two OSes cost time before the processes are
   proven.
+- agy-sprite unattended and optional (see [decisions.md](decisions.md)): no human step,
+  but no test, CI or playtester run can rely on it, so its output is only checked when
+  agy is available.

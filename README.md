@@ -25,4 +25,5 @@ Re-draw one from its folder, for example `examples/potion/`:
 python ../../processes/code-drawn/scripts/draw.py potion.py palette.json potion.png
 ```
 
-Status: started; the first processes come from the Greenwood test project.
+Status: started; the first processes come from the Greenwood game, and Breakthru and
+Greenwood are their first users.
