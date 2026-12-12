@@ -1,6 +1,6 @@
 # Processes
 
-The catalogue of art processes, one folder per process. It is empty for now.
+The catalogue of art processes, one folder per process.
 
 ## Folder layout
 

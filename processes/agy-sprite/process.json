@@ -1,0 +1,13 @@
+{
+  "id": "agy-sprite",
+  "name": "Sprite generated with agy",
+  "assetKinds": ["sprites"],
+  "styles": ["any non-pixel 2D style the project's style document describes"],
+  "mode": "human-step",
+  "backend": "agy",
+  "cost": "subscription-quota",
+  "keys": [],
+  "outputLicence": "Google's terms for Antigravity apply to the generated images: check the current terms before publishing them.",
+  "verification": "By the human or the playtester, never in a PR: they look at the committed sprite next to the style document, the palette and the other sprites, at its display size.",
+  "replay": "The exact prompt, with its reference images, committed next to the sprite. A new run gives the same style, not the same pixels."
+}
