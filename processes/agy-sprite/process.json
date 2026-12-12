@@ -1,9 +1,10 @@
 {
+  "formatVersion": 1,
   "id": "agy-sprite",
   "name": "Sprite generated with agy",
   "assetKinds": ["sprites"],
   "styles": ["any non-pixel 2D style the project's style document describes"],
-  "mode": "human-step",
+  "mode": "unattended",
   "backend": "agy",
   "cost": "subscription-quota",
   "keys": [],
