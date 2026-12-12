@@ -26,8 +26,8 @@ shapes, vector, simple illustration; not pixel art): sprites, icons, UI, effects
 backgrounds. Each process ships a **declaration** that says how it meets
 the criteria of [The Game Making Agent](https://github.com/Magistairs/The-Game-Making-Agent)
 (unattended-safe or human step, cost and API keys, licence of the output, styles covered,
-how the output is verified), so a gma project can choose between processes by reading
-them. It works without gma too.
+how the output is verified), so a tgma project can choose between processes by reading
+them. It works without tgma too.
 
 Why use it: a solo developer with agents gets art that can be **made again in the same
 style**, from a recipe committed with the asset, instead of one-off generations that
@@ -39,13 +39,13 @@ plugins), mechanism in #1208.
 ## Audience
 
 Broad from the start: any solo developer using Claude Code who has no art skills, with or
-without gma. The first users are the gma projects (Greenwood, Orbis), which prove the
+without tgma. The first users are the tgma projects (Greenwood, Orbis), which prove the
 processes. A broad audience from M1 means install instructions and Linux + Windows support
 are part of every process, not polish for later.
 
 ## Core loop
 
-- **Per project**: choose one or more processes by their declarations (gma's craft
+- **Per project**: choose one or more processes by their declarations (tgma's craft
   skills or the user do this), and record the choice in the project's design docs.
 - **Per asset** (every few minutes): run the chosen process (an agent, or the human for a
   human step), then verify the output against the project's coherence contract.
@@ -60,7 +60,7 @@ Pillars (each checkable):
 2. **Replayable**: every produced asset is committed with the prompt or script that made
    it, and running it again gives an asset in the same style (checked by the process's own
    verification).
-3. **Works without gma**: every process runs in a project that has no `.gma/`.
+3. **Works without tgma**: every process runs in a project that has no `.tgma/`.
 
 Anti-pillars:
 1. **No preset**: no default style, grid, palette or art direction. Each project defines
@@ -74,7 +74,7 @@ Anti-pillars:
 ## Interface
 
 One folder per process, `processes/<id>/`, holding:
-- the declaration (`process.json`, read by gma and by the craft skills); its fields are
+- the declaration (`process.json`, read by tgma and by the craft skills); its fields are
   defined in [docs/declaration.md](../declaration.md) and
   `processes/declaration.schema.json` (`formatVersion` 1);
 - the skill (`SKILL.md`, the recipe an agent follows);
@@ -85,7 +85,7 @@ as its skills folder, so each process is a skill named `tgma-art:<id>`; a new pr
 needs no manifest change. `tools/lint_declarations.py` checks every declaration, and the
 unit tests run it.
 
-gma (or the user) chooses; the agent then calls the chosen process's skill.
+tgma (or the user) chooses; the agent then calls the chosen process's skill.
 
 Built so far (M1):
 - `code-drawn`: the agent writes a drawing script `draw(palette)` committed next to its
@@ -119,7 +119,7 @@ zero-config first asset; it lands after M1 (M1 proves the processes first).
 ## Platforms
 
 Distribution: `claude-plugin` (a marketplace entry in this repository). Linux and
-Windows, like gma. Process scripts in Python with Pillow (see [stack.md](stack.md));
+Windows, like tgma. Process scripts in Python with Pillow (see [stack.md](stack.md));
 toolchain wrappers (`tools/install.ps1`, `tools/test.ps1`) in pwsh. Unit tests run on
 Linux and Windows in GitHub Actions.
 
@@ -135,7 +135,7 @@ Linux and Windows in GitHub Actions.
 ## First milestone
 
 M1 — **Declaration format and two processes**. Proves pillar 1 (declared) and the
-choice: gma can choose between two processes by reading their declarations.
+choice: tgma can choose between two processes by reading their declarations.
 - In: the declaration format and its lint; two processes from Greenwood: code-drawn art
   (free, unattended) and sprite generation through agy (best render, own quota; optional,
   skipped when agy is missing or out of quota); install
@@ -174,9 +174,9 @@ choice: gma can choose between two processes by reading their declarations.
 
 ## Non-goals
 
-- Choosing for the project: the choice belongs to gma or the user; this plugin only
+- Choosing for the project: the choice belongs to tgma or the user; this plugin only
   declares.
-- Teaching art direction: that is gma's `art` skill.
+- Teaching art direction: that is tgma's `art` skill.
 - Pixel art: left to dedicated tools (see [market.md](market.md)).
 
 ## Comparable tools
