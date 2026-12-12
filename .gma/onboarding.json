@@ -1,0 +1,40 @@
+{
+  "step": "done",
+  "done": [
+    "name",
+    "tools",
+    "language",
+    "repository",
+    "definition",
+    "market",
+    "tech",
+    "tests",
+    "plugins",
+    "workflow",
+    "rules",
+    "tickets",
+    "runner",
+    "tray"
+  ],
+  "skipped": [
+    "voice",
+    "byok-tools"
+  ],
+  "projectName": "The Game Art Making Agent",
+  "repoName": "The-Game-Art-Making-Agent",
+  "topics": {
+    "Pitch": "decided",
+    "Comparable tools": "decided",
+    "Audience": "decided",
+    "Core loop": "decided",
+    "Pillars and anti-pillars": "decided",
+    "Interface": "decided",
+    "Main features and trade-off": "decided",
+    "First use": "decided",
+    "Platforms": "decided",
+    "Final scope": "decided",
+    "First milestone": "decided",
+    "Test strategy": "decided"
+  },
+  "plugins": {}
+}
