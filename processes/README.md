@@ -14,5 +14,5 @@ processes/<id>/
 ## How Claude Code loads the skills
 
 `.claude-plugin/plugin.json` lists this folder in its `skills` entry (`./processes/`), so
-Claude Code loads each `processes/<id>/SKILL.md` as a skill. A new process needs no change
-to the manifest: add its folder.
+Claude Code loads each `processes/<id>/SKILL.md` as a skill, shown as `tgma-art:<id>`. A new
+process needs no change to the manifest: add its folder.

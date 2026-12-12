@@ -12,7 +12,8 @@ def manifest(name):
 class TestPlugin(unittest.TestCase):
     def test_manifests_name_the_same_plugin(self):
         names = [entry["name"] for entry in manifest("marketplace.json")["plugins"]]
-        self.assertEqual(names, [manifest("plugin.json")["name"]])
+        self.assertEqual(manifest("plugin.json")["name"], "tgma-art")
+        self.assertEqual(names, ["tgma-art"])
 
     def test_processes_are_loaded_as_skills(self):
         self.assertIn("./processes/", manifest("plugin.json")["skills"])
