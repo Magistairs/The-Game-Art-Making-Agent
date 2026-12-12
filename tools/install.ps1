@@ -8,5 +8,5 @@ if (-not (Test-Path $venv)) {
     if ($LASTEXITCODE -ne 0) { throw "venv creation failed (on Debian/Ubuntu: apt install python3-venv)" }
 }
 $vpy = if ($IsWindows) { Join-Path $venv 'Scripts/python.exe' } else { Join-Path $venv 'bin/python' }
-& $vpy -m pip install --require-hashes --no-deps -r (Join-Path $root 'requirements.txt')
+& $vpy -m pip install --require-hashes --no-deps --only-binary ':all:' -r (Join-Path $root 'requirements.txt')
 if ($LASTEXITCODE -ne 0) { throw "pip install failed" }
