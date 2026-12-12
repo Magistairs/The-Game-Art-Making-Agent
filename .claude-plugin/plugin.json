@@ -1,0 +1,7 @@
+{
+  "name": "game-art",
+  "description": "Replayable processes to make simple 2D game art, each with a declaration that says how it can be used.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "skills": ["./processes/"]
+}
