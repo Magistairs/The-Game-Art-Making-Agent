@@ -9,6 +9,10 @@ draft 2020-12).
 The file is one JSON object in UTF-8. Every field is required, and no other field is
 allowed. A list holds no duplicate. A text field is never empty.
 
+`python3 tools/lint_declarations.py` checks every process folder: one line per error, and a
+non-zero exit code on any. A folder without `process.json` is an error. The unit tests run
+it, so an invalid declaration fails them.
+
 ## Fields
 
 | Field | Type | Definition |
