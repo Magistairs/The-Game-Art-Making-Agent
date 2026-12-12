@@ -39,8 +39,8 @@ plugins), mechanism in #1208.
 ## Audience
 
 Broad from the start: any solo developer using Claude Code who has no art skills, with or
-without tgma. The first users are the tgma projects (Greenwood, Orbis), which prove the
-processes. A broad audience from M1 means install instructions and Linux + Windows support
+without tgma. The first users are the tgma games Breakthru and Greenwood, which adopt the
+processes and prove them in real use. A broad audience from M1 means install instructions and Linux + Windows support
 are part of every process, not polish for later.
 
 ## Core loop
