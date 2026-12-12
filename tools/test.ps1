@@ -1,3 +1,4 @@
+#!/usr/bin/env pwsh
 # Runs the unit tests (unittest) with the .venv Python. Fails with a non-zero exit code.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
