@@ -16,7 +16,7 @@
     "serve": null,
     "play": null,
     "allow": [
-      "pwsh -File tools/test.ps1"
+      "./tools/test.ps1"
     ]
   },
   "claudePlan": "max5",
