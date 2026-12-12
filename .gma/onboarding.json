@@ -1,12 +1,14 @@
 {
-  "step": "tech",
+  "step": "plugins",
   "done": [
     "name",
     "tools",
     "language",
     "repository",
     "definition",
-    "market"
+    "market",
+    "tech",
+    "tests"
   ],
   "skipped": [
     "voice"
