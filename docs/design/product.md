@@ -1,6 +1,6 @@
 # The Game Art Making Agent — product design
 
-Current milestone: M1 — Declaration format and two processes
+Current milestone: to be proposed for phase production
 
 ## Design status
 
@@ -141,6 +141,14 @@ choice: tgma can choose between two processes by reading their declarations.
   skipped when agy is missing or out of quota); install
   instructions.
 - Out: the setup assistant, other processes, post-processing beyond what the two need.
+
+### Exit criteria
+
+- [ ] `pwsh -File tools/test.ps1` fails (non-zero exit) when a process declaration lacks a required field, and passes on `main`.
+- [ ] `processes/` holds 2 processes, each with a declaration the lint accepts.
+- [ ] Running the code-drawn process twice with the same inputs gives byte-identical PNG files.
+- [ ] `claude plugin marketplace add` of this repository then `claude plugin install` lists the 2 process skills (yes/no).
+- [ ] Given the constraint "no external tool" (`backend: none`), reading only the two declarations selects the code-drawn process (yes/no, written in the README example).
 
 ## Test strategy
 
