@@ -109,5 +109,6 @@
   },
   "routing": {
     "mode": "volume"
-  }
+  },
+  "isolation": "this-machine"
 }
