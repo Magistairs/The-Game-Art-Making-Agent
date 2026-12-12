@@ -1,7 +1,7 @@
 # Process declaration
 
-Each process declares how it meets the gma criteria in `processes/<id>/process.json`, so
-gma, a craft skill or the user can choose between processes by reading these files. The
+Each process declares how it meets the tgma criteria in `processes/<id>/process.json`, so
+tgma, a craft skill or the user can choose between processes by reading these files. The
 same format is described for machines by
 [`processes/declaration.schema.json`](../processes/declaration.schema.json) (JSON Schema,
 draft 2020-12).
