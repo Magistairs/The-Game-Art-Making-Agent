@@ -50,13 +50,72 @@ def draw(palette):
 Rules:
 - Define `draw(palette)` and return the image. Do not save it: the runner does.
 - Draw with `PIL.ImageDraw`. Take every colour from `palette` by name: no colour in the
-  script. If a colour is missing, ask before adding it to the palette file.
+  script. If a colour is missing, ask before adding it to the palette file, or stop and
+  report the missing names when unattended.
 - Same inputs, same pixels: no clock, network or environment value. For randomness, use
   `random.Random(<constant>)`, never the unseeded `random` functions.
 - Import only the standard library and Pillow. Use `pathlib` for paths and no shell call,
   so that the script runs on Linux and Windows.
 - In the docstring, keep the re-run command and the Pillow version
   (`python3 -c "import PIL; print(PIL.__version__)"`).
+
+## Techniques
+
+For an outlined, shaded sprite, one hand-placed shade and the same line width everywhere
+look unfinished. Draw each part as a mask and compute its lines and shading from that mask:
+it costs no more per part. The values below are for the 64x64 example, in drawing pixels (`SCALE` times the
+output); adapt them to the asset and the style document, which wins over these techniques.
+
+- **Parts as masks.** One `L` image per part (head, arm, boot), filled with 255 by
+  `ImageDraw`. List the parts from back to front, then paint each through its mask.
+- **Two line widths.** The silhouette outline is thicker than the inner lines. Compute it
+  from the union of the masks (`ImageChops.lighter`), grown with `ImageFilter.MaxFilter`,
+  and paint it first. The inner line of a part is its mask minus `MinFilter` of it. Leave a
+  margin of at least the outline width around the drawing.
+- **Cel shading.** The shade band is the mask minus its copy moved towards the light; the
+  light band, narrower, is the mask minus its copy moved away from it. Keep one light
+  direction for the whole project. Use a smaller depth for thin parts, or the shade covers
+  them, and keep both depths above the inner line width, which hides them otherwise.
+- **Translucent colours** (shadows, glow) go on their own layer, composited with
+  `alpha_composite`: painting them straight on the image replaces its pixels instead of
+  blending. Leave a glowing part out of the silhouette outline.
+- **Flat details** (eyes, glints) get no line and no shading.
+
+```python
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
+
+def mask(shape, box, **options):  # mask("ellipse", (64, 32, 192, 146))
+    image = Image.new("L", (SIZE * SCALE, SIZE * SCALE))
+    getattr(ImageDraw.Draw(image), shape)(box, fill=255, **options)
+    return image
+
+def band(part, offset):
+    moved = Image.new("L", part.size)
+    moved.paste(part, (offset, offset))  # not ImageChops.offset, which wraps around
+    return ImageChops.subtract(part, moved)
+
+# Silhouette outline, before the parts. OUTLINE = 8
+union = masks[0]
+for part in masks[1:]:
+    union = ImageChops.lighter(union, part)
+image.paste(palette["outline"], mask=union.filter(ImageFilter.MaxFilter(2 * OUTLINE + 1)))
+
+# Each part, light from the top left. INNER = 4; depth = 20, or 12 for a thin part
+image.paste(palette["skin"], mask=part)
+image.paste(palette["skin_shade"], mask=band(part, -depth))  # bottom right
+image.paste(palette["skin_light"], mask=band(part, depth // 2))  # top left
+inner = ImageChops.subtract(part, part.filter(ImageFilter.MinFilter(2 * INNER + 1)))
+image.paste(palette["outline"], mask=inner)
+
+# A translucent colour: a ground shadow goes before the silhouette, a glow after the parts
+layer = Image.new("RGBA", image.size)
+layer.paste(palette["shadow"], mask=mask("ellipse", (52, 218, 204, 250)))
+image.alpha_composite(layer)
+```
+
+Shade and light colours are palette entries too (here `skin_shade` and `skin_light`): do not
+compute them in the script. A complete character drawn this way is in
+`${CLAUDE_PLUGIN_ROOT}/tests/fixtures/code-drawn/character.py`.
 
 ## Run and re-run
 
@@ -66,8 +125,16 @@ On Windows, use `python` instead of `python3`.
 python3 "${CLAUDE_PLUGIN_ROOT}/processes/code-drawn/scripts/draw.py" <script.py> <palette.json> <output.png>
 ```
 
-Look at the PNG and compare it with the style document; fix the script and run again until
-it matches. Commit the script and the PNG together.
+After each run, look at the PNG, enlarged with nearest-neighbour so that every pixel shows:
+
+```
+python3 -c "from PIL import Image; i = Image.open('<output.png>'); i.resize((i.width * 8, i.height * 8), Image.Resampling.NEAREST).save('<temporary>.png')"
+```
+
+List what is wrong (silhouette, proportions, lines, shading, colours, differences from the
+style document), fix the script and run again. Do at least two such rounds, and go on until
+it matches, before committing the script and the PNG together. Do not commit the enlarged
+copy.
 
 To redo an asset (palette or script changed), run the command of its docstring again, with
 `<plugin>` replaced by the plugin's folder. The same Pillow version and unchanged inputs
