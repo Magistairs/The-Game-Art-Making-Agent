@@ -10,12 +10,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = ROOT / "processes" / "declaration.schema.json"
-TYPES = {"string": str, "array": list, "object": dict}
+TYPES = {"integer": int, "string": str, "array": list, "object": dict}
 
 
 def check(value, rule, where="declaration"):
     """Errors of value, for the JSON Schema keywords the declaration schema uses, and only those."""
-    if not isinstance(value, TYPES[rule["type"]]):
+    if type(value) is not TYPES[rule["type"]]:  # not isinstance: true is not an integer
         return [f"{where}: must be of type {rule['type']}"]
     if isinstance(value, dict):
         errors = [f"{key}: missing field" for key in rule["required"] if key not in value]
@@ -34,11 +34,13 @@ def check(value, rule, where="declaration"):
         for i, item in enumerate(value):
             errors += check(item, rule["items"], f"{where}[{i}]")
         return errors
+    if "const" in rule and value != rule["const"]:
+        return [f"{where}: {value!a} is not {rule['const']!a}"]
     if "enum" in rule and value not in rule["enum"]:
         return [f"{where}: {value!a} is not one of {', '.join(rule['enum'])}"]
     if "pattern" in rule and not re.fullmatch(rule["pattern"], value):
         return [f"{where}: {value!a} does not match {rule['pattern']}"]
-    if len(value) < rule.get("minLength", 0):
+    if "minLength" in rule and len(value) < rule["minLength"]:
         return [f"{where}: must not be empty"]
     return []
 
