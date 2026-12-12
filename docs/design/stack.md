@@ -20,9 +20,10 @@ and Pillow. The README and the setup assistant check and say so.
 ## Toolchain
 
 - **install**: `pwsh -File tools/install.ps1` creates `.venv/` and runs
-  `pip install --require-hashes --no-deps -r requirements.txt`. `requirements.txt` pins
-  each package with the hashes of its wheels (CPython 3.10-3.14, Linux, Windows, macOS):
-  it downloads nothing that file does not declare. A fresh worktree runs it first.
+  `pip install --require-hashes --no-deps --only-binary :all: -r requirements.txt`.
+  `requirements.txt` pins each package with the hashes of its wheels (CPython 3.10-3.14,
+  Linux, Windows, macOS): it downloads nothing that file does not declare and builds no
+  source package. A fresh worktree runs it first.
 - **test**: `pwsh -File tools/test.ps1` runs `unittest` with the `.venv` Python; a failed
   test gives a non-zero exit code.
 - **build, headless, capture, serve, play**: `null` (a plugin has no build or game).
