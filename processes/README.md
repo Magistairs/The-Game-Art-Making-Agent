@@ -11,6 +11,8 @@ processes/<id>/
   scripts/       the process's own scripts (post-processing, checks)
 ```
 
+The fields of `process.json` are defined in [docs/declaration.md](../docs/declaration.md).
+
 ## How Claude Code loads the skills
 
 `.claude-plugin/plugin.json` lists this folder in its `skills` entry (`./processes/`), so
