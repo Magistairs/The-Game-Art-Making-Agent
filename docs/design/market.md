@@ -7,7 +7,7 @@ claim below is an **estimate** unless a link says otherwise. No sales or user fi
 
 Solo developers using Claude Code without art skills, with or without tgma, making 2D
 games in a simple non-pixel style (flat shapes, vector, simple illustration). First users:
-the tgma projects (Greenwood).
+the tgma games Breakthru and Greenwood.
 
 ## Comparable tools
 
