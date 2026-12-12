@@ -7,12 +7,12 @@ owner on 2026-12-12 over two Node options:
 
 | Option | For | Against |
 |---|---|---|
-| Node 20+, `@resvg/resvg-wasm` + `pngjs` | no native module, same runtime as gma | WASM slower than native in Node ([resvg-js](https://github.com/thx/resvg-js)) |
+| Node 20+, `@resvg/resvg-wasm` + `pngjs` | no native module, same runtime as tgma | WASM slower than native in Node ([resvg-js](https://github.com/thx/resvg-js)) |
 | Node + `sharp` | one library for everything | native binaries, Windows status unverified |
 | **Python + Pillow** (chosen) | mature image operations (alpha, palette quantization, resize, drawing) | every user must install Python |
 
 What it cannot do: Pillow does not rasterize SVG. Code-drawn processes draw with
-`PIL.ImageDraw` directly; adding SVG would need a new dependency (through `/gma:tech`).
+`PIL.ImageDraw` directly; adding SVG would need a new dependency (through `/tgma:tech`).
 
 Risk accepted: the plugin's audience is broad, and every user must install Python 3.10+
 and Pillow. The README and the setup assistant check and say so.

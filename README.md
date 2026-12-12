@@ -6,9 +6,8 @@ A Claude Code plugin of processes to make the simple 2D art of a game: sprites, 
 effects and backgrounds, in flat shapes, vector or simple illustration.
 
 Each process declares how it meets the criteria of [The Game Making Agent](https://github.com/Magistairs/The-Game-Making-Agent)
-(gma): unattended or human step, cost and API keys, licence of the output, styles covered
-and how the output is verified. A gma project, or you, can choose a process by reading
-these declarations. The plugin works without gma too.
+(unattended-safe or human step, cost and API keys, licence of the output, styles covered,
+how the output is verified), so that a tgma project can choose it. It works without tgma too.
 
 **Pixel art is out of scope.** For pixel art, use a dedicated pixel art editor or generator;
 you can use it beside this plugin.
