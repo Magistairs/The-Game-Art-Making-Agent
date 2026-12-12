@@ -18,11 +18,11 @@ class TestPlugin(unittest.TestCase):
     def test_processes_are_loaded_as_skills(self):
         self.assertIn("./processes/", manifest("plugin.json")["skills"])
 
-    def test_agy_sprite_links_to_the_readme_install_section(self):
+    def test_agy_sprite_links_to_readme_process_requirements(self):
         skill = (ROOT / "processes/agy-sprite/SKILL.md").read_text(encoding="utf-8")
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("](../../README.md#install)", skill)
-        self.assertIn("\n## Install\n", readme)
+        self.assertIn("](../../README.md#what-each-process-needs)", skill)
+        self.assertIn("\n## What each process needs\n", readme)
 
 
 if __name__ == "__main__":

@@ -10,7 +10,7 @@ the quota of the user's Antigravity subscription and needs no API key. Never ask
 or write a key, a token or an account detail.
 
 Needs: agy installed and signed in by the user (see the
-[install instructions](../../README.md#install)). agy is optional: check that `agy` is on
+[process requirements](../../README.md#what-each-process-needs)). agy is optional: check that `agy` is on
 PATH before anything else. If it is not, stop (see **When to stop**).
 
 **Not verified yet:** that a headless `agy -p` run can write an image file has not been
