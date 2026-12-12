@@ -99,7 +99,7 @@
       "kind": "anthropic-api",
       "tier": "basic",
       "baseUrl": "https://openrouter.ai/api",
-      "keyEnv": "",
+      "keyEnv": "OPENROUTER_API_KEY",
       "models": {
         "opus": "nvidia/nemotron-3-ultra-550b-a55b:free",
         "sonnet": "nvidia/nemotron-3-ultra-550b-a55b:free",
