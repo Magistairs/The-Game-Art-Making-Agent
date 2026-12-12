@@ -24,7 +24,7 @@
   "maintenanceLanes": 1,
   "window": null,
   "pauseWhenUserActiveMinutes": 0,
-  "ambition": "essential",
+  "ambition": "beneficial",
   "autoMerge": {
     "featureChanges": false,
     "newFeatures": false

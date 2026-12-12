@@ -9,4 +9,5 @@ Each process declares how it meets the criteria of [The Game Making Agent](https
 (unattended-safe or human step, cost and API keys, licence of the output, styles covered,
 how the output is verified), so that a tgma project can choose it. It works without tgma too.
 
-Status: started; the first processes come from the Greenwood test project.
+Status: started; the first processes come from the Greenwood game, and Breakthru and
+Greenwood are their first users.
