@@ -1,18 +1,21 @@
 {
-  "step": "market",
+  "step": "tech",
   "done": [
     "name",
     "tools",
     "language",
     "repository",
-    "definition"
+    "definition",
+    "market"
   ],
-  "skipped": [],
+  "skipped": [
+    "voice"
+  ],
   "projectName": "The Game Art Making Agent",
   "repoName": "The-Game-Art-Making-Agent",
   "topics": {
     "Pitch": "decided",
-    "Comparable tools": "open",
+    "Comparable tools": "decided",
     "Audience": "decided",
     "Core loop": "decided",
     "Pillars and anti-pillars": "decided",

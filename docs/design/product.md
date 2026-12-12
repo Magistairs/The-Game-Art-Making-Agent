@@ -7,7 +7,7 @@ Current milestone: M1 — Declaration format and two processes
 | Topic | State | Note |
 |---|---|---|
 | Pitch | decided | |
-| Comparable tools | open | blocks the market study (step `market`) |
+| Comparable tools | decided | see [market.md](market.md) |
 | Audience | decided | |
 | Core loop | decided | |
 | Pillars and anti-pillars | decided | |
@@ -21,8 +21,9 @@ Current milestone: M1 — Declaration format and two processes
 
 ## Pitch
 
-A Claude Code plugin of proven processes to make the 2D art of a game (sprites, icons,
-UI, effects, backgrounds). Each process ships a **declaration** that says how it meets
+A Claude Code plugin of proven processes to make the simple 2D art of a game (flat
+shapes, vector, simple illustration; not pixel art): sprites, icons, UI, effects,
+backgrounds. Each process ships a **declaration** that says how it meets
 the criteria of [The Game Making Agent](https://github.com/Magistairs/The-Game-Making-Agent)
 (unattended-safe or human step, cost and API keys, licence of the output, styles covered,
 how the output is verified), so a gma project can choose between processes by reading
@@ -94,7 +95,8 @@ renders better. Cost: fewer tools, some manual one-off renders excluded.
 
 A setup assistant skill: it writes the project's style document and palette file (the
 user's own style, no preset), checks which backends are available (agy installed or not)
-and says what each process needs, then produces a first asset. Cost: longer than a
+and says what each process needs, plans a coherent asset kit from the game design (each asset with its process), then
+produces a first asset. Cost: longer than a
 zero-config first asset; it lands after M1 (M1 proves the processes first).
 
 ## Platforms
@@ -104,10 +106,11 @@ Windows, like gma. Scripts in pwsh or node.
 
 ## Final scope
 
-- 2D only.
+- Simple 2D only (flat, vector, simple illustration). Pixel art is out: dedicated tools
+  cover it, and a project can use them beside this plugin.
 - 6 to 8 processes. Asset kinds: sprites, icons, UI, effects and particles, backgrounds.
 - Sources: code-drawn, agy backend, free tiers; post-processing; coherence check.
-- **Beyond the scope**: 3D models and textures, rigs and skeletal animation, video, a
+- **Beyond the scope**: pixel art, 3D models and textures, rigs and skeletal animation, video, a
   hosted service, buying assets, APIs billed per use.
 
 ## First milestone
@@ -137,6 +140,13 @@ choice: gma can choose between two processes by reading their declarations.
 - Choosing for the project: the choice belongs to gma or the user; this plugin only
   declares.
 - Teaching art direction: that is gma's `art` skill.
+- Pixel art: left to dedicated tools (see [market.md](market.md)).
+
+## Comparable tools
+
+See [market.md](market.md): most comparable tools target pixel art and hosted or per-use
+generation. The difference here is the declaration per process and replayable recipes,
+for simple non-pixel 2D.
 
 ## Trade-offs
 
