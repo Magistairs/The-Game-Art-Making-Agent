@@ -7,7 +7,7 @@
 - **Refused:** a GIMP `.gpl` file, a plain list of hex colours.
 
 ## 2026-12-12 agy-sprite is unattended and optional
-- **Decision:** the agy sprite process is `unattended`: the agent runs agy headless itself. It is optional: when agy is not installed or has no quota, gma skips it and uses another process (code-drawn); no test, CI or playtester run needs agy, and no other process or milestone criterion depends on it.
+- **Decision:** the agy sprite process is `unattended`: the agent runs agy headless itself. It is optional: when agy is not installed or has no quota, tgma skips it and uses another process (code-drawn); no test, CI or playtester run needs agy, and no other process or milestone criterion depends on it.
 - **Why:** the user wants the agent to run it without a human step, but has no paid agy plan, so agy must never block the work.
 - **Replaces:** the `human-step` placeholder of PR #22 (#23).
 - **Refused:** `human-step` as the default mode.
