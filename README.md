@@ -1,5 +1,7 @@
 # The Game Art Making Agent
 
+[![test](https://github.com/Magistairs/The-Game-Art-Making-Agent/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Magistairs/The-Game-Art-Making-Agent/actions/workflows/test.yml)
+
 A Claude Code plugin of processes to make the art of a game: sprites, icons, code-drawn
 art, effects and other visuals.
 

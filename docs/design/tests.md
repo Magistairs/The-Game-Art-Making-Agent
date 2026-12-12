@@ -10,6 +10,8 @@
 
 ## When the full suite runs
 
-Unit tests run on every PR (`toolchain.test`). Functional runs of the processes run in the
+Unit tests run on every PR (`toolchain.test`). GitHub Actions also runs them on every PR and
+push to `main`, on Linux and Windows with Python 3.10 and 3.14
+(`.github/workflows/test.yml`). Functional runs of the processes run in the
 playtester only. Processes with a human or agy step are checked by the playtester or the
 human, never in a PR.
