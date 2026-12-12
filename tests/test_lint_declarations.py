@@ -18,7 +18,9 @@ class TestLintDeclarations(unittest.TestCase):
         self.assertEqual(run.stdout.splitlines(), [
             f"{FIXTURES / 'cost-per-use' / 'process.json'}: "
             "cost: 'per-use' is not one of free, subscription-quota",
+            f"{FIXTURES / 'missing-field' / 'process.json'}: formatVersion: missing field",
             f"{FIXTURES / 'missing-field' / 'process.json'}: replay: missing field",
+            f"{FIXTURES / 'wrong-version' / 'process.json'}: formatVersion: 2 is not 1",
         ])
 
     def test_real_processes_pass(self):
