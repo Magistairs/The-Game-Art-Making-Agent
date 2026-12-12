@@ -1,6 +1,7 @@
-# Game-Image-Generation
+# The Game Art Making Agent
 
-A Claude Code plugin of image generation processes for games: how to produce sprites, icons and other images.
+A Claude Code plugin of processes to make the art of a game: sprites, icons, code-drawn
+art, effects and other visuals.
 
 Each process declares how it meets the criteria of [The Game Making Agent](https://github.com/Magistairs/The-Game-Making-Agent)
 (unattended-safe or human step, cost and API keys, licence of the output, styles covered,
