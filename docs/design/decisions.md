@@ -13,7 +13,7 @@
 - **Refused:** `human-step` as the default mode.
 
 ## 2026-12-12 Breakthru and Greenwood are the first users
-- **Decision:** the tgma games Breakthru and Greenwood are the first real users of the art processes: each adopts them through its own tickets and design docs, and reports what fails. They are not the plugin's functional test project: functional runs use a test project inside this repository, so no run touches their repositories or spends agy quota. Breakthru (Phaser, simple shapes) covers code-drawn art; Greenwood moves from Canvas drawing to image assets, animations included, and covers agy sprites and the animation process.
+- **Decision:** the tgma games Breakthru and Greenwood are the first real users of the art processes: each adopts them through its own tickets and design docs, and reports what fails. They are not the plugin's functional test project: functional runs use a test project inside this repository, so no run touches their repositories or spends agy quota. Breakthru (Phaser, simple shapes) covers code-drawn art; Greenwood tries image assets, animations included, in a prototype (instead of its Canvas drawing) and, if adopted, covers agy sprites and the animation process.
 - **Why:** two different styles, one per M1 process, in games that are actively built.
 - **Replaces:** "The first users are the tgma projects (Greenwood, Orbis)" in product.md.
 - **Refused:** Orbis as a first user (a C++ tgma adoption project with no identified 2D art need); running the plugin's functional tests in the games' repositories; Greenwood keeping procedural animations with only fixed agy sprites.
