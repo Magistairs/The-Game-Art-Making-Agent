@@ -1,0 +1,155 @@
+# The Game Art Making Agent — product design
+
+Current milestone: M1 — Declaration format and two processes
+
+## Design status
+
+| Topic | State | Note |
+|---|---|---|
+| Pitch | decided | |
+| Comparable tools | decided | see [market.md](market.md) |
+| Audience | decided | |
+| Core loop | decided | |
+| Pillars and anti-pillars | decided | |
+| Interface | decided | |
+| Main features and trade-off | decided | |
+| First use | decided | |
+| Platforms | decided | |
+| Final scope | decided | |
+| First milestone | decided | |
+| Test strategy | decided | |
+
+## Pitch
+
+A Claude Code plugin of proven processes to make the simple 2D art of a game (flat
+shapes, vector, simple illustration; not pixel art): sprites, icons, UI, effects,
+backgrounds. Each process ships a **declaration** that says how it meets
+the criteria of [The Game Making Agent](https://github.com/Magistairs/The-Game-Making-Agent)
+(unattended-safe or human step, cost and API keys, licence of the output, styles covered,
+how the output is verified), so a gma project can choose between processes by reading
+them. It works without gma too.
+
+Why use it: a solo developer with agents gets art that can be **made again in the same
+style**, from a recipe committed with the asset, instead of one-off generations that
+drift.
+
+Context: kit decision The-Game-Making-Agent#1209 (craft processes live in separate
+plugins), mechanism in #1208.
+
+## Audience
+
+Broad from the start: any solo developer using Claude Code who has no art skills, with or
+without gma. The first users are the gma projects (Greenwood, Orbis), which prove the
+processes. A broad audience from M1 means install instructions and Linux + Windows support
+are part of every process, not polish for later.
+
+## Core loop
+
+- **Per project**: choose one or more processes by their declarations (gma's craft
+  skills or the user do this), and record the choice in the project's design docs.
+- **Per asset** (every few minutes): run the chosen process (an agent, or the human for a
+  human step), then verify the output against the project's coherence contract.
+- **Over the project's life**: re-run processes in batch to redo or extend assets in the
+  same style.
+
+## Pillars and anti-pillars
+
+Pillars (each checkable):
+1. **Declared**: every process has a complete declaration. A lint fails the build
+   otherwise.
+2. **Replayable**: every produced asset is committed with the prompt or script that made
+   it, and running it again gives an asset in the same style (checked by the process's own
+   verification).
+3. **Works without gma**: every process runs in a project that has no `.gma/`.
+
+Anti-pillars:
+1. **No preset**: no default style, grid, palette or art direction. Each project defines
+   its own (kit #1169).
+2. **No hosted service, no billing**: the plugin runs on the user's machine only.
+3. **No per-use billing**: no process uses an API billed per call or per image. Allowed:
+   code-drawn art, free tiers, and quotas of a subscription the user already has (such as
+   Antigravity).
+4. **No secrets**: never asks for, reads or commits an API key or credential.
+
+## Interface
+
+One folder per process, `processes/<id>/`, holding:
+- the declaration (`process.json`, read by gma and by the craft skills);
+- the skill (the recipe an agent follows);
+- its scripts (post-processing, checks), owned by the process.
+
+gma (or the user) chooses; the agent then calls the chosen process's skill.
+
+## Main features and trade-off
+
+- Declarations and their lint.
+- Processes: code-drawn art, generation through a backend (agy), post-processing
+  (palette mapping, background removal, sheet splitting), coherence check.
+- A setup assistant (see First use).
+
+Trade-off: **replayable over best render**. A process that cannot be run again in the
+same style (no committed prompt or script) does not enter the catalogue, even if it
+renders better. Cost: fewer tools, some manual one-off renders excluded.
+
+## First use
+
+A setup assistant skill: it writes the project's style document and palette file (the
+user's own style, no preset), checks which backends are available (agy installed or not)
+and says what each process needs, plans a coherent asset kit from the game design (each asset with its process), then
+produces a first asset. Cost: longer than a
+zero-config first asset; it lands after M1 (M1 proves the processes first).
+
+## Platforms
+
+Distribution: `claude-plugin` (a marketplace entry in this repository). Linux and
+Windows, like gma. Scripts in pwsh or node.
+
+## Final scope
+
+- Simple 2D only (flat, vector, simple illustration). Pixel art is out: dedicated tools
+  cover it, and a project can use them beside this plugin.
+- 6 to 8 processes. Asset kinds: sprites, icons, UI, effects and particles, backgrounds.
+- Sources: code-drawn, agy backend, free tiers; post-processing; coherence check.
+- **Beyond the scope**: pixel art, 3D models and textures, rigs and skeletal animation, video, a
+  hosted service, buying assets, APIs billed per use.
+
+## First milestone
+
+M1 — **Declaration format and two processes**. Proves pillar 1 (declared) and the
+choice: gma can choose between two processes by reading their declarations.
+- In: the declaration format and its lint; two processes from Greenwood: code-drawn art
+  (free, unattended) and sprite generation through agy (best render, own quota); install
+  instructions.
+- Out: the setup assistant, other processes, post-processing beyond what the two need.
+
+## Test strategy
+
+| Kind | Used | Why | Command |
+|---|---|---|---|
+| Unit | yes | declaration lint, post-processing scripts on fixtures | `toolchain.test` |
+| Functional | yes | a test project runs each unattended process and compares the output to a reference | playtester only, never per PR |
+| Human / agy processes | yes | checked by the playtester or the human, never in a PR | none |
+
+## Invariants
+
+- A process without a valid declaration is never loaded.
+- No file in this repository holds a key, token or credential.
+
+## Non-goals
+
+- Choosing for the project: the choice belongs to gma or the user; this plugin only
+  declares.
+- Teaching art direction: that is gma's `art` skill.
+- Pixel art: left to dedicated tools (see [market.md](market.md)).
+
+## Comparable tools
+
+See [market.md](market.md): most comparable tools target pixel art and hosted or per-use
+generation. The difference here is the declaration per process and replayable recipes,
+for simple non-pixel 2D.
+
+## Trade-offs
+
+- Replayable over best render (above).
+- Broad audience from M1: install docs and two OSes cost time before the processes are
+  proven.
