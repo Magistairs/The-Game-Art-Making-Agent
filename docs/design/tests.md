@@ -2,7 +2,7 @@
 
 | Kind | Used | Why | Command |
 |---|---|---|---|
-| Unit | yes | declaration lint, post-processing scripts on fixtures; the code-drawn fixtures (coin, shaded character) are re-drawn and compared to their reference pixel hashes | `./tools/test.ps1` (the only form agents may run) |
+| Unit | yes | declaration lint; the code-drawn fixtures (coin, shaded character) are re-drawn and compared to their reference pixel hashes | `./tools/test.ps1` (the only form agents may run) |
 | Integration | no | the processes are independent scripts; nothing to integrate yet | |
 | Real play tests | yes, as functional tests | a test project re-runs each unattended process with `backend: none` (never one that calls agy) and compares the output to a reference | playtester only |
 | Screenshots or captures | no | outputs are images already, compared directly | |
@@ -22,4 +22,5 @@ never in a PR: no test or CI job calls agy.
 Agents cannot commit binary files, so no test compares against a committed PNG. A test
 renders its fixture into a temporary folder and compares the SHA-256 of the raw pixels
 (`image.tobytes()`, plus size and mode) with a hash kept as text in the repository. A
-missing reference fails the test: a test never skips.
+missing reference fails the test: a test never skips. Every script takes an explicit seed
+when it uses randomness.
