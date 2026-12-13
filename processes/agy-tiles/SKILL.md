@@ -1,0 +1,83 @@
+---
+name: agy-tiles
+description: Make seamless ground tile textures (grass, sand, water...) from one agy image of a grid of flat-lit materials, then a script that cuts and wraps them. Not pixel art, not transition or autotile tiles. Uses agy's quota.
+---
+
+# Ground tiles through agy
+
+One agy image holds several materials, which saves quota. A script cuts it, makes each
+square wrap and checks its seam. A crop of a painted scene does not work: its light and its
+features show in the repeat. Transitions between materials (sand to water) are not made
+here: draw them in code from these tiles.
+
+The [agy-sprite](../agy-sprite/SKILL.md) skill applies for what agy needs, for keys and for
+the project's style document and palette file (its step 1): read it first. The script needs
+Python 3.10+ and Pillow.
+
+## 1. Write the prompt
+
+Choose the materials and the tile size. Keep the grid small (2x2 to 3x3): each cell should
+be at least 1.5 times the tile size in agy's image, about 1024 pixels wide. Fill this
+template and save it as `<set>.prompt.md` in the project's asset folder, where `<set>` is
+not the file name of any cell, or its tile would replace agy's image. Replace every `{...}`
+and copy the style rules and colours word for word.
+
+```markdown
+Generate one image: a grid of {R} rows by {C} columns of ground materials for a 2D game.
+
+Cells, left to right then top to bottom:
+1. {file name}: {material}
+{one numbered line per cell}
+
+Use in the game: each material is repeated side by side as a {size}x{size} pixel ground tile.
+
+Style (from {path of the style document}):
+{the rules that apply to the ground: shapes, outlines, shading}
+
+Palette (from {path of the palette file}), use only these colours:
+{one "#RRGGBB - use" line per colour}
+
+Each cell:
+- one material, filling its cell from edge to edge, seen straight from above;
+- flat, even light: no light spot, no gradient, no shadow, no vignette;
+- no large feature (no cliff, rock, bush, path or single spot), only small details spread
+  evenly, since the cell repeats;
+- the same scale as every other cell.
+
+Composition: {R} x {C} equal cells with straight borders, no text, no label, no frame, nothing
+across two cells.
+Not pixel art.
+```
+
+## 2. Run agy
+
+Run [agy-sprite](../agy-sprite/SKILL.md) step 4 with `<set>` as `<name>`, and stop as its
+**When to stop** says. Keep the image as `<set>.png` or `<set>.jpg`, with its real extension.
+Check by eye that it holds the grid you asked for: the script cuts equal cells.
+
+## 3. Cut the tiles
+
+From the project's root folder (`python` on Windows), with the rows, columns, size and names
+of the prompt, on the image kept in step 2 (`.png` or `.jpg`):
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-tiles/scripts/tiles.py" <asset folder>/<set>.<png or jpg> <R> <C> <size> <asset folder> <name> [<name> ...]
+```
+
+For each name it writes `<name>.png` and `<name>.preview.png`, a 3x3 repeat, and prints the
+seam score. It exits 1 when a score is above 1.5.
+
+## 4. Check and commit
+
+Look at every preview. The score only measures the seam: a light spot, a gradient or a
+feature that shows in the repeat passes it, and the tile is still bad.
+
+Do not commit a tile that fails the score or shows such a repeat, and do not edit it by
+hand. Report it with its score: a new image uses quota again, so run agy once more only if
+the user asked for it. Commit the good tiles with `<set>.prompt.md` and the agy image, not
+the previews.
+
+## Redo
+
+Running step 3 on the committed image gives the same tiles. For a new image, change the
+prompt and run steps 2 to 4; a new run gives the same style, not the same image.
