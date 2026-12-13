@@ -14,10 +14,10 @@
     "rules",
     "tickets",
     "runner",
-    "tray"
+    "tray",
+    "voice"
   ],
   "skipped": [
-    "voice",
     "byok-tools"
   ],
   "projectName": "The Game Making Agent: Art",
