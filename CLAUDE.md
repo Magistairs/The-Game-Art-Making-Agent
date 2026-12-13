@@ -1,6 +1,6 @@
 # The Game Making Agent: Art
 
-A Claude Code plugin of replayable processes for simple 2D game art (not pixel art), each with a declaration tgma can read. Design: [docs/design/product.md](docs/design/product.md).
+A Claude Code plugin of replayable processes for simple 2D game art (pixel art drawn by code included), each with a declaration tgma can read. Design: [docs/design/product.md](docs/design/product.md).
 
 ## Rules
 
