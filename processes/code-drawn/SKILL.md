@@ -10,8 +10,9 @@ gives the same file.
 
 ## Before drawing
 
-1. Needs Python 3.10+ and Pillow (`python3 -c "import PIL"`, `python` on Windows). If one
-   is missing, tell the user; do not install it.
+1. Needs Python 3.10+ and Pillow: `python3 "${CLAUDE_PLUGIN_ROOT}/processes/code-drawn/scripts/draw.py" --version`
+   (`python` on Windows) prints both, and fails when Pillow is missing. If one is missing,
+   tell the user; do not install it.
 2. Read the project's style document and its palette file. This process has no default
    style: if one of them is missing, ask the user, or stop and report it when unattended.
 3. Read the drawing scripts the project already has, and keep the same outline width,
@@ -56,8 +57,7 @@ Rules:
   `random.Random(<constant>)`, never the unseeded `random` functions.
 - Import only the standard library and Pillow. Use `pathlib` for paths and no shell call,
   so that the script runs on Linux and Windows.
-- In the docstring, keep the re-run command and the Pillow version
-  (`python3 -c "import PIL; print(PIL.__version__)"`).
+- In the docstring, keep the re-run command and the Pillow version (`draw.py --version`).
 
 ## Techniques
 
@@ -125,10 +125,11 @@ On Windows, use `python` instead of `python3`.
 python3 "${CLAUDE_PLUGIN_ROOT}/processes/code-drawn/scripts/draw.py" <script.py> <palette.json> <output.png>
 ```
 
-After each run, look at the PNG, enlarged with nearest-neighbour so that every pixel shows:
+After each run, look at the PNG enlarged with nearest-neighbour, so that every pixel shows.
+`--preview` writes that copy in the same run (8x, or `--scale N`):
 
 ```
-python3 -c "from PIL import Image; i = Image.open('<output.png>'); i.resize((i.width * 8, i.height * 8), Image.Resampling.NEAREST).save('<temporary>.png')"
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/code-drawn/scripts/draw.py" <script.py> <palette.json> <output.png> --preview <temporary>.png
 ```
 
 List what is wrong (silhouette, proportions, lines, shading, colours, differences from the
