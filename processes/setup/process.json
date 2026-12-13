@@ -1,0 +1,14 @@
+{
+  "formatVersion": 1,
+  "id": "setup",
+  "name": "Project setup: style document, palette and prerequisites",
+  "assetKinds": [],
+  "styles": ["any 2D style the user describes"],
+  "mode": "human-step",
+  "backend": "none",
+  "cost": "free",
+  "keys": [],
+  "outputLicence": "Belongs to the project: written from the user's own answers.",
+  "verification": "The user reads and confirms the style document and the palette file, a JSON object of colour names to hex strings.",
+  "replay": "The style document and the palette file, committed in the project."
+}

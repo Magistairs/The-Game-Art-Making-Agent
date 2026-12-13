@@ -88,6 +88,9 @@ is a skill named `the-game-making-agent-art:<id>`; a new process needs no manife
 
 tgma (or the user) chooses; the agent then calls the chosen process's skill.
 
+After M1: `setup` (see First use), a skill in the same folder layout, with a declaration whose
+`assetKinds` is empty, since it makes no asset.
+
 Built so far (M1):
 - `code-drawn`: the agent writes a drawing script `draw(palette)` committed next to its
   PNG; `scripts/draw.py` runs it with the project's palette file. Unattended, free,
@@ -134,7 +137,9 @@ A setup assistant skill: it writes the project's style document and palette file
 object of colour names to hex strings; the user's own style, no preset), checks which backends are available (agy installed or not)
 and says what each process needs, plans a coherent asset kit from the game design (each asset with its process), then
 produces a first asset. Cost: longer than a
-zero-config first asset; it lands after M1 (M1 proves the processes first).
+zero-config first asset; it lands after M1 (M1 proves the processes first). The skill is
+`setup` (`processes/setup/`): today it writes the two files and checks the prerequisites; the
+kit plan and the first asset are not built yet.
 
 ## Platforms
 
