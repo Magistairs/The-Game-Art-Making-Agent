@@ -144,11 +144,13 @@ choice: tgma can choose between two processes by reading their declarations.
 
 ### Exit criteria
 
-- [ ] `pwsh -File tools/test.ps1` fails (non-zero exit) when a process declaration lacks a required field, and passes on `main`.
-- [ ] `processes/` holds 2 processes, each with a declaration the lint accepts.
-- [ ] Running the code-drawn process twice with the same inputs gives byte-identical PNG files.
-- [ ] `claude plugin marketplace add` of this repository then `claude plugin install` lists the 2 process skills (yes/no).
-- [ ] Given the constraint "no external tool" (`backend: none`), reading only the two declarations selects the code-drawn process (yes/no, written in the README example).
+All verified on `main` on 2026-12-13 (#74).
+
+- [x] `pwsh -File tools/test.ps1` fails (non-zero exit) when a process declaration lacks a required field, and passes on `main`.
+- [x] `processes/` holds 2 processes, each with a declaration the lint accepts.
+- [x] Running the code-drawn process twice with the same inputs gives byte-identical PNG files.
+- [x] `claude plugin marketplace add` of this repository then `claude plugin install` lists the 2 process skills (yes/no).
+- [x] Given the constraint "no external tool" (`backend: none`), reading only the two declarations selects the code-drawn process (yes/no, written in the README example).
 
 ## Test strategy
 
