@@ -2,7 +2,7 @@
 
 | Kind | Used | Why | Command |
 |---|---|---|---|
-| Unit | yes | declaration lint; the code-drawn fixtures (coin, shaded character) are re-drawn and compared to their reference pixel hashes; `draw.py --preview` enlarges every pixel and leaves the PNG unchanged, and `--version` names Python and Pillow; the README install commands match the plugin manifests, and the declarations alone select `code-drawn` for "no external tool"; `agy-tiles`' script cuts a generated grid into tiles, and a gradient square fails its seam score before and passes after (no agy call) | `./tools/test.ps1` (the only form agents may run) |
+| Unit | yes | declaration lint; the code-drawn fixtures (coin, shaded character) are re-drawn and compared to their reference pixel hashes; the pixel-art example (`examples/pixel-potion/`) re-draws byte-identical and uses only palette colours or full transparency; `draw.py --preview` enlarges every pixel and leaves the PNG unchanged, and `--version` names Python and Pillow; the `plugin install` lines of every doc match the plugin manifests; every local link and image of the docs exists; the `setup` skill and declaration are found; the `agy-sprite` skill asks agy for one image and no shell command; the declarations alone, skipping those with an empty `assetKinds`, select `code-drawn` for "no external tool"; and `agy-tiles`' script cuts a generated grid into tiles, and a gradient square fails its seam score before and passes after (no agy call) | `./tools/test.ps1` (the only form agents may run) |
 | Integration | no | the processes are independent scripts; nothing to integrate yet | |
 | Real play tests | yes, as functional tests | a test project re-runs each unattended process with `backend: none` (never one that calls agy) and compares the output to a reference | playtester only |
 | Screenshots or captures | no | outputs are images already, compared directly | |
@@ -23,7 +23,8 @@ folder and compares the SHA-256 of the raw pixels (`image.tobytes()`, plus size 
 with a hash kept as text in the repository. A missing reference fails the test: a test never
 skips. Every script takes an explicit seed when it uses randomness.
 
-An image a doc shows (the README examples) is committed with its script and palette:
+An image a doc shows (the README examples) is committed with its script and palette, or,
+for an agy example, with its prompt file:
 `tests/test_plugin.py` fails on a local link or image that does not exist, and on a
 `plugin install` line that does not match the manifests. Unattended runs cannot render
 such an image (`toolchain.allow` has no `draw.py`): a ticket that adds or changes one is
