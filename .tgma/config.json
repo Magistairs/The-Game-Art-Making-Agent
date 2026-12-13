@@ -89,16 +89,6 @@
       "kind": "subscription",
       "tier": "top"
     },
-    "agy": {
-      "kind": "agy",
-      "tier": "top",
-      "timeoutSeconds": 600,
-      "models": {
-        "opus": "gemini-4-carbon-high",
-        "sonnet": "gemini-4-neon-medium",
-        "haiku": "gemini-4-hydrogen-medium"
-      }
-    },
     "openrouter": {
       "kind": "anthropic-api",
       "tier": "basic",
