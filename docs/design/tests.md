@@ -12,10 +12,9 @@
 
 Unit tests run on every PR (`toolchain.test`). GitHub Actions also runs them on every PR and
 push to `main`, on Linux and Windows with Python 3.10 and 3.14
-(`.github/workflows/test.yml`). Functional runs of the processes run in the
-playtester only: it re-runs only the unattended processes with `backend: none`, never one
-that calls agy. Processes with a human step or a backend (agy) are checked by the human,
-never in a PR: no test or CI job calls agy.
+(`.github/workflows/test.yml`). Functional runs belong to the playtester (table above).
+Processes with a human step or a backend (agy) are checked by the human, never in a PR: no
+test or CI job calls agy.
 
 ## Image outputs in unit tests
 
@@ -27,4 +26,6 @@ skips. Every script takes an explicit seed when it uses randomness.
 An image a doc shows (the README examples) is committed with its script and palette, or,
 for an agy example, with its prompt file:
 `tests/test_plugin.py` fails on a local link or image that does not exist, and on a
-`plugin install` line that does not match the manifests.
+`plugin install` line that does not match the manifests. Unattended runs cannot render
+such an image (`toolchain.allow` has no `draw.py`): a ticket that adds or changes one is
+done in an interactive session, or split so that its runner part changes no shown image.
