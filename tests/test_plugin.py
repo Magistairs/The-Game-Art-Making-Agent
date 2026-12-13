@@ -39,6 +39,16 @@ class TestPlugin(unittest.TestCase):
         self.assertIn("](../../README.md#what-each-process-needs)", skill)
         self.assertIn("\n## What each process needs\n", readme)
 
+    def test_agy_sprite_runs_headless_for_one_image(self):
+        skill = (ROOT / "processes/agy-sprite/SKILL.md").read_text(encoding="utf-8")
+        command = re.search(r'^agy -p "(.*)"$', skill, re.MULTILINE).group(1)
+        self.assertIn("exactly once: no variants, no edits, no retries", command)
+        self.assertIn("Run no shell command", command)
+        self.assertIn("~/.gemini/antigravity-cli/brain/", skill)
+        template = skill.split("```markdown")[1].split("```")[0]
+        self.assertIn("#ff00ff", template)
+        self.assertNotIn("Not verified yet", skill)
+
     def test_install_commands_match_the_manifests(self):
         # Every doc, not only the README: PR #79 added an install line with the old name.
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
