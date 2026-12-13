@@ -28,7 +28,8 @@ and Pillow. The README and the setup assistant check and say so.
   runs `unittest` with the `.venv` Python; a failed test exits non-zero.
 - **build, headless, capture, serve, play**: `null` (a plugin has no build or game).
 - Machine prerequisites: `python3` 3.10+ with `venv` (Debian/Ubuntu: `python3-venv`),
-  `pwsh` 7.
+  and `pwsh` 7 for contributors only (users of the plugin need Python and Pillow, not
+  `pwsh`; see the README).
 - Distribution `claude-plugin`: the marketplace entry in this repository; nothing to build.
 
 ## Test strategy
