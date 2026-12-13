@@ -116,13 +116,17 @@ Built so far (M1):
 - Examples in `examples/agy/` (shown in the README), made with agy for two games and
   committed with their prompts: an illustrated mercenary, an island title-screen candidate,
   and a 4-frame walk cycle drawn as one sheet with a reference sprite. The sheet's magenta
-  key-out and frame cutting were a one-off Pillow step that no process does yet.
+  key-out and frame cutting were a one-off Pillow step, made before `agy-sprite` had its sheet
+  script.
 - `agy-sprite`: the agent writes a prompt file (`<name>.prompt.md`) next to the sprite
   and runs `agy -p` headless, asking for one image and no shell command; agy writes it in
   its own folder (a transparent PNG or an opaque JPEG) and the agent copies it to the
   asset folder. Unattended, subscription quota, optional (see
   [decisions.md](decisions.md)); same style on re-run, not the same pixels. It stops with
-  no fallback when agy is missing, fails or writes no image.
+  no fallback when agy is missing, fails or writes no image. For a sprite sheet,
+  `scripts/sheet.py` removes the background, cuts and aligns the frames, writes previews and
+  checks frame count, heights, colours and a walk's foot rhythm for free; the skill runs it
+  after every sheet and stops on a failed check.
 - `agy-tiles`: seamless ground textures for tiles (not pixel art, not transition tiles). The
   agent asks agy, in one image to save quota, for a grid of flat-lit materials made to
   repeat; `scripts/tiles.py` cuts the grid, cross-fades each square's edges so that it
