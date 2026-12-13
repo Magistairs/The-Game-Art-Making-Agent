@@ -127,14 +127,21 @@ Re-draw the pixel potion and its preview from `examples/pixel-potion/`:
 python ../../processes/code-drawn/scripts/draw.py pixel-potion.py palette.json pixel-potion.png --preview pixel-potion-preview.png
 ```
 
-Made with agy (the agy-sprite process), for a game's squad mercenary: first one sprite, then
-a 4-frame walk cycle drawn in one image with that sprite as reference. An agy run is not
+Made with agy (the agy-sprite process), on 2026-12-13, for two games. An agy run is not
 replayable to the pixel: a new run of the same prompt gives the same style, not the same image.
+
+| Mercenary, illustrated (transparent PNG from agy) | Island at golden hour, a title-screen candidate |
+|---|---|
+| <img src="examples/agy/realistic.png" alt="A burly mercenary with a headband, tattoo and shoulder plate, holding a rifle with cyan lights" height="240"> | <img src="examples/agy/island.jpg" alt="A small island with trees, a beach and a wooden jetty in a calm sea, top-down three-quarter view, golden light" height="240"> |
+| [prompt](examples/agy/realistic.prompt.md) (its style and palette come from the game's own design docs) | [prompt](examples/agy/island.prompt.md); one painted picture, not tiles |
+
+The same mercenary asked for chunkier, then a 4-frame walk cycle drawn in one image with that
+sprite as reference:
 
 | Walk cycle, 4 frames (preview) | Reference sprite |
 |---|---|
-| <img src="examples/agy-walk/walk.gif" alt="An animated burly mercenary with a headband walking to the right, holding a rifle" height="200"> | <img src="examples/agy-walk/reference.png" alt="The same mercenary standing, side view" height="200"> |
-| [prompt](examples/agy-walk/walk-sheet.prompt.md), [sheet from agy](examples/agy-walk/walk-sheet.jpg) | [prompt](examples/agy-walk/reference.prompt.md) (its style and palette come from the game's own design docs) |
+| <img src="examples/agy/walk.gif" alt="An animated burly mercenary with a headband walking to the right, holding a rifle" height="200"> | <img src="examples/agy/reference.png" alt="The same mercenary standing, side view" height="200"> |
+| [prompt](examples/agy/walk-sheet.prompt.md), [sheet from agy](examples/agy/walk-sheet.jpg) | [prompt](examples/agy/reference.prompt.md) (its style and palette come from the game's own design docs) |
 
 agy returned the sheet as a JPEG on a flat magenta background. The magenta was keyed out and
 the frames were cut out and aligned on their feet by a one-off Pillow step, which the
