@@ -31,6 +31,10 @@ class TestPlugin(unittest.TestCase):
         self.assertIn("claude plugin marketplace add Magistairs/The-Game-Art-Making-Agent", readme)
         self.assertIn(f"claude plugin install {plugin}@{marketplace}", readme)
 
+    def test_readme_names_the_game_making_agent_once(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertEqual(readme.count("The Game Making Agent"), 1)
+
     def test_no_external_tool_selects_the_code_drawn_process(self):
         # The README example: the declarations alone must lead to this choice.
         declarations = [
