@@ -104,10 +104,11 @@ Built so far (M1):
 - Examples in `examples/` (shown in the README), drawn by `code-drawn`: a potion icon and
   an 8-frame explosion sprite strip with a script that builds its enlarged GIF preview.
 - `agy-sprite`: the agent writes a prompt file (`<name>.prompt.md`) next to the sprite
-  and runs `agy -p` headless. Unattended, subscription quota, optional (see
+  and runs `agy -p` headless, asking for one image and no shell command; agy writes it in
+  its own folder (a transparent PNG or an opaque JPEG) and the agent copies it to the
+  asset folder. Unattended, subscription quota, optional (see
   [decisions.md](decisions.md)); same style on re-run, not the same pixels. It stops with
-  no fallback when agy is missing, fails or writes no image. Not verified yet: that a
-  headless agy run writes an image file.
+  no fallback when agy is missing, fails or writes no image.
 - Install instructions in the README, for Linux and Windows: Python 3.10+ and Pillow in a
   virtual environment of the game project, then `claude plugin marketplace add` and
   `claude plugin install the-game-making-agent-art@the-game-making-agent-art`; what each
