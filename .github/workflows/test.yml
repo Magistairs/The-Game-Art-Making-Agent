@@ -25,3 +25,11 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: pwsh -File tools/install.ps1
       - run: pwsh -File tools/test.ps1
+
+  plugin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - run: npx --yes @anthropic-ai/claude-code@2.1.346 plugin validate .
