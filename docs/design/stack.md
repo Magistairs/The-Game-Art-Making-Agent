@@ -31,6 +31,8 @@ and Pillow. The README and the setup assistant check and say so.
   and `pwsh` 7 for contributors only (users of the plugin need Python and Pillow, not
   `pwsh`; see the README).
 - Distribution `claude-plugin`: the marketplace entry in this repository; nothing to build.
+  Claude Code refreshes an installed plugin only when `version` in
+  `.claude-plugin/plugin.json` changes, so a release users must get bumps it (#94).
 
 ## Test strategy
 
