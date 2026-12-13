@@ -2,7 +2,7 @@
   "userLanguage": "fr",
   "documentLanguage": "en",
   "projectType": "tool",
-  "phase": "define",
+  "phase": "production",
   "baseBranch": "main",
   "distribution": [
     "claude-plugin"
