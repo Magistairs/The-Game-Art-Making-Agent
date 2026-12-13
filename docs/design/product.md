@@ -80,10 +80,10 @@ One folder per process, `processes/<id>/`, holding:
 - the skill (`SKILL.md`, the recipe an agent follows);
 - its scripts (post-processing, checks), owned by the process.
 
-The plugin manifest (`.claude-plugin/plugin.json`, plugin `tgma-art`) lists `./processes/`
-as its skills folder, so each process is a skill named `tgma-art:<id>`; a new process
-needs no manifest change. `tools/lint_declarations.py` checks every declaration, and the
-unit tests run it.
+The plugin manifest (`.claude-plugin/plugin.json`, plugin `the-game-making-agent-art`, shown
+as "The Game Making Agent: Art") lists `./processes/` as its skills folder, so each process is
+a skill named `the-game-making-agent-art:<id>`; a new process needs no manifest change.
+`tools/lint_declarations.py` checks every declaration, and the unit tests run it.
 
 tgma (or the user) chooses; the agent then calls the chosen process's skill.
 
