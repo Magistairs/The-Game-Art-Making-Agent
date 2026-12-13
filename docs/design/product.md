@@ -126,7 +126,9 @@ Built so far (M1):
   no fallback when agy is missing, fails or writes no image. For a sprite sheet,
   `scripts/sheet.py` removes the background, cuts and aligns the frames, writes previews and
   checks frame count, heights, colours and a walk's foot rhythm for free; the skill runs it
-  after every sheet and stops on a failed check.
+  after every sheet and stops on a failed check. For a side-view walk, `scripts/pose.py` first
+  draws a free pose guide (one stick figure per frame, proportions in heads) that agy gets as
+  a second reference, for layout and poses only; it does not reliably set which leg leads.
 - `agy-tiles`: seamless ground textures for tiles (not pixel art, not transition tiles). The
   agent asks agy, in one image to save quota, for a grid of flat-lit materials made to
   repeat; `scripts/tiles.py` cuts the grid, cross-fades each square's edges so that it
