@@ -34,13 +34,7 @@ and Pillow. The README and the setup assistant check and say so.
 
 ## Test strategy
 
-- Unit: `unittest` in `tests/`, run by `toolchain.test` on every PR: the declaration lint
-  and each post-processing script on small fixture images in `tests/fixtures/`.
-- Functional: a test project re-runs only the unattended processes with `backend: none`
-  (never one that calls agy) and compares each output to a committed reference (playtester
-  only, never per PR).
-- Determinism: every script takes an explicit seed when it uses randomness, and writes
-  PNG without timestamps (Pillow's `save` adds none), so outputs compare byte for byte.
+See [tests.md](tests.md).
 
 ## Rules for the implementer
 
