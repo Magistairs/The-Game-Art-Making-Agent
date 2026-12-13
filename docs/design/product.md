@@ -95,7 +95,10 @@ Built so far (M1):
   part as a mask, with computed lines (a thicker silhouette outline than inner lines), cel
   shading from palette shade and light entries, and translucent layers; the agent looks at
   an enlarged copy of the PNG after each run and does at least two fix rounds before
-  committing. When a colour is missing and no human can answer, it stops and reports the
+  committing. `draw.py` does every step itself, so the skill needs no inline Python
+  (`python3 -c`, refused in unattended runs): `--preview <file>` also writes the
+  nearest-neighbour enlarged copy (8x, or `--scale N`), and `--version` prints the Python
+  and Pillow versions and fails when Pillow is missing. When a colour is missing and no human can answer, it stops and reports the
   missing names. A shaded character
   (`tests/fixtures/code-drawn/character.py`) shows these techniques.
 - Examples in `examples/` (shown in the README), drawn by `code-drawn`: a potion icon and
@@ -161,11 +164,13 @@ choice: tgma can choose between two processes by reading their declarations.
 
 ### Exit criteria
 
-- [ ] `pwsh -File tools/test.ps1` fails (non-zero exit) when a process declaration lacks a required field, and passes on `main`.
-- [ ] `processes/` holds 2 processes, each with a declaration the lint accepts.
-- [ ] Running the code-drawn process twice with the same inputs gives byte-identical PNG files.
-- [ ] `claude plugin marketplace add` of this repository then `claude plugin install` lists the 2 process skills (yes/no).
-- [ ] Given the constraint "no external tool" (`backend: none`), reading only the two declarations selects the code-drawn process (yes/no, written in the README example).
+All verified on `main` on 2026-12-13 (#74).
+
+- [x] `pwsh -File tools/test.ps1` fails (non-zero exit) when a process declaration lacks a required field, and passes on `main`.
+- [x] `processes/` holds 2 processes, each with a declaration the lint accepts.
+- [x] Running the code-drawn process twice with the same inputs gives byte-identical PNG files.
+- [x] `claude plugin marketplace add` of this repository then `claude plugin install` lists the 2 process skills (yes/no).
+- [x] Given the constraint "no external tool" (`backend: none`), reading only the two declarations selects the code-drawn process (yes/no, written in the README example).
 
 ## Test strategy
 
