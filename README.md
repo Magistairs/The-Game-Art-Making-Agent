@@ -127,4 +127,17 @@ Re-draw the pixel potion and its preview from `examples/pixel-potion/`:
 python ../../processes/code-drawn/scripts/draw.py pixel-potion.py palette.json pixel-potion.png --preview pixel-potion-preview.png
 ```
 
+Made with agy (the agy-sprite process), for a game's squad mercenary: first one sprite, then
+a 4-frame walk cycle drawn in one image with that sprite as reference. An agy run is not
+replayable to the pixel: a new run of the same prompt gives the same style, not the same image.
+
+| Walk cycle, 4 frames (preview) | Reference sprite |
+|---|---|
+| <img src="examples/agy-walk/walk.gif" alt="An animated burly mercenary with a headband walking to the right, holding a rifle" height="200"> | <img src="examples/agy-walk/reference.png" alt="The same mercenary standing, side view" height="200"> |
+| [prompt](examples/agy-walk/walk-sheet.prompt.md), [sheet from agy](examples/agy-walk/walk-sheet.jpg) | [prompt](examples/agy-walk/reference.prompt.md) (its style and palette come from the game's own design docs) |
+
+agy returned the sheet as a JPEG on a flat magenta background. The magenta was keyed out and
+the frames were cut out and aligned on their feet by a one-off Pillow step, which the
+agy-sprite process does not do yet.
+
 Made with [The Game Making Agent](https://github.com/Magistairs/The-Game-Making-Agent)
