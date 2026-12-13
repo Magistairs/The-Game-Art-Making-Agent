@@ -1,6 +1,6 @@
 ---
 name: code-drawn
-description: Draw a 2D game asset (sprite, icon, UI element, effect, background) as a PNG with a committed Pillow drawing script, from the project's style document and palette. Free, unattended, replayable. Not for pixel art or SVG.
+description: Draw a 2D game asset (sprite, icon, UI element, effect, background) as a PNG with a committed Pillow drawing script, from the project's style document and palette, in flat shapes, simple illustration or pixel art. Free, unattended, replayable. Not for SVG.
 ---
 
 # Code-drawn art
@@ -116,6 +116,48 @@ image.alpha_composite(layer)
 Shade and light colours are palette entries too (here `skin_shade` and `skin_light`): do not
 compute them in the script. A complete character drawn this way is in
 `${CLAUDE_PLUGIN_ROOT}/tests/fixtures/code-drawn/character.py`.
+
+## Pixel art
+
+When the style document asks for pixel art, these rules replace the `SCALE` drawing and the
+Techniques above:
+
+- **Final grid size.** Make the image at the grid size the style document gives for the
+  asset (16x16, 32x32...): never draw bigger then downscale, and never `reduce` or `resize`
+  in the script. If no size is given, ask, or stop and report it when unattended.
+- **No anti-aliasing.** Each pixel is one flat colour or fully transparent. No blur or
+  smoothing filter, no resampled rotation; set `pen.fontmode = "1"` before drawing text.
+- **Palette colours only.** Shades, lights and dithering are palette entries placed pixel by
+  pixel. Do not blend (`alpha_composite`, `Image.blend`), which makes new colours.
+
+A text grid, one character per pixel, shows the shape in the script:
+
+```python
+from PIL import Image, ImageDraw
+
+COLOURS = {"o": "outline", "g": "gold"}  # "." stays transparent
+GRID = (
+    ".oo.",
+    "oggo",
+    "oggo",
+    ".oo.",
+)
+
+def draw(palette):
+    image = Image.new("RGBA", (len(GRID[0]), len(GRID)))
+    pen = ImageDraw.Draw(image)
+    for y, row in enumerate(GRID):
+        for x, key in enumerate(row):
+            if key != ".":
+                pen.point((x, y), fill=palette[COLOURS[key]])
+    return image
+```
+
+A complete 16x16 sprite is in
+`${CLAUDE_PLUGIN_ROOT}/examples/pixel-potion/pixel-potion.py`.
+
+Look at the result with the nearest-neighbour preview of the next section; any other
+resampling blurs the pixels.
 
 ## Run and re-run
 

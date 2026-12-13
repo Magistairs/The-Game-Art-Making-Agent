@@ -3,7 +3,7 @@
   "id": "code-drawn",
   "name": "Code-drawn art (Pillow)",
   "assetKinds": ["sprites", "icons", "ui", "effects", "backgrounds"],
-  "styles": ["flat shapes", "vector", "simple illustration"],
+  "styles": ["flat shapes", "vector", "simple illustration", "pixel art"],
   "mode": "unattended",
   "backend": "none",
   "cost": "free",
