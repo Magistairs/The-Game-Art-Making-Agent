@@ -1,13 +1,8 @@
 """A 16x16 pixel-art health potion. Drawn with Pillow 12.1.1.
 
-Re-run from this folder:
-    python ../../processes/code-drawn/scripts/draw.py pixel-potion.py palette.json pixel-potion.png
-
-`python pixel-potion.py` writes the same PNG and its enlarged preview, shown in the README.
+Re-run from this folder, with the 8x nearest-neighbour preview shown in the README:
+    python ../../processes/code-drawn/scripts/draw.py pixel-potion.py palette.json pixel-potion.png --preview pixel-potion-preview.png
 """
-import json
-from pathlib import Path
-
 from PIL import Image, ImageDraw
 
 # One character per pixel; "." stays transparent.
@@ -49,11 +44,3 @@ def draw(palette):
             if key != ".":
                 pen.point((x, y), fill=palette[COLOURS[key]])
     return image
-
-
-if __name__ == "__main__":
-    folder = Path(__file__).parent
-    asset = draw(json.loads((folder / "palette.json").read_text(encoding="utf-8")))
-    asset.save(folder / "pixel-potion.png", "PNG")
-    enlarged = (asset.width * 8, asset.height * 8)
-    asset.resize(enlarged, Image.Resampling.NEAREST).save(folder / "pixel-potion-preview.png", "PNG")

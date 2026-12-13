@@ -154,8 +154,7 @@ def draw(palette):
 ```
 
 A complete 16x16 sprite is in
-`${CLAUDE_PLUGIN_ROOT}/examples/pixel-potion/pixel-potion.py` (its `__main__` block only
-builds this plugin's README images: leave it out).
+`${CLAUDE_PLUGIN_ROOT}/examples/pixel-potion/pixel-potion.py`.
 
 Look at the result with the nearest-neighbour preview of the next section; any other
 resampling blurs the pixels.

@@ -124,7 +124,7 @@ python preview.py
 Re-draw the pixel potion and its preview from `examples/pixel-potion/`:
 
 ```
-python pixel-potion.py
+python ../../processes/code-drawn/scripts/draw.py pixel-potion.py palette.json pixel-potion.png --preview pixel-potion-preview.png
 ```
 
 Made with [The Game Making Agent](https://github.com/Magistairs/The-Game-Making-Agent)
