@@ -95,7 +95,10 @@ Built so far (M1):
   part as a mask, with computed lines (a thicker silhouette outline than inner lines), cel
   shading from palette shade and light entries, and translucent layers; the agent looks at
   an enlarged copy of the PNG after each run and does at least two fix rounds before
-  committing. When a colour is missing and no human can answer, it stops and reports the
+  committing. `draw.py` does every step itself, so the skill needs no inline Python
+  (`python3 -c`, refused in unattended runs): `--preview <file>` also writes the
+  nearest-neighbour enlarged copy (8x, or `--scale N`), and `--version` prints the Python
+  and Pillow versions and fails when Pillow is missing. When a colour is missing and no human can answer, it stops and reports the
   missing names. A shaded character
   (`tests/fixtures/code-drawn/character.py`) shows these techniques.
 - Examples in `examples/` (shown in the README), drawn by `code-drawn`: a potion icon and
