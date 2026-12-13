@@ -144,11 +144,7 @@ choice: tgma can choose between two processes by reading their declarations.
 
 ## Test strategy
 
-| Kind | Used | Why | Command |
-|---|---|---|---|
-| Unit | yes | declaration lint, post-processing scripts on fixtures | `toolchain.test` |
-| Functional | yes | a test project runs each unattended process with a deterministic output (today `code-drawn`) and compares it to a reference | playtester only, never per PR |
-| Human / agy processes | yes | checked by the playtester or the human, never in a PR | none |
+See [tests.md](tests.md).
 
 ## Balance
 

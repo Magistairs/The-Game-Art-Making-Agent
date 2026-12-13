@@ -4,7 +4,7 @@
 |---|---|---|---|
 | Unit | yes | declaration lint, post-processing scripts on fixtures | `pwsh -File tools/test.ps1` |
 | Integration | no | the processes are independent scripts; nothing to integrate yet | |
-| Real play tests | yes, as functional tests | a test project re-runs each unattended process and compares the output to a reference | playtester only |
+| Real play tests | yes, as functional tests | a test project re-runs each unattended process with `backend: none` (never one that calls agy) and compares the output to a reference | playtester only |
 | Screenshots or captures | no | outputs are images already, compared directly | |
 | UI tests | no | no UI | |
 
@@ -13,5 +13,13 @@
 Unit tests run on every PR (`toolchain.test`). GitHub Actions also runs them on every PR and
 push to `main`, on Linux and Windows with Python 3.10 and 3.14
 (`.github/workflows/test.yml`). Functional runs of the processes run in the
-playtester only. Processes with a human or agy step are checked by the playtester or the
-human, never in a PR.
+playtester only: it re-runs only the unattended processes with `backend: none`, never one
+that calls agy. Processes with a human step or a backend (agy) are checked by the human,
+never in a PR: no test or CI job calls agy.
+
+## Image outputs in unit tests
+
+Agents cannot commit binary files, so no test compares against a committed PNG. A test
+renders its fixture into a temporary folder and compares the SHA-256 of the raw pixels
+(`image.tobytes()`, plus size and mode) with a hash kept as text in the repository. A
+missing reference fails the test: a test never skips.
