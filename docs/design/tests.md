@@ -19,8 +19,11 @@ never in a PR: no test or CI job calls agy.
 
 ## Image outputs in unit tests
 
-Agents cannot commit binary files, so no test compares against a committed PNG. A test
-renders its fixture into a temporary folder and compares the SHA-256 of the raw pixels
-(`image.tobytes()`, plus size and mode) with a hash kept as text in the repository. A
-missing reference fails the test: a test never skips. Every script takes an explicit seed
-when it uses randomness.
+No test compares against a committed PNG. A test renders its fixture into a temporary
+folder and compares the SHA-256 of the raw pixels (`image.tobytes()`, plus size and mode)
+with a hash kept as text in the repository. A missing reference fails the test: a test never
+skips. Every script takes an explicit seed when it uses randomness.
+
+An image a doc shows (the README examples) is committed with its script and palette:
+`tests/test_plugin.py` fails on a local link or image that does not exist, and on a
+`plugin install` line that does not match the manifests.
