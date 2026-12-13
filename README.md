@@ -3,7 +3,7 @@
 [![test](https://github.com/Magistairs/The-Game-Making-Agent-Art/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Magistairs/The-Game-Making-Agent-Art/actions/workflows/test.yml)
 
 A Claude Code plugin of processes to make the simple 2D art of a game: sprites, icons, UI,
-effects and backgrounds, in flat shapes, vector or simple illustration.
+effects and backgrounds, in flat shapes, vector, simple illustration or pixel art drawn by code.
 
 Each process ships a declaration, `process.json`, so that you can pick the one that fits your
 constraints. It states:
@@ -15,8 +15,9 @@ constraints. It states:
 - the styles it covers;
 - how its output is verified.
 
-**This plugin does not make pixel art.** For pixel art, use a dedicated pixel art editor or
-generator; you can use it beside this plugin.
+**Pixel art** is a style of `code-drawn` only: a script draws it on your pixel grid, with your
+palette colours. Pixel sprites from agy and pixel post-processing (downscaling or palette
+reduction of generated images) are out of scope.
 
 ## Prerequisites
 
@@ -98,10 +99,10 @@ Without agy, use `code-drawn`.
 Drawn by the code-drawn process: with the same Pillow version (12.1.1 here), a Python script
 and a palette file give the same PNG on every run, with no generator, account or key.
 
-| Potion icon (128x128) | Explosion, 8 frames (preview 4x) |
-|---|---|
-| <img src="examples/potion/potion.png" alt="A red health potion in a round glass flask" width="128"> | <img src="examples/explosion/explosion.gif" alt="An animated explosion: flash, fireball, smoke and sparks" width="256"> |
-| [script](examples/potion/potion.py), [palette](examples/potion/palette.json) | [script](examples/explosion/explosion.py), [palette](examples/explosion/palette.json), [sprite strip](examples/explosion/explosion.png), [preview script](examples/explosion/preview.py) |
+| Potion icon (128x128) | Explosion, 8 frames (preview 4x) | Pixel-art potion, 16x16 (preview 8x) |
+|---|---|---|
+| <img src="examples/potion/potion.png" alt="A red health potion in a round glass flask" width="128"> | <img src="examples/explosion/explosion.gif" alt="An animated explosion: flash, fireball, smoke and sparks" width="256"> | <img src="examples/pixel-potion/pixel-potion-preview.png" alt="A red health potion in pixel art" width="128"> |
+| [script](examples/potion/potion.py), [palette](examples/potion/palette.json) | [script](examples/explosion/explosion.py), [palette](examples/explosion/palette.json), [sprite strip](examples/explosion/explosion.png), [preview script](examples/explosion/preview.py) | [script](examples/pixel-potion/pixel-potion.py), [palette](examples/pixel-potion/palette.json), [sprite](examples/pixel-potion/pixel-potion.png) |
 
 Re-draw the potion from `examples/potion/`:
 
@@ -114,6 +115,12 @@ Re-draw the explosion strip, then its GIF, from `examples/explosion/`:
 ```
 python ../../processes/code-drawn/scripts/draw.py explosion.py palette.json explosion.png
 python preview.py
+```
+
+Re-draw the pixel potion and its preview from `examples/pixel-potion/`:
+
+```
+python pixel-potion.py
 ```
 
 Made with [The Game Making Agent](https://github.com/Magistairs/The-Game-Making-Agent)

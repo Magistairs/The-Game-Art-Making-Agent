@@ -1,11 +1,12 @@
 import hashlib
+import json
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageColor
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNNER = ROOT / "processes" / "code-drawn" / "scripts" / "draw.py"
@@ -15,9 +16,9 @@ COIN_PIXELS_SHA256 = "0ba8f7deaac124a00ef197071e1a49e11459df8d19c816865c01ba28d3
 CHARACTER_PIXELS_SHA256 = "42c9e53b79112e81c48fad66824dbb945723492d6d1716c19adba24c9a531a03"
 
 
-def draw_example(output, script="coin.py"):
+def draw_example(output, script="coin.py", folder=EXAMPLE):
     subprocess.run(
-        [sys.executable, str(RUNNER), str(EXAMPLE / script), str(EXAMPLE / "palette.json"),
+        [sys.executable, str(RUNNER), str(folder / script), str(folder / "palette.json"),
          str(output)],
         check=True)
 
@@ -48,6 +49,18 @@ class TestCodeDrawn(unittest.TestCase):
 
     def test_character_matches_the_reference(self):
         self.assert_matches_the_reference("character.py", CHARACTER_PIXELS_SHA256)
+
+    def test_pixel_example_is_replayable_with_palette_colours_only(self):
+        example = ROOT / "examples" / "pixel-potion"
+        for name in ("first.png", "second.png"):
+            draw_example(self.folder / name, "pixel-potion.py", example)
+        self.assertEqual((self.folder / "first.png").read_bytes(),
+                         (self.folder / "second.png").read_bytes())
+        palette = json.loads((example / "palette.json").read_text(encoding="utf-8"))
+        allowed = {ImageColor.getcolor(value, "RGBA") for value in palette.values()}
+        with Image.open(self.folder / "first.png") as drawn:
+            used = {colour for _, colour in drawn.convert("RGBA").getcolors()}
+        self.assertLessEqual(used, allowed | {(0, 0, 0, 0)})
 
 
 if __name__ == "__main__":
