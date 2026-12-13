@@ -32,6 +32,9 @@ class TestPlugin(unittest.TestCase):
         self.assertRegex(skill, r"\A---\nname: setup\ndescription: .*Use .*\n---\n")
         declaration = json.loads((folder / "process.json").read_text(encoding="utf-8"))
         self.assertEqual(declaration["id"], "setup")
+        # The kit plan template, and the fallback without a game design document.
+        self.assertIn("| Done | Name | Kind | Size | Process | Colours | Description |", skill)
+        self.assertRegex(skill, r"With no game design document\W+ask\s+the user for the list of assets")
 
     def test_agy_sprite_links_to_readme_process_requirements(self):
         skill = (ROOT / "processes/agy-sprite/SKILL.md").read_text(encoding="utf-8")
