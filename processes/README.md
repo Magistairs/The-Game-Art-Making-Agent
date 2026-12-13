@@ -19,5 +19,5 @@ The fields of `process.json` are defined in [docs/declaration.md](../docs/declar
 ## How Claude Code loads the skills
 
 `.claude-plugin/plugin.json` lists this folder in its `skills` entry (`./processes/`), so
-Claude Code loads each `processes/<id>/SKILL.md` as a skill, shown as `tgma-art:<id>`. A new
+Claude Code loads each `processes/<id>/SKILL.md` as a skill, shown as `the-game-making-agent-art:<id>`. A new
 process needs no change to the manifest: add its folder.
