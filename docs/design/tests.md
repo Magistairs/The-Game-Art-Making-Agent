@@ -2,7 +2,7 @@
 
 | Kind | Used | Why | Command |
 |---|---|---|---|
-| Unit | yes | declaration lint, post-processing scripts on fixtures; the code-drawn fixtures (coin, shaded character) are re-drawn and compared to their reference pixel hashes | `./tools/test.ps1` (the only form agents may run) |
+| Unit | yes | declaration lint, post-processing scripts on fixtures; the code-drawn fixtures (coin, shaded character) are re-drawn and compared to their reference pixel hashes; the README install commands match the plugin manifests, and the declarations alone select `code-drawn` for "no external tool" | `./tools/test.ps1` (the only form agents may run) |
 | Integration | no | the processes are independent scripts; nothing to integrate yet | |
 | Real play tests | yes, as functional tests | a test project re-runs each unattended process with `backend: none` (never one that calls agy) and compares the output to a reference | playtester only |
 | Screenshots or captures | no | outputs are images already, compared directly | |

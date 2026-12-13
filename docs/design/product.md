@@ -80,7 +80,8 @@ One folder per process, `processes/<id>/`, holding:
 - the skill (`SKILL.md`, the recipe an agent follows);
 - its scripts (post-processing, checks), owned by the process.
 
-The plugin manifest (`.claude-plugin/plugin.json`, plugin `tgma-art`) lists `./processes/`
+The plugin manifest (`.claude-plugin/plugin.json`, plugin `tgma-art`, in the marketplace
+`the-game-making-agent-art` of `.claude-plugin/marketplace.json`) lists `./processes/`
 as its skills folder, so each process is a skill named `tgma-art:<id>`; a new process
 needs no manifest change. `tools/lint_declarations.py` checks every declaration, and the
 unit tests run it.
@@ -104,6 +105,13 @@ Built so far (M1):
   [decisions.md](decisions.md)); same style on re-run, not the same pixels. It stops with
   no fallback when agy is missing, fails or writes no image. Not verified yet: that a
   headless agy run writes an image file.
+- Install instructions in the README, for Linux and Windows: Python 3.10+ and Pillow in a
+  virtual environment of the game project, then `claude plugin marketplace add` and
+  `claude plugin install tgma-art@the-game-making-agent-art`; what each process needs
+  (agy optional); a table summing up both declarations and the "no external tool" example
+  (only `backend: none` remains, so `code-drawn`). `pwsh` is needed only to run this
+  repository's tests. Unit tests check that the README install commands match the
+  manifests and that the declarations alone select `code-drawn` in that example.
 
 ## Main features and trade-off
 
