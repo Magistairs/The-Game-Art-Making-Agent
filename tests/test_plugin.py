@@ -28,12 +28,12 @@ class TestPlugin(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         plugin = manifest("plugin.json")["name"]
         marketplace = manifest("marketplace.json")["name"]
-        self.assertIn("claude plugin marketplace add Magistairs/The-Game-Art-Making-Agent", readme)
+        self.assertIn("claude plugin marketplace add Magistairs/The-Game-Making-Agent-Art", readme)
         self.assertIn(f"claude plugin install {plugin}@{marketplace}", readme)
 
-    def test_readme_names_the_game_making_agent_once(self):
+    def test_readme_links_the_game_making_agent_once(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertEqual(readme.count("The Game Making Agent"), 1)
+        self.assertEqual(readme.count("](https://github.com/Magistairs/The-Game-Making-Agent)"), 1)
 
     def test_no_external_tool_selects_the_code_drawn_process(self):
         # The README example: the declarations alone must lead to this choice.
