@@ -89,7 +89,8 @@ is a skill named `the-game-making-agent-art:<id>`; a new process needs no manife
 tgma (or the user) chooses; the agent then calls the chosen process's skill.
 
 After M1: `setup` (see First use), a skill in the same folder layout, with a declaration whose
-`assetKinds` is empty, since it makes no asset.
+`assetKinds` is empty, since it makes no asset of its own (the first one is made by the
+planned process).
 
 Built so far (M1):
 - `code-drawn`: the agent writes a drawing script `draw(palette)` committed next to its
@@ -153,8 +154,15 @@ object of colour names to hex strings; the user's own style, no preset), checks 
 and says what each process needs, plans a coherent asset kit from the game design (each asset with its process), then
 produces a first asset. Cost: longer than a
 zero-config first asset; it lands after M1 (M1 proves the processes first). The skill is
-`setup` (`processes/setup/`): today it writes the two files and checks the prerequisites; the
-kit plan and the first asset are not built yet.
+`setup` (`processes/setup/`).
+
+The kit plan is a Markdown file in the game project, at a path the user confirms: a table
+with one row per asset (done, name, kind among sprite, icon, UI, effect and background, size,
+process, palette colour names, description following the style document). It comes from the
+game design documents, or from the user's own list when there is none. A process is planned
+only if it can run on this machine and covers the kind and style (`none` otherwise). The
+assistant makes the first row's asset with that process's skill and marks it done; the other
+assets are made later, one at a time.
 
 ## Platforms
 

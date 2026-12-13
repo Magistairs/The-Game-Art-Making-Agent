@@ -71,7 +71,8 @@ line above. Its skills are now `/the-game-making-agent-art:<process>`.
 In a new project, or when a process fails on a missing style document, palette or tool, call
 `/the-game-making-agent-art:setup`. It asks about your style, writes your own style document
 and palette file at paths you confirm, and says which processes can run and what is missing.
-It installs nothing.
+It then plans your asset kit from your game design (or from your own list) in a file you can
+edit, and makes the first asset with its planned process. It installs nothing.
 
 ## Choose a process
 
@@ -87,7 +88,8 @@ project's constraints.
 
 For example, if you want **no external tool**, keep the processes with `"backend": "none"`:
 only `code-drawn` remains. The mode would not decide, since all these processes are `unattended`.
-(`setup` makes no asset: its `assetKinds` is empty, so it is not one of the choices.)
+(`setup` makes no asset of its own: its `assetKinds` is empty, so it is not one of the
+choices.)
 
 Then ask Claude to use the chosen process, or call its skill:
 `/the-game-making-agent-art:code-drawn`, `/the-game-making-agent-art:agy-sprite` or
