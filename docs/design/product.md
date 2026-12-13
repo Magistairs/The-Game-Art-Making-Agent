@@ -184,7 +184,6 @@ See [tests.md](tests.md).
 
 ## Invariants
 
-- A process without a valid declaration is never loaded.
 - No file in this repository holds a key, token or credential.
 
 ## Non-goals
