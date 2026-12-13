@@ -90,7 +90,15 @@ tgma (or the user) chooses; the agent then calls the chosen process's skill.
 Built so far (M1):
 - `code-drawn`: the agent writes a drawing script `draw(palette)` committed next to its
   PNG; `scripts/draw.py` runs it with the project's palette file. Unattended, free,
-  pixel-identical on re-run with the same Pillow version.
+  pixel-identical on re-run with the same Pillow version. Its skill teaches drawing each
+  part as a mask, with computed lines (a thicker silhouette outline than inner lines), cel
+  shading from palette shade and light entries, and translucent layers; the agent looks at
+  an enlarged copy of the PNG after each run and does at least two fix rounds before
+  committing. When a colour is missing and no human can answer, it stops and reports the
+  missing names. A shaded character
+  (`tests/fixtures/code-drawn/character.py`) shows these techniques.
+- Examples in `examples/` (shown in the README), drawn by `code-drawn`: a potion icon and
+  an 8-frame explosion sprite strip with a script that builds its enlarged GIF preview.
 - `agy-sprite`: the agent writes a prompt file (`<name>.prompt.md`) next to the sprite
   and runs `agy -p` headless. Unattended, subscription quota, optional (see
   [decisions.md](decisions.md)); same style on re-run, not the same pixels. It stops with
