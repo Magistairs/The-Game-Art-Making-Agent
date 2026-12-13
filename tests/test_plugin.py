@@ -1,4 +1,5 @@
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -7,6 +8,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def manifest(name):
     return json.loads((ROOT / ".claude-plugin" / name).read_text(encoding="utf-8"))
+
+
+def markdown_files():
+    files = sorted(ROOT.glob("*.md"))
+    for folder in ("docs", "processes", "examples"):
+        files += sorted((ROOT / folder).rglob("*.md"))
+    return files
 
 
 class TestPlugin(unittest.TestCase):
@@ -24,12 +32,25 @@ class TestPlugin(unittest.TestCase):
         self.assertIn("](../../README.md#what-each-process-needs)", skill)
         self.assertIn("\n## What each process needs\n", readme)
 
-    def test_readme_install_commands_match_the_manifests(self):
+    def test_install_commands_match_the_manifests(self):
+        # Every doc, not only the README: PR #79 added an install line with the old name.
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        plugin = manifest("plugin.json")["name"]
-        marketplace = manifest("marketplace.json")["name"]
+        expected = "{}@{}".format(manifest("plugin.json")["name"], manifest("marketplace.json")["name"])
         self.assertIn("claude plugin marketplace add Magistairs/The-Game-Making-Agent-Art", readme)
-        self.assertIn(f"claude plugin install {plugin}@{marketplace}", readme)
+        self.assertIn(f"claude plugin install {expected}", readme)
+        for path in markdown_files():
+            for found in re.findall(r"plugin install ([\w.-]+@[\w.-]+)", path.read_text(encoding="utf-8")):
+                self.assertEqual(found, expected, path.relative_to(ROOT))
+
+    def test_local_links_and_images_exist(self):
+        # A doc must not show an image that is not committed (PR #84).
+        for path in markdown_files():
+            text = path.read_text(encoding="utf-8")
+            for target in re.findall(r'\]\(([^)\s]+)\)|src="([^"]+)"', text):
+                target = (target[0] or target[1]).split("#")[0]
+                if not target or "://" in target or target.startswith("mailto:"):
+                    continue
+                self.assertTrue((path.parent / target).exists(), f"{path.relative_to(ROOT)}: {target}")
 
     def test_readme_links_the_game_making_agent_once(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
