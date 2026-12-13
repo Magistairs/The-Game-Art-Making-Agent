@@ -66,6 +66,13 @@ The plugin was called `tgma-art` before. If you installed it under that name, re
 (`claude plugin uninstall tgma-art@the-game-making-agent-art`), then install it again with the
 line above. Its skills are now `/the-game-making-agent-art:<process>`.
 
+## Set up your project
+
+In a new project, or when a process fails on a missing style document, palette or tool, call
+`/the-game-making-agent-art:setup`. It asks about your style, writes your own style document
+and palette file at paths you confirm, and says which processes can run and what is missing.
+It installs nothing.
+
 ## Choose a process
 
 | Process | Makes | `mode` | `backend` | `cost` |
@@ -79,10 +86,12 @@ project's constraints.
 
 For example, if you want **no external tool**, keep the processes with `"backend": "none"`:
 only `code-drawn` remains. The mode would not decide, since both processes are `unattended`.
+(`setup` makes no asset: its `assetKinds` is empty, so it is not one of the choices.)
 
 Then ask Claude to use the chosen process, or call its skill:
 `/the-game-making-agent-art:code-drawn` or `/the-game-making-agent-art:agy-sprite`. Both need
-your project's own style document and palette file: the plugin has no default style.
+your project's own style document and palette file, which `setup` helps you write: the
+plugin has no default style.
 
 ## What each process needs
 

@@ -20,7 +20,7 @@ it, so an invalid declaration fails them.
 | `formatVersion` | integer | Version of this declaration format that the file follows: `1`. It is bumped when a field is removed, renamed or made stricter. |
 | `id` | string | Identifier of the process, the same as its folder name `processes/<id>/`. Matches `^[a-z0-9]+(-[a-z0-9]+)*$`. |
 | `name` | string | Name shown to the user. |
-| `assetKinds` | list of strings | What the process makes, at least one of `sprites`, `icons`, `ui`, `effects`, `backgrounds`. |
+| `assetKinds` | list of strings | What the process makes, among `sprites`, `icons`, `ui`, `effects`, `backgrounds`. Empty for a process that makes no asset (`setup`): choose among the others by asset kind. |
 | `styles` | list of strings | Styles the process covers, in free text, at least one. There is no preset list: the project's own style rules apply. |
 | `mode` | string | `unattended`: an agent runs the whole process alone. `human-step`: a human must do at least one step. |
 | `backend` | string | Outside generator the process calls, such as `agy`, or `none` when it calls none (code-drawn art). The list is open. Matches `^[a-z0-9]+(-[a-z0-9]+)*$`. |

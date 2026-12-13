@@ -26,6 +26,13 @@ class TestPlugin(unittest.TestCase):
     def test_processes_are_loaded_as_skills(self):
         self.assertIn("./processes/", manifest("plugin.json")["skills"])
 
+    def test_setup_skill_and_declaration_are_found(self):
+        folder = ROOT / "processes" / "setup"
+        skill = (folder / "SKILL.md").read_text(encoding="utf-8")
+        self.assertRegex(skill, r"\A---\nname: setup\ndescription: .*Use .*\n---\n")
+        declaration = json.loads((folder / "process.json").read_text(encoding="utf-8"))
+        self.assertEqual(declaration["id"], "setup")
+
     def test_agy_sprite_links_to_readme_process_requirements(self):
         skill = (ROOT / "processes/agy-sprite/SKILL.md").read_text(encoding="utf-8")
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -62,7 +69,8 @@ class TestPlugin(unittest.TestCase):
             json.loads(path.read_text(encoding="utf-8"))
             for path in (ROOT / "processes").glob("*/process.json")
         ]
-        selected = [d["id"] for d in declarations if d["backend"] == "none"]
+        # assetKinds is empty for setup, which makes no asset.
+        selected = [d["id"] for d in declarations if d["assetKinds"] and d["backend"] == "none"]
         self.assertEqual(selected, ["code-drawn"])
 
 
