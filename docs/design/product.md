@@ -103,9 +103,20 @@ Built so far (M1):
   nearest-neighbour enlarged copy (8x, or `--scale N`), and `--version` prints the Python
   and Pillow versions and fails when Pillow is missing. When a colour is missing and no human can answer, it stops and reports the
   missing names. A shaded character
-  (`tests/fixtures/code-drawn/character.py`) shows these techniques.
-- Examples in `examples/` (shown in the README), drawn by `code-drawn`: a potion icon and
-  an 8-frame explosion sprite strip with a script that builds its enlarged GIF preview.
+  (`tests/fixtures/code-drawn/character.py`) shows these techniques. Its declared styles
+  include pixel art (see [decisions.md](decisions.md)): when the style document asks for it,
+  the script draws at the grid size the style document gives (it stops and reports when none
+  is given and no human can answer), never downscales or resizes, uses no anti-aliasing or
+  blending, and places palette colours pixel by pixel, typically from a text grid of one
+  character per pixel.
+- Examples in `examples/` (shown in the README), drawn by `code-drawn`: a potion icon, an
+  8-frame explosion sprite strip with a script that builds its enlarged GIF preview, and a
+  16x16 pixel-art potion with its 8x preview.
+- Examples in `examples/agy/` (shown in the README), made with agy for two games and
+  committed with their prompts: an illustrated mercenary, an island title-screen candidate,
+  and a 4-frame walk cycle drawn as one sheet with a reference sprite. The sheet's magenta
+  key-out and frame cutting were a one-off Pillow step, made before `agy-sprite` had its sheet
+  script.
 - `agy-sprite`: the agent writes a prompt file (`<name>.prompt.md`) next to the sprite
   and runs `agy -p` headless, asking for one image and no shell command; agy writes it in
   its own folder (a transparent PNG or an opaque JPEG) and the agent copies it to the
@@ -196,7 +207,8 @@ See [tests.md](tests.md).
   `agy-sprite` (both make sprites). This section covers sprites only, not `agy-tiles`.
 - **Meant to differ**: by design they are not equivalent. `code-drawn` is free, always
   available and pixel-identical on re-run with the same Pillow version; `agy-sprite` aims at
-  the better render, costs subscription quota and is optional. Each must win in its own situation: a project
+  the better render, costs subscription quota and is optional; only `code-drawn` covers
+  pixel art. Each must win in its own situation: a project
   without agy, or needing exact replays, picks `code-drawn`; a project with agy that wants
   richer sprites picks `agy-sprite`.
 - **Metric**: open choice for the human. Placeholder: for the same sprite brief, the human
