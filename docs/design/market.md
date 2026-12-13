@@ -39,12 +39,14 @@ and a palette as the consistency levers; planning a coherent kit from the game d
 ## What we improve
 
 Almost every tool targets pixel art. We cover simple non-pixel 2D, the style Greenwood
-uses and that few tools serve.
+uses and that few tools serve, and pixel art drawn by code as a declared style of
+`code-drawn`. Free code-drawn pixel tools exist (Pixelbolt, pixel-art-gen, codeart2d), so
+pixel art alone is not our difference.
 
 ## What we ignore
 
-Pixel art (left to dedicated tools such as pixelforge-mcp, which a project can use beside
-this plugin); hosted credits; providers billed per use.
+Generated or post-processed pixel art (left to dedicated tools such as pixelforge-mcp,
+which a project can use beside this plugin); hosted credits; providers billed per use.
 
 ## What we do differently
 
@@ -65,7 +67,8 @@ planning idea goes to the setup assistant, after M1.
 
 - Post-processing: our own process with local scripts, no third-party MCP.
 - Coherent kit planning: in the setup assistant, after M1.
-- Scope: simple 2D, not pixel art.
+- Scope: simple 2D, and pixel art as a `code-drawn` style (2026-12-13, see
+  [decisions.md](decisions.md)); no agy pixel sprites or pixel post-processing.
 - pixelforge-mcp: beside this plugin, no link; a pixel-art project installs it itself.
 
 ## Platforms
