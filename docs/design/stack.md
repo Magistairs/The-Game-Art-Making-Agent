@@ -50,3 +50,7 @@ See [tests.md](tests.md).
   `python3-venv` is installed.
 - On Windows, Pillow's wheel contains native `.pyd` files; Smart App Control may flag them
   (unverified).
+- `Image.getdata` is deprecated in Pillow 12 (removed in 14) and its replacement does not
+  exist in older versions: read and write pixels with `image.load()`.
+- agy's JPEGs carry the magenta background's colour 3 to 4 pixels into the sprite: despill a
+  wider band than the anti-aliased edge (`processes/agy-sprite/scripts/sheet.py`).

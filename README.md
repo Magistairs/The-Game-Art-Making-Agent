@@ -90,7 +90,8 @@ your project's own style document and palette file: the plugin has no default st
 is free and uses no external tool.
 
 **`agy-sprite`** (optional): `agy`, the Antigravity CLI, on your PATH. It uses agy's own quota.
-To add it:
+A sprite sheet also needs Python 3.10+ and Pillow, to cut and check its frames.
+To add agy:
 
 1. Install agy and sign in, as [antigravity.google](https://antigravity.google) explains.
 2. In a new terminal, check that it is found: `command -v agy` on Linux, `Get-Command agy` on
@@ -143,8 +144,9 @@ sprite as reference:
 | <img src="examples/agy/walk.gif" alt="An animated burly mercenary with a headband walking to the right, holding a rifle" height="200"> | <img src="examples/agy/reference.png" alt="The same mercenary standing, side view" height="200"> |
 | [prompt](examples/agy/walk-sheet.prompt.md), [sheet from agy](examples/agy/walk-sheet.jpg) | [prompt](examples/agy/reference.prompt.md) (its style and palette come from the game's own design docs) |
 
-agy returned the sheet as a JPEG on a flat magenta background. The magenta was keyed out and
-the frames were cut out and aligned on their feet by a one-off Pillow step, which the
-agy-sprite process does not do yet.
+agy returned the sheet as a JPEG on a flat magenta background. This preview was made by a
+one-off Pillow step; the agy-sprite process now does it with
+[`sheet.py`](processes/agy-sprite/scripts/sheet.py), which keys out the magenta, cuts the
+frames, aligns them on their feet and checks them.
 
 Made with [The Game Making Agent](https://github.com/Magistairs/The-Game-Making-Agent)

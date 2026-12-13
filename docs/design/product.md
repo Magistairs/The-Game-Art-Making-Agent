@@ -108,7 +108,10 @@ Built so far (M1):
   its own folder (a transparent PNG or an opaque JPEG) and the agent copies it to the
   asset folder. Unattended, subscription quota, optional (see
   [decisions.md](decisions.md)); same style on re-run, not the same pixels. It stops with
-  no fallback when agy is missing, fails or writes no image.
+  no fallback when agy is missing, fails or writes no image. For a sprite sheet,
+  `scripts/sheet.py` removes the background, cuts and aligns the frames, writes previews and
+  checks frame count, heights, colours and a walk's foot rhythm for free; the skill runs it
+  after every sheet and stops on a failed check.
 - Install instructions in the README, for Linux and Windows: Python 3.10+ and Pillow in a
   virtual environment of the game project, then `claude plugin marketplace add` and
   `claude plugin install the-game-making-agent-art@the-game-making-agent-art`; what each

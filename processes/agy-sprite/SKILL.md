@@ -1,6 +1,6 @@
 ---
 name: agy-sprite
-description: Generate or redo a 2D game sprite (not pixel art) with agy, the Antigravity CLI, from the project's own style document and palette. The agent runs agy headless; the prompt is committed next to the sprite.
+description: Generate or redo a 2D game sprite or sprite sheet (not pixel art) with agy, the Antigravity CLI, from the project's own style document and palette. The agent runs agy headless; the prompt is committed next to the sprite.
 ---
 
 # Sprite generation through agy
@@ -89,6 +89,67 @@ alone describes the sprite.
 The human or the playtester then checks the sprite; no PR check does. They compare it with
 the style document, the palette and the other sprites, at its display size. Generated
 colours and backgrounds are often approximate: say what differs, do not edit the image here.
+
+## Sprite sheet
+
+An animation, such as a walk cycle, is one image holding all its frames, so that the
+character stays the same from one frame to the next. Steps 1 to 5 apply, with what follows.
+The script needs Python 3.10+ and Pillow: check them before you run agy, and stop if one is
+missing.
+
+**Reference sprite.** Make and accept the character's still sprite first. Name it under
+`Reference images` in the sheet's prompt. Without one, make it before the sheet.
+
+**Frame list.** In the step 3 template, ask for a sheet instead of one sprite, and replace
+the `Composition` lines with these, one numbered entry per frame:
+
+```text
+One sprite sheet image: {N} frames of the same character in one horizontal row, evenly
+spaced with a wide empty gap between them, same size, same scale, feet on the same baseline.
+Exactly the character of the reference image, same view and facing direction in every frame.
+Frames: {for a walk: 1 contact (right foot forward), 2 passing (legs together, body slightly
+up), 3 contact (left foot forward), 4 passing}
+No text, no frame borders, no ground, no shadow.
+```
+
+**Script.** After every sheet agy returns, run it before anything else (`python` on
+Windows):
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/sheet.py" <asset folder>/<name>.<png or jpg> <asset folder>/<name> --frames <N> --height <pixels> --ground "#rrggbb" --walk
+```
+
+On a redo, delete the `<asset folder>/<name>/` folder first: the script does not remove the
+files of an earlier run.
+
+`--height` is the character's height in the game and `--ground` a ground colour of the
+project's palette. Keep `--walk` for a 4-frame walk cycle only. The script keeps the alpha
+of a transparent PNG or keys out flat magenta, cuts the frames on empty columns, aligns them
+(same scale, feet on one baseline) and writes `<name>-frame1.png`..., `<name>-strip.png` and
+previews at x1 and x2 (`.gif` and `.png`). It prints one line per check and exits with 1 when
+one fails. It does not change the sheet.
+
+Keying takes purple and pink close to the silhouette for background colour, and no check
+sees it: when the palette has such colours, compare the frames with the sheet before you
+accept them.
+
+**On a failed check, stop.** Do not run agy again on your own, and commit nothing: each run
+uses the user's quota. Look at the sheet and at the previews if there are any, then report
+the printed line, what you see and the change to the prompt you propose. A new run happens
+only when the user asks for it.
+
+| Failed check | Meaning | Change to propose |
+|---|---|---|
+| `frames` | another number of frames, frames touching, a detached part, or a background that is neither transparent nor flat magenta (nothing is written) | ask again for `{N}` frames, one row, wider gaps, flat `#ff00ff` |
+| `height` | a frame is drawn at another scale (spread above 8%) | insist on the same size and scale in every frame |
+| `colour` | a third of a frame (top, middle, bottom) no longer has the colours of frame 1 | name the part that changed and its colour, keep the reference image |
+| `feet` | frames 1 and 3 are not wider at the feet than 2 and 4: wrong order or no stride | restate the frame list, contacts with legs apart, passings with legs together |
+
+When the script cannot judge well (for example a jump that changes the height), say so and
+let the user accept the sheet; do not edit the script or the frames to pass.
+
+When every check passes, look at the GIF previews, then commit the sheet, its prompt and
+the `<asset folder>/<name>/` folder.
 
 ## Redo an asset in the same style
 
