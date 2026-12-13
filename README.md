@@ -1,6 +1,6 @@
-# The Game Art Making Agent
+# The Game Making Agent: Art
 
-[![test](https://github.com/Magistairs/The-Game-Art-Making-Agent/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Magistairs/The-Game-Art-Making-Agent/actions/workflows/test.yml)
+[![test](https://github.com/Magistairs/The-Game-Making-Agent-Art/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Magistairs/The-Game-Making-Agent-Art/actions/workflows/test.yml)
 
 A Claude Code plugin of processes to make the simple 2D art of a game: sprites, icons, UI,
 effects and backgrounds, in flat shapes, vector or simple illustration.
@@ -57,8 +57,8 @@ keep the same Pillow version (pin it in your project's requirements).
 The same commands on Linux and Windows:
 
 ```sh
-claude plugin marketplace add Magistairs/The-Game-Art-Making-Agent
-claude plugin install tgma-art@the-game-art-making-agent
+claude plugin marketplace add Magistairs/The-Game-Making-Agent-Art
+claude plugin install tgma-art@the-game-making-agent-art
 ```
 
 ## Choose a process
