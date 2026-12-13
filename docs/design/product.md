@@ -1,6 +1,19 @@
 # The Game Making Agent: Art — product design
 
-Current milestone: to be proposed for phase production
+Current milestone: M2 — **First use (setup to first asset) and free checks of agy sprite sheets** (#109)
+
+Goal: first use, from setup to the first asset, and free checks of agy sprite sheets.
+- In: #106 (style document, palette, backend check), #107 (kit plan and first asset), #98
+  (headless agy invocation that writes one image), #99 (split, align and check a sheet).
+- Out: #100 (pose guide), #101 (seamless tiles), #43 (animation process).
+
+Exit criteria:
+
+- [ ] In the plugin's test project with no style document and no palette file, a run of the `setup` skill writes both at the paths given; `processes/code-drawn/scripts/draw.py` draws a test script with that palette file without error, and the setup report says yes or no for each process in `processes/` (yes/no).
+- [ ] Running `setup` a second time on that project, without asking for a change, leaves the style document and palette file unchanged (`git diff` on both is empty).
+- [ ] With a game design document in the test project, `setup` writes a kit plan file whose every entry names a process present in `processes/`, and the first entry's asset file exists, made by that process, and is marked done in the plan (yes/no).
+- [ ] `./tools/test.ps1` runs the agy sheet checks on synthetic sheets: a good 4-frame sheet passes, and a 3-frame sheet, a rescaled frame and a recoloured frame each fail.
+- [ ] `./tools/test.ps1` passes on `main`, in GitHub Actions on Linux and Windows, and `tools/lint_declarations.py` accepts every declaration.
 
 ## Design status
 
