@@ -2,7 +2,7 @@
 
 | Kind | Used | Why | Command |
 |---|---|---|---|
-| Unit | yes | declaration lint; the code-drawn fixtures (coin, shaded character) are re-drawn and compared to their reference pixel hashes; `draw.py --preview` enlarges every pixel and leaves the PNG unchanged, and `--version` names Python and Pillow; the README install commands match the plugin manifests, and the declarations alone select `code-drawn` for "no external tool"; the sprite sheet script cuts, aligns and checks sheets drawn in the test | `./tools/test.ps1` (the only form agents may run) |
+| Unit | yes | declaration lint; the code-drawn fixtures (coin, shaded character) are re-drawn and compared to their reference pixel hashes; `draw.py --preview` enlarges every pixel and leaves the PNG unchanged, and `--version` names Python and Pillow; the README install commands match the plugin manifests, and the declarations alone select `code-drawn` for "no external tool"; the sprite sheet script cuts, aligns and checks sheets drawn in the test; `agy-tiles`' script cuts a generated grid into tiles, and a gradient square fails its seam score before and passes after (no agy call) | `./tools/test.ps1` (the only form agents may run) |
 | Integration | no | the processes are independent scripts; nothing to integrate yet | |
 | Real play tests | yes, as functional tests | a test project re-runs each unattended process with `backend: none` (never one that calls agy) and compares the output to a reference | playtester only |
 | Screenshots or captures | no | outputs are images already, compared directly | |
