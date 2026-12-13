@@ -1,4 +1,4 @@
-# The Game Art Making Agent — product design
+# The Game Making Agent: Art — product design
 
 Current milestone: to be proposed for phase production
 
