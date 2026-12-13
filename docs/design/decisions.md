@@ -17,3 +17,9 @@
 - **Why:** two different styles, one per M1 process, in games that are actively built.
 - **Replaces:** "The first users are the tgma projects (Greenwood, Orbis)" in product.md.
 - **Refused:** Orbis as a first user (a C++ tgma adoption project with no identified 2D art need); running the plugin's functional tests in the games' repositories; Greenwood keeping procedural animations with only fixed agy sprites.
+
+## 2026-12-13 Pixel art as a declared style of code-drawn
+- **Decision:** pixel art is in scope as a style of the `code-drawn` process: the drawing script draws on the project's pixel grid, with no anti-aliasing and only palette colours, and the declaration lists the style so tgma can choose it. agy pixel sprites and pixel post-processing (downscaling, palette reduction of generated images) stay out of scope.
+- **Why:** a future game of the user needs pixel art, and it is the style most indie developers ask for. Free pixel-art tools for Claude Code already exist (Pixelbolt, pixel-art-gen, codeart2d), so pixel art is not the difference: the declaration and the committed recipe are.
+- **Replaces:** "Simple 2D only ... Pixel art is out" (product.md Final scope, Non-goals) and "Scope: simple 2D, not pixel art" (market.md Decisions).
+- **Refused:** keeping pixel art out of scope; full pixel-art support (agy pixel sprites and a pixel post-processing process).
