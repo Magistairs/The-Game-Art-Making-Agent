@@ -59,8 +59,12 @@ The same commands on Linux and Windows:
 
 ```sh
 claude plugin marketplace add Magistairs/The-Game-Making-Agent-Art
-claude plugin install tgma-art@the-game-making-agent-art
+claude plugin install the-game-making-agent-art@the-game-making-agent-art
 ```
+
+The plugin was called `tgma-art` before. If you installed it under that name, remove it first
+(`claude plugin uninstall tgma-art@the-game-making-agent-art`), then install it again with the
+line above. Its skills are now `/the-game-making-agent-art:<process>`.
 
 ## Choose a process
 
@@ -76,9 +80,9 @@ project's constraints.
 For example, if you want **no external tool**, keep the processes with `"backend": "none"`:
 only `code-drawn` remains. The mode would not decide, since both processes are `unattended`.
 
-Then ask Claude to use the chosen process, or call its skill: `/tgma-art:code-drawn` or
-`/tgma-art:agy-sprite`. Both need your project's own style document and palette file: the
-plugin has no default style.
+Then ask Claude to use the chosen process, or call its skill:
+`/the-game-making-agent-art:code-drawn` or `/the-game-making-agent-art:agy-sprite`. Both need
+your project's own style document and palette file: the plugin has no default style.
 
 ## What each process needs
 
