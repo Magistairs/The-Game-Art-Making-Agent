@@ -22,7 +22,7 @@ Current milestone: to be proposed for phase production
 ## Pitch
 
 A Claude Code plugin of proven processes to make the simple 2D art of a game (flat
-shapes, vector, simple illustration; not pixel art): sprites, icons, UI, effects,
+shapes, vector, simple illustration, and pixel art drawn by code): sprites, icons, UI, effects,
 backgrounds. Each process ships a **declaration** that says how it meets
 the criteria of [The Game Making Agent](https://github.com/Magistairs/The-Game-Making-Agent)
 (unattended-safe or human step, cost and API keys, licence of the output, styles covered,
@@ -133,11 +133,12 @@ Linux and Windows in GitHub Actions.
 
 ## Final scope
 
-- Simple 2D only (flat, vector, simple illustration). Pixel art is out: dedicated tools
-  cover it, and a project can use them beside this plugin.
+- Simple 2D (flat, vector, simple illustration), and pixel art as a style of `code-drawn`
+  (the project's grid, no anti-aliasing, palette colours only; see
+  [decisions.md](decisions.md)). agy pixel sprites and pixel post-processing are out.
 - 6 to 8 processes. Asset kinds: sprites, icons, UI, effects and particles, backgrounds.
 - Sources: code-drawn, agy backend, free tiers; post-processing; coherence check.
-- **Beyond the scope**: pixel art, 3D models and textures, rigs and skeletal animation, video, a
+- **Beyond the scope**: pixel art through agy or post-processing, 3D models and textures, rigs and skeletal animation, video, a
   hosted service, buying assets, APIs billed per use.
 
 ## First milestone
@@ -189,13 +190,14 @@ See [tests.md](tests.md).
 - Choosing for the project: the choice belongs to tgma or the user; this plugin only
   declares.
 - Teaching art direction: that is tgma's `art` skill.
-- Pixel art: left to dedicated tools (see [market.md](market.md)).
+- Pixel art beyond `code-drawn`: generated or post-processed pixel art is left to
+  dedicated tools (see [market.md](market.md)).
 
 ## Comparable tools
 
 See [market.md](market.md): most comparable tools target pixel art and hosted or per-use
 generation. The difference here is the declaration per process and replayable recipes,
-for simple non-pixel 2D.
+for simple 2D, pixel art drawn by code included.
 
 ## Trade-offs
 
