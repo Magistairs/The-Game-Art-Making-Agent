@@ -5,7 +5,7 @@
   },
   "plugins": [
     {
-      "name": "tgma-art",
+      "name": "the-game-making-agent-art",
       "source": "./",
       "description": "Replayable processes to make simple 2D game art, each with a declaration that says how it can be used."
     }
