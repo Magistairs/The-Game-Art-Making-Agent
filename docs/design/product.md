@@ -113,10 +113,15 @@ Built so far (M1):
   asset folder. Unattended, subscription quota, optional (see
   [decisions.md](decisions.md)); same style on re-run, not the same pixels. It stops with
   no fallback when agy is missing, fails or writes no image.
+- `agy-tiles`: seamless ground textures for tiles (not pixel art, not transition tiles). The
+  agent asks agy, in one image to save quota, for a grid of flat-lit materials made to
+  repeat; `scripts/tiles.py` cuts the grid, cross-fades each square's edges so that it
+  wraps, scales it to the tile size, writes a 3x3 preview and fails a seam score above 1.5.
+  Transitions between materials are left to code.
 - Install instructions in the README, for Linux and Windows: Python 3.10+ and Pillow in a
   virtual environment of the game project, then `claude plugin marketplace add` and
   `claude plugin install the-game-making-agent-art@the-game-making-agent-art`; what each
-  process needs (agy optional); a table summing up both declarations and the "no external
+  process needs (agy optional); a table summing up the declarations and the "no external
   tool" example (only `backend: none` remains, so `code-drawn`). `pwsh` is needed only to run
   this repository's tests. Unit tests check that the README install commands match the
   manifests and that the declarations alone select `code-drawn` in that example.
@@ -193,7 +198,7 @@ See [tests.md](tests.md).
 ## Balance
 
 - **Option set**: the processes a project chooses between, today `code-drawn` and
-  `agy-sprite` (both make sprites).
+  `agy-sprite` (both make sprites). This section covers sprites only, not `agy-tiles`.
 - **Meant to differ**: by design they are not equivalent. `code-drawn` is free, always
   available and pixel-identical on re-run with the same Pillow version; `agy-sprite` aims at
   the better render, costs subscription quota and is optional. Each must win in its own situation: a project
