@@ -44,6 +44,27 @@ class TestCodeDrawn(unittest.TestCase):
                  hashlib.sha256(drawn.tobytes()).hexdigest()),
                 ("PNG", "RGBA", (64, 64), sha256))
 
+    def test_preview_enlarges_every_pixel(self):
+        subprocess.run(
+            [sys.executable, str(RUNNER), str(EXAMPLE / "coin.py"), str(EXAMPLE / "palette.json"),
+             str(self.folder / "coin.png"), "--preview", str(self.folder / "preview.png"),
+             "--scale", "3"],
+            check=True)
+        with Image.open(self.folder / "coin.png") as drawn, Image.open(self.folder / "preview.png") as preview:
+            self.assertEqual(preview.size, (drawn.width * 3, drawn.height * 3))
+            for x, y in ((0, 0), (32, 32), (40, 20), (63, 63)):
+                colour = drawn.getpixel((x, y))
+                for dx in range(3):
+                    for dy in range(3):
+                        self.assertEqual(preview.getpixel((x * 3 + dx, y * 3 + dy)), colour)
+        draw_example(self.folder / "plain.png")
+        self.assertEqual((self.folder / "coin.png").read_bytes(), (self.folder / "plain.png").read_bytes())
+
+    def test_version_names_python_and_pillow(self):
+        result = subprocess.run([sys.executable, str(RUNNER), "--version"], check=True,
+                                capture_output=True, text=True)
+        self.assertRegex(result.stdout, r"^Python 3\.\d+\.\d+ Pillow \d+\.\d+")
+
     def test_example_matches_the_reference(self):
         self.assert_matches_the_reference("coin.py", COIN_PIXELS_SHA256)
 
