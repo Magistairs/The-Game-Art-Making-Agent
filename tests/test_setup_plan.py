@@ -48,6 +48,13 @@ class TestSetupPlan(unittest.TestCase):
     def test_row_without_seven_cells(self):
         self.assert_reported("| no | gem | icon | 16x16 | none | gold |", "gem", "7 cells")
 
+    def test_empty_name(self):
+        row = "| no |  | icon | 16x16 | none | gold | A gem. |"
+        self.assert_reported(row, "row 2", "Name is empty")
+        result = self.run_script("next", HERO, row, COIN)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertNotIn("kind:", result.stdout)
+
     def test_done_other_than_yes_or_no(self):
         self.assert_reported("| done | gem | icon | 16x16 | none | gold | A gem. |", "gem", "Done")
 

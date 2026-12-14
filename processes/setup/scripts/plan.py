@@ -61,9 +61,12 @@ def shape_faults(row):
     """The faults that make the cells of a row unsafe to read."""
     if len(row) != len(HEADER):
         return [f"{len(row)} cells instead of {len(HEADER)} cells"]
+    faults = []
     if row[0] not in ("yes", "no"):
-        return [f"Done is '{row[0]}', not yes or no"]
-    return []
+        faults.append(f"Done is '{row[0]}', not yes or no")
+    if not row[1]:
+        faults.append("Name is empty")
+    return faults
 
 
 def row_faults(row, palette, processes):
