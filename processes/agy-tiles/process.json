@@ -9,6 +9,6 @@
   "cost": "subscription-quota",
   "keys": [],
   "outputLicence": "Google's terms for Antigravity apply to the generated images: check the current terms before publishing them.",
-  "verification": "The script fails a tile whose seam score is above 1.5. The human or the playtester, never in a PR, looks at each 3x3 repeat for light spots or features that show, next to the style document and the palette.",
+  "verification": "The script fails a tile whose seam score is above 1.5 or whose evenness (brightness gap between the parts of a 4 x 4 grid) is above 16. The human or the playtester, never in a PR, looks at each 3x3 repeat for light spots or features that show, next to the style document and the palette.",
   "replay": "The exact prompt, the image agy made and the script: run on that image, it gives the same pixels. A new agy run gives the same style, not the same image."
 }

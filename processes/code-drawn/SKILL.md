@@ -163,7 +163,8 @@ A complete 16x16 sprite is in
 `${CLAUDE_PLUGIN_ROOT}/examples/pixel-potion/pixel-potion.py`.
 
 Look at the result with the nearest-neighbour preview of the next section; any other
-resampling blurs the pixels.
+resampling blurs the pixels. Add `--palette-only` to its draw command: it writes nothing and
+lists the off-palette colours if a pixel is not a palette colour.
 
 ## Run and re-run
 
@@ -199,4 +200,5 @@ It draws each script that has a `draw:` line, rewrites only the PNGs whose pixel
 prints `changed`, `unchanged` or `failed` for each, then a count. A drawing script without
 the line is listed as `skipped` and not run: add the line. An asset is `changed` when its PNG
 or its `preview` differs. `--check` writes nothing and exits with 1 when an asset would change,
-so a project can use it as a test that its committed assets match their scripts.
+so a project can use it as a test that its committed assets match their scripts. The batch does
+not run the `--palette-only` check: for pixel art, run a changed asset's own command again.

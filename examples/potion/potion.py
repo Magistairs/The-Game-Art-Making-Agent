@@ -1,4 +1,4 @@
-"""A 128x128 health potion sprite. Drawn with Pillow 12.1.1.
+"""A 128x128 health potion sprite. Drawn with Pillow 12.3.0.
 
 Re-run from this folder:
     python ../../processes/code-drawn/scripts/draw.py potion.py palette.json potion.png
