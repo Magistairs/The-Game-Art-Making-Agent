@@ -43,15 +43,14 @@ class UsageError(Exception):
     """Reported as one line with exit code 2."""
 
 
-def read_json(path, what, whole_error=False):
-    """The JSON of a file. whole_error: the same message, with the whole error, for any failure."""
+def read_json(path, what):
+    """The JSON of a file."""
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:  # ValueError: invalid JSON or not UTF-8
-        if isinstance(error, ValueError) and not whole_error:
+        if isinstance(error, ValueError):
             raise UsageError(f"{path}: invalid JSON ({error})") from None
-        reason = error if whole_error else error.strerror or error
-        raise UsageError(f"{path}: cannot read {what} ({reason})") from None
+        raise UsageError(f"{path}: cannot read {what} ({error.strerror or error})") from None
 
 
 def rgb(value):
