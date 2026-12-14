@@ -15,6 +15,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `draw.py --palette-only` refuses to write an image that has a colour outside your palette
 - `code-drawn` animations: a script with `FRAMES` and `draw(palette, frame)` gives a sprite strip, its frame data as JSON, an animated GIF preview and frame checks
 - `tiles.py check` tells whether any finished square tile, pixel art included, repeats without a visible seam or uneven brightness, and writes its 3x3 preview
+- `transition-tiles`, a new process: builds the 16 transition tiles between two ground tiles, pixel art included, with a JSON file for your game and a preview map; free, without agy
 - `redraw.py` redraws every `code-drawn` asset of your project at once and says which ones changed; `--check` only reports. A drawing script needs a `draw:` line in its docstring, where `palette-only` keeps off-palette pixel art from being written
 - `check_asset.py` checks a finished PNG against your style contract: size, placement, contrast with the ground, outline and palette share
 - `kit_check.py` measures every asset of a list and reports those that disagree with your style contract's scale or with the other assets' outline and palette
