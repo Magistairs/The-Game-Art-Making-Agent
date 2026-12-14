@@ -1,4 +1,4 @@
-"""A 16x16 pixel-art health potion. Drawn with Pillow 12.1.1.
+"""A 16x16 pixel-art health potion. Drawn with Pillow 12.3.0.
 
 Re-run from this folder, with the 8x nearest-neighbour preview shown in the README:
     python ../../processes/code-drawn/scripts/draw.py pixel-potion.py palette.json pixel-potion.png --preview pixel-potion-preview.png

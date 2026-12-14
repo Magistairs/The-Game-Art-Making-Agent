@@ -1,4 +1,4 @@
-"""Example drawing script: a 64x64 character with an orb. Drawn with Pillow 12.1.1.
+"""Example drawing script: a 64x64 character with an orb. Drawn with Pillow 12.3.0.
 
 Re-run from this folder, with the .venv Python:
     python ../../../processes/code-drawn/scripts/draw.py character.py palette.json character.png
