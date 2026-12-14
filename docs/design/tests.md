@@ -52,7 +52,8 @@ bullet, never another one: parallel PRs then change different lines and do not c
   processes can run, from faked lookups, and runs without Pillow.
 - `ramp.py` (`setup`): builds known colours, adds them to a palette without replacing any,
   and checks that each set of shades rises in relative luminance with enough contrast.
-- `plan.py` (`setup`): reports each fault of a kit plan and prints its next entry.
+- `plan.py` (`setup`): reports each fault of a kit plan (a name that is not a plain file
+  name included) and prints its next entry.
 - `check_asset.py` (`setup`): passes and fails each of its checks on small images drawn in
   the test, and exits 2 on a usage error.
 - `agy-sprite` skill: asks agy for one image and no shell command; gives the pose guide to
@@ -62,7 +63,8 @@ bullet, never another one: parallel PRs then change different lines and do not c
 - `sheet.py`: cuts, aligns and checks sheets drawn in the test, removes an earlier run's
   files and anchors a frame with an empty top third; writes a `<name>-strip.json` that
   matches the strip, byte-identical on re-run; handles sheets of several rows (names, mirror,
-  one frame size, checks across rows, wrong row count).
+  one frame size, checks across rows, wrong row count). `sheet.py`, `tiles.py` and
+  `contact_sheet.py` refuse an image of another format saved under a `.png` name.
 - `pose.py`: one walking figure per cell on a shared baseline, in proportions that follow
   its height in heads, byte-identical on re-run; front and back views and side-view arms
   are drawn (front and back refuse other than 4 frames).
