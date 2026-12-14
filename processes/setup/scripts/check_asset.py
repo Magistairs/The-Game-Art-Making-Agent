@@ -66,19 +66,42 @@ def share_near(colours, targets):
     return near / len(colours)
 
 
+def opaque_pixels(image):
+    """{position: RGB} of the pixels of the subject of an RGBA image."""
+    pixels = image.load()
+    opaque = {}
+    for y in range(image.height):
+        for x in range(image.width):
+            *colour, alpha = pixels[x, y]
+            if alpha >= OPAQUE_ALPHA:
+                opaque[x, y] = tuple(colour)
+    return opaque
+
+
+def opaque_box(opaque):
+    """(left, top, right, bottom) around the opaque pixels, of which there is at least one."""
+    xs, ys = [x for x, _ in opaque], [y for _, y in opaque]
+    return min(xs), min(ys), max(xs) + 1, max(ys) + 1
+
+
+def palette_share(opaque, palette):
+    """The share of the opaque pixels that have a colour of the palette."""
+    return share_near(opaque.values(), {rgb(value) for value in palette.values()}) if opaque else 0
+
+
+def outline_share(opaque, colour):
+    """The share of the silhouette edge pixels that have this "#rrggbb" colour."""
+    edge = [value for (x, y), value in opaque.items()
+            if any(side not in opaque for side in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)))]
+    return share_near(edge, [rgb(colour)]) if edge else 0
+
+
 def check(contract, palette, kind, image):
     """One (passed, check name, detail) per check that applies to this contract and kind."""
     image = image.convert("RGBA")
     width, height = image.size
-    pixels = image.load()
-    opaque = {}  # position: RGB
-    partial = 0
-    for y in range(height):
-        for x in range(width):
-            *colour, alpha = pixels[x, y]
-            partial += 0 < alpha < 255
-            if alpha >= OPAQUE_ALPHA:
-                opaque[x, y] = tuple(colour)
+    opaque = opaque_pixels(image)
+    partial = sum(image.getchannel("A").histogram()[1:255])
     anchor = kind["anchor"]
     results = []
 
@@ -92,8 +115,7 @@ def check(contract, palette, kind, image):
         report(not partial, "alpha", f"{partial} partly transparent pixels")
 
     if opaque:
-        xs, ys = [x for x, _ in opaque], [y for _, y in opaque]
-        left, right, top, bottom = min(xs), max(xs) + 1, min(ys), max(ys) + 1
+        left, top, right, bottom = opaque_box(opaque)
         off_x = abs(left + right - width) / 2 / width
         detail = f"{anchor}, {off_x:.1%} off centre horizontally"
         if anchor == "bottom-centre":
@@ -119,15 +141,12 @@ def check(contract, palette, kind, image):
         report(ratio >= MIN_CONTRAST, "contrast",
                f"{ratio:.2f}:1 with the ground (at least {MIN_CONTRAST}:1)")
 
-    share = share_near(opaque.values(), {rgb(value) for value in palette.values()}) if opaque else 0
+    share = palette_share(opaque, palette)
     report(True, "palette share", f"{share:.1%} of the opaque pixels (report only)")
 
     outline = contract["outline"]["colour"]
     if outline is not None:
-        edge = [colour for (x, y), colour in opaque.items()
-                if any(side not in opaque
-                       for side in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)))]
-        share = share_near(edge, [rgb(palette[outline])]) if edge else 0
+        share = outline_share(opaque, palette[outline])
         report(share >= MIN_OUTLINE_SHARE, "outline",
                f"{share:.1%} of the edge pixels (at least {MIN_OUTLINE_SHARE:.0%})")
     return results

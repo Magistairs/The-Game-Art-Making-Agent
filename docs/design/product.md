@@ -140,7 +140,10 @@ under First use):
   character per pixel. For pixel art the skill adds `--palette-only`: `draw.py` then writes
   nothing when a pixel that is not fully transparent has no palette colour (the RGB of a
   `#rrggbb` entry or the RGBA of a `#rrggbbaa` one), lists the off-palette colours (most
-  pixels first, at most five) and exits 1.
+  pixels first, at most five) and exits 1. `scripts/redraw.py <project folder> [--check]`
+  redraws in one batch every script whose docstring holds a `draw:` line, and reports which
+  assets changed; `palette-only` on that line gives the same check, and the asset is reported
+  `failed` and not written.
 - Examples in `examples/` (shown in the README), drawn by `code-drawn`: a potion icon, an
   8-frame explosion sprite strip with a script that builds its enlarged GIF preview, and a
   16x16 pixel-art potion with its 8x preview.
@@ -193,9 +196,11 @@ under First use):
   exit 0 with one summary line per kind, or exit 1 with one line per problem, each starting
   with its field name. `processes/setup/scripts/check_asset.py` (#149) checks one PNG against
   the contract (size, alpha for pixel art, anchor, margin, contrast, outline, and a palette
-  share that is only reported) and exits 1 when a check fails, 2 on a usage error. The
-  `setup` skill does not write a contract yet, and the kit-wide check is not built (#148,
-  #150).
+  share that is only reported) and exits 1 when a check fails, 2 on a usage error.
+  `processes/setup/scripts/kit_check.py` (#150) measures a list of assets the same way and
+  reports those off the contract's scale, or far under the median outline share of their kind
+  or the median palette share of the kit. The `setup` skill does not write a contract yet
+  (#148).
 - Install instructions in the README, for Linux and Windows: Python 3.10+ and Pillow in a
   virtual environment of the game project, then `claude plugin marketplace add` and
   `claude plugin install tgma-art@the-game-making-agent-art`; what each
