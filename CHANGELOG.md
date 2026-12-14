@@ -6,6 +6,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Security
+- Pillow is pinned to 13.0.0, which fixes 30 security advisories of 12.3.0 (crafted TIFF, JPEG, PDF, GIF and other images). Python 3.11 or newer is now needed: Pillow 13 dropped Python 3.10, which reached its end of life in October 2026.
+
 ### Added
 - `/tgma-art:setup` writes your project's style document and palette file, says which processes can run, plans your asset kit and makes its first asset
 - `agy-tiles` process: seamless ground textures from one agy image of materials, with a check for visible seams and uneven brightness; it needs agy and Pillow
