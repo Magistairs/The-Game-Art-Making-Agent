@@ -3,13 +3,14 @@
 Usage: python sheet.py <sheet> <output folder> --frames N --height H --ground "#rrggbb" [--walk]
 
 The sheet holds the frames in one row, on a transparent or a flat magenta background. The
-folder gets <name>-frame1.png..., <name>-strip.png (the frames at the sheet's scale) and, on
-the ground colour with a character H pixels high, <name>-x1.gif, <name>-x1.png, <name>-x2.gif
-and <name>-x2.png. The files of an earlier run for <name> are removed first. --walk (4 frames)
+folder gets <name>-frame1.png..., <name>-strip.png (the frames at the sheet's scale),
+<name>-strip.json (the data to play the strip) and, on the ground colour with a character H
+pixels high, <name>-x1.gif, <name>-x1.png, <name>-x2.gif and <name>-x2.png. The files of an earlier run for <name> are removed first. --walk (4 frames)
 also checks the rhythm of the feet. The exit code is 1 when a check fails; when the frame count
 is wrong, nothing is written.
 """
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -152,7 +153,7 @@ def strip(frames):
 
 def remove_earlier(folder, name):
     """Deletes the files an earlier run wrote for this sheet, and no other."""
-    own = re.compile(re.escape(name) + r"-(frame[0-9]+\.png|strip\.png|x[12]\.(png|gif))")
+    own = re.compile(re.escape(name) + r"-(frame[0-9]+\.png|strip\.(png|json)|x[12]\.(png|gif))")
     if folder.is_dir():
         for path in folder.iterdir():
             if own.fullmatch(path.name):
@@ -164,6 +165,11 @@ def write(canvases, folder, name, height, ground):
     for i, canvas in enumerate(canvases, 1):
         canvas.save(folder / "{}-frame{}.png".format(name, i))
     strip(canvases).save(folder / "{}-strip.png".format(name))
+    data = {"image": "{}-strip.png".format(name), "frames": len(canvases),
+            "frameWidth": canvases[0].width, "frameHeight": canvases[0].height, "frameMs": FRAME_MS}
+    # "\n" on every system, so that the same sheet gives the same bytes.
+    (folder / "{}-strip.json".format(name)).write_text(
+        json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
     for zoom in (1, 2):
         ratio = height * zoom / canvases[0].height
         size = (max(1, round(canvases[0].width * ratio)), height * zoom)
