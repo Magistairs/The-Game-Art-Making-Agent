@@ -1,0 +1,55 @@
+name: Bug report
+description: Something in a process or script does not work as described.
+body:
+  - type: markdown
+    attributes:
+      value: Do not report a security vulnerability here. See SECURITY.md.
+  - type: input
+    id: process
+    attributes:
+      label: Process used
+      placeholder: setup, code-drawn, agy-sprite or agy-tiles
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command run
+      description: The command or the request you gave Claude.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: Include the error message, if any.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: Ubuntu 24.04, Windows 11, ...
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+      description: The output of `python --version` (or `python3 --version`).
+    validations:
+      required: true
+  - type: input
+    id: pillow
+    attributes:
+      label: Pillow version
+      description: The output of `pip show pillow`, or "not installed".
+    validations:
+      required: true
