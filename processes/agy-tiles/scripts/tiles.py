@@ -2,13 +2,15 @@
 
 Usage: python tiles.py <sheet> <rows> <columns> <size> <folder> <name> [<name> ...]
 
-One name per cell, left to right then top to bottom. Each cell, trimmed of a margin, is
-squared, cross-faded so that it wraps, scaled to <size> x <size> and written as
-<folder>/<name>.png, with a 3x3 repeat in <folder>/<name>.preview.png. Exits 1 when the seam
+One name per cell, left to right then top to bottom; the last cells may be left unnamed. Each
+cell, trimmed of a margin, is squared, cross-faded so that it wraps, scaled to <size> x <size>
+and written as <folder>/<name>.png, with a 3x3 repeat in <folder>/<name>.preview.png. A cell
+whose square is smaller than 1.5 times <size> is not written. Exits 1 then, or when the seam
 score of a tile is above 1.5: the colour jump across its edges over the jump between
 neighbouring pixels inside it.
 """
 import argparse
+import math
 import sys
 from pathlib import Path
 
@@ -17,6 +19,7 @@ from PIL import Image, ImageChops, ImageStat
 MARGIN = 0.05  # of the cell, cut from each side against cell borders
 FADE = 0.25  # of the square, the band cross-faded with the opposite edge
 MAX_SCORE = 1.5
+MIN_CROP = 1.5  # times the tile size: a smaller square of the sheet gives a blurry tile
 
 
 def jump(first, second):
@@ -61,10 +64,15 @@ def repeat(tile):
     return repeated
 
 
+def crop_side(cell):
+    """The side of the square cut from a cell, once the margin is off."""
+    return round(min(cell.size) * (1 - 2 * MARGIN))
+
+
 def seamless(cell, size):
     """A size x size tile that wraps, from one cell of the sheet."""
     width, height = cell.size
-    side = round(min(width, height) * (1 - 2 * MARGIN))
+    side = crop_side(cell)
     left, top = (width - side) // 2, (height - side) // 2
     square = cell.crop((left, top, left + side, top + side))
     for _ in range(2):  # the sides, then top and bottom
@@ -78,12 +86,19 @@ def seamless(cell, size):
 def main(sheet, rows, columns, size, folder, names):
     with Image.open(sheet) as opened:
         image = opened.convert("RGB")
+    Path(folder).mkdir(parents=True, exist_ok=True)
     failed = False
     for index, name in enumerate(names):
         row, column = divmod(index, columns)
-        tile = seamless(image.crop((column * image.width // columns, row * image.height // rows,
-                                    (column + 1) * image.width // columns,
-                                    (row + 1) * image.height // rows)), size)
+        cell = image.crop((column * image.width // columns, row * image.height // rows,
+                           (column + 1) * image.width // columns,
+                           (row + 1) * image.height // rows))
+        if crop_side(cell) < MIN_CROP * size:
+            failed = True
+            print(f"{name}: FAIL, crop of {crop_side(cell)} pixels, "
+                  f"below the minimum of {math.ceil(MIN_CROP * size)}")
+            continue
+        tile = seamless(cell, size)
         tile.save(Path(folder) / f"{name}.png")
         repeat(tile).save(Path(folder) / f"{name}.preview.png")
         score = seam_score(tile)
@@ -93,15 +108,26 @@ def main(sheet, rows, columns, size, folder, names):
     return 1 if failed else 0
 
 
+def positive(text):
+    value = int(text)
+    if value < 1:
+        raise argparse.ArgumentTypeError("must be 1 or more")
+    return value
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("sheet")
-    parser.add_argument("rows", type=int)
-    parser.add_argument("columns", type=int)
-    parser.add_argument("size", type=int, help="side of a tile, in pixels")
+    parser.add_argument("rows", type=positive)
+    parser.add_argument("columns", type=positive)
+    parser.add_argument("size", type=positive, help="side of a tile, in pixels")
     parser.add_argument("folder")
     parser.add_argument("names", nargs="+")
     arguments = parser.parse_args()
-    if len(arguments.names) != arguments.rows * arguments.columns:
-        parser.error("give one name per cell: {} x {}".format(arguments.rows, arguments.columns))
+    cells = arguments.rows * arguments.columns
+    if len(arguments.names) > cells:
+        parser.exit(2, f"{parser.prog}: error: {len(arguments.names)} names for {cells} cells\n")
+    for name in arguments.names:
+        if name in (".", "..") or "/" in name or "\\" in name:
+            parser.exit(2, f"{parser.prog}: error: not a plain file name: {name!r}\n")
     sys.exit(main(**vars(arguments)))
