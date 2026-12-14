@@ -63,6 +63,11 @@ class TestPlugin(unittest.TestCase):
         self.assertIn("#ff00ff", template)
         self.assertNotIn("Not verified yet", skill)
 
+    def test_drawing_skills_check_each_asset(self):
+        for process in ("code-drawn", "agy-sprite"):
+            skill = (ROOT / "processes" / process / "SKILL.md").read_text(encoding="utf-8")
+            self.assertIn('"${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check_asset.py"', skill, process)
+
     def test_install_commands_match_the_manifests(self):
         # Every doc, not only the README: PR #79 added an install line with the old name.
         readme = (ROOT / "README.md").read_text(encoding="utf-8")

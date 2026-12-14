@@ -106,8 +106,22 @@ Commit the sprite and `<name>.prompt.md` together. If you changed what you asked
 before accepting the image, add those changes to the prompt file first, so that the file
 alone describes the sprite.
 
+When the project has a style contract, check a still sprite before committing it (`python`
+on Windows):
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check_asset.py" <contract.json> <asset.png> --kind <kind>
+```
+
+`<kind>` is the kind of the kit plan entry being made; without one, ask the user. With no user
+to ask, skip the check and say so in your report: do not guess a kind.
+On exit 1, commit nothing and report the failing lines: do not edit the image or run agy
+again. On exit 2 (usage error, such as a `.jpg` sprite: the check reads PNG only), commit
+nothing and report the message. Animation strips are not checked by `check_asset.py` yet:
+say so in your report. Without a contract, there is no check.
+
 The human or the playtester then compares it at display size with the style document, the
-palette and the other sprites; no PR check does. Say what differs, do not edit the image.
+palette and the other sprites, which no script does. Say what differs, do not edit the image.
 
 ## Sprite sheet
 
