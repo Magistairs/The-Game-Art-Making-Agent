@@ -31,8 +31,11 @@ import tempfile
 from itertools import pairwise
 from pathlib import Path
 
+# draw.py holds the one reader of the palette form (setup step 3).
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "code-drawn" / "scripts"))
+from draw import DrawError, load_palette
+
 BASE_COLOUR = re.compile(r"#[0-9a-fA-F]{6}")
-HEX_COLOUR = re.compile(r"#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})")
 SHADE_NAME = re.compile(r"(.+)-([0-9]+)")
 
 
@@ -43,20 +46,6 @@ class RampError(Exception):
 def channels(colour):
     """The red, green and blue of a "#rrggbb" or "#rrggbbaa" string, 0 to 1."""
     return [int(colour[start:start + 2], 16) / 255 for start in (1, 3, 5)]
-
-
-def load_palette(path):
-    try:
-        data = json.loads(Path(path).read_text(encoding="utf-8"))
-    except OSError as error:
-        raise RampError(f"{path}: cannot read palette file ({error.strerror})") from None
-    except ValueError as error:
-        raise RampError(f"{path}: not a UTF-8 JSON file ({error})") from None
-    if not isinstance(data, dict) or not all(
-            isinstance(value, str) and HEX_COLOUR.fullmatch(value) for value in data.values()):
-        raise RampError(f"{path}: expected a JSON object of colour names to "
-                        "\"#rrggbb\" or \"#rrggbbaa\" strings")
-    return data
 
 
 def make_shades(name, base, steps, darkest, lightest, hue_shift):
@@ -195,6 +184,6 @@ def main():
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except RampError as error:
+    except (RampError, DrawError) as error:
         print(error, file=sys.stderr)
         sys.exit(2)
