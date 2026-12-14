@@ -8,13 +8,16 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 The plugin is still a work in progress: expect missing features and changes between releases.
 
+### Security and requirements
+- Pillow is pinned to 13.0.0, which fixes 30 security advisories of 12.3.0 (crafted TIFF, JPEG, PDF, GIF and other images). Python 3.11 or newer is now needed: Pillow 13 dropped Python 3.10, which reached its end of life in October 2026.
+
 ### Name and licence
 - The plugin is named `tgma-art` again, and its skills are `/tgma-art:<process>`: if you installed it as `the-game-making-agent-art`, uninstall it, then run the README's install commands
 - The licence changes from MIT to Apache 2.0 with the Commons Clause: you may use, modify and share the plugin, not sell it or a modified version, as a product or as a hosted or paid service; the assets you make are yours, and you may sell them
 - The plugin has an icon
 
 ### Project setup and style
-- `/tgma-art:setup` writes your project's style document and palette file, says which processes can run, plans your asset kit and makes its first asset. Names in the kit plan must be plain file names
+- `/tgma-art:setup` writes your project's style document, palette file and style contract with you, says which processes can run, plans your asset kit in the contract's kinds and makes its first asset. Names in the kit plan must be plain file names
 - A style contract is a JSON file of the style facts that scripts can check (view, grid, sizes, scale, anchor, outline, ground), checked by `contract.py`
 - A kit plan can name your style contract on a `Contract:` line: `plan.py check` then accepts the contract's kinds and checks each size against it
 - `ramp.py` builds the shades of a material and checks those of your palette
@@ -27,7 +30,7 @@ The plugin is still a work in progress: expect missing features and changes betw
 - `draw.py` reports palette mistakes and a wrong drawing function in one clear line, creates missing output folders and confirms what it wrote
 
 ### Sprites from agy
-- `agy-sprite` asks agy for one image and copies it from agy's own folder into your project; it now needs Python 3.10 or newer, even for a still sprite
+- `agy-sprite` asks agy for one image and copies it from agy's own folder into your project; it now needs Python 3.11 or newer, even for a still sprite
 - `agy-sprite` follows your style document when a ticket or plan asks for another view angle or direction, and uses your game's images as references while no sprite of the set is accepted
 - `agy-sprite` sprite sheets: the frames of an animation are cut, aligned on their feet, checked and shown in previews, with the frame data your game reads as JSON; sheets are PNG or JPEG, and this needs Pillow
 - `agy-sprite` sheet script: sheets of several rows, one per facing direction, with a mirrored row, one frame size and checks across rows

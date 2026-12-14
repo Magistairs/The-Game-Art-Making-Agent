@@ -10,7 +10,7 @@ use the bug report form. Report a security vulnerability privately instead: see
 
 You need:
 
-- Python 3.10 or newer, with `venv` (Debian or Ubuntu: `python3-venv`);
+- Python 3.11 or newer, with `venv` (Debian or Ubuntu: `python3-venv`);
 - PowerShell 7 (`pwsh`).
 
 From the repository root, create `.venv/` with the pinned dependencies (once, and again when

@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 PROCESSES = Path(__file__).resolve().parents[2]
-NEEDS = (3, 10)
+NEEDS = (3, 11)
 # The commands of the README; index 0 is Linux, 1 is Windows.
 INSTALL_PYTHON = ("sudo apt install python3 python3-venv",
                   "Python from https://www.python.org/downloads/")

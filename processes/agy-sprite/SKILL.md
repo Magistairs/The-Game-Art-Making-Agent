@@ -17,6 +17,9 @@ requirements](../../README.md#what-each-process-needs)). Check that `agy` is on 
 Find the project's style document (art direction) and its palette file. Look in its design
 docs, or ask the user where they are. If either is missing, ask the user to write it first:
 never invent a style or a palette. With no user to ask, stop and report what is missing.
+When the project has a style contract ([format](../../docs/style-contract.md)), take the
+sprite's size on screen and the view from its kind there; without one, take them from the
+style document as before.
 The style document wins over a ticket or plan: when they disagree on the view angle or the
 facing direction, report it before running agy.
 
@@ -110,7 +113,7 @@ palette and the other sprites; no PR check does. Say what differs, do not edit t
 
 An animation, such as a walk cycle, is one image holding all its frames, so that the
 character stays the same from one frame to the next. Steps 1 to 5 apply, with what follows.
-The script needs Python 3.10+ and Pillow: check them before you run agy, and stop if one is
+The script needs Python 3.11+ and Pillow: check them before you run agy, and stop if one is
 missing.
 
 **Reference sprite.** Make and accept the character's still sprite first, and name it under
