@@ -140,12 +140,17 @@ under First use):
   character per pixel. For pixel art the skill adds `--palette-only`: `draw.py` then writes
   nothing when a pixel that is not fully transparent has no palette colour (the RGB of a
   `#rrggbb` entry or the RGBA of a `#rrggbbaa` one), lists the off-palette colours (most
-  pixels first, at most five) and exits 1. `scripts/redraw.py <project folder> [--check]`
+  pixels first, at most five) and exits 1. A script that defines `FRAMES` and
+  `draw(palette, frame)` is an animation: `draw.py` writes the strip, its frame data
+  (`<output>.json`, the keys of `agy-sprite`'s) and on request a looping GIF on a `--ground`
+  colour, and writes nothing when a frame has another size, is empty (the last one may be) or,
+  with `GROUNDED`, moves its lowest opaque row. `scripts/redraw.py <project folder> [--check]`
   redraws in one batch every script whose docstring holds a `draw:` line, and reports which
   assets changed; `palette-only` on that line gives the same check, and the asset is reported
-  `failed` and not written.
+  `failed` and not written. For an animation the batch writes the strip and its frame data,
+  not its GIF preview.
 - Examples in `examples/` (shown in the README), drawn by `code-drawn`: a potion icon, an
-  8-frame explosion sprite strip with a script that builds its enlarged GIF preview, and a
+  8-frame explosion animation (sprite strip, frame data and enlarged GIF preview), and a
   16x16 pixel-art potion with its 8x preview.
 - Examples in `examples/agy/` (shown in the README), made with agy for two games and
   committed with their prompts: an illustrated mercenary, an island title-screen candidate,
