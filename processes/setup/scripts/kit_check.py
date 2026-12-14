@@ -12,7 +12,6 @@ Exit codes:
   2  usage error: bad arguments, invalid contract or invalid kit list
 """
 import argparse
-import json
 import statistics
 import sys
 from pathlib import Path
@@ -35,12 +34,7 @@ HEADER = ("file", "kind", "opaque box", "px per unit", "outline", "palette")
 
 def read_kit(path):
     """The (file, kind name) entries of a kit list."""
-    try:
-        entries = json.loads(path.read_text(encoding="utf-8"))
-    except OSError as error:
-        raise UsageError(f"{path}: cannot read the kit list ({error.strerror or error})") from None
-    except ValueError as error:  # invalid JSON or not UTF-8
-        raise UsageError(f"{path}: invalid JSON ({error})") from None
+    entries = check_asset.read_json(path, "the kit list")
     if not isinstance(entries, list) or not all(
             isinstance(entry, dict) and set(entry) == {"file", "kind"}
             and all(isinstance(value, str) for value in entry.values()) for entry in entries):
