@@ -24,8 +24,10 @@ def load_script():
     return module
 
 
-def walker(pen, x, spread, scale=1.0, shirt=SHIRT, top=40):
-    """A 40x100 (times scale) figure whose head is centred on x, standing on y = 140."""
+def walker(pen, x, spread, scale=1.0, shirt=SHIRT, top=40, arm=False):
+    """A 40x100 (times scale) figure whose head is centred on x, standing on y = 140.
+
+    arm holds something out on the right side only, so that a mirror shows."""
     def box(left, upper, right, lower, colour):
         pen.rectangle((x + round(left * scale), 140 - round((140 - upper) * scale),
                        x + round(right * scale) - 1, 140 - round((140 - lower) * scale) - 1), fill=colour)
@@ -33,16 +35,25 @@ def walker(pen, x, spread, scale=1.0, shirt=SHIRT, top=40):
     box(-15, 70, 15, 110, shirt)
     box(-spread, 110, -spread + 12, 140, BOOT)
     box(spread - 12, 110, spread, 140, BOOT)
+    if arm:
+        box(15, 80, 21, 86, SKIN)
 
 
-def sheet(path, figures):
-    image = Image.new("RGB", (100 * len(figures), 160), MAGENTA)
-    for i, figure in enumerate(figures):
-        walker(ImageDraw.Draw(image), 50 + 100 * i, **figure)
+def sheet(path, *rows):
+    """A magenta sheet with one line of figures per row."""
+    image = Image.new("RGB", (100 * max(len(figures) for figures in rows), 160 * len(rows)), MAGENTA)
+    for j, figures in enumerate(rows):
+        line = Image.new("RGB", (image.width, 160), MAGENTA)
+        for i, figure in enumerate(figures):
+            walker(ImageDraw.Draw(line), 50 + 100 * i, **figure)
+        image.paste(line, (0, 160 * j))
     image.save(path)
 
 
 GOOD = [{"spread": 24}, {"spread": 9, "top": 37}, {"spread": 24}, {"spread": 9, "top": 37}]
+FRONT = [{"spread": 12}] * 4  # no foot rhythm, as a walk seen from the front
+SIDE = [dict(figure, arm=True) for figure in GOOD]
+ROWS = ("--rows", "down", "left", "up")
 
 
 class TestAgySheet(unittest.TestCase):
@@ -175,6 +186,46 @@ class TestAgySheet(unittest.TestCase):
 
     def test_walk_without_foot_rhythm_fails(self):
         self.assert_fails(self.run_sheet([GOOD[0]] * 4), "feet")
+
+    def test_rows_are_written_by_name_mirrored_and_aligned_on_one_canvas(self):
+        self.run_sheet(GOOD)  # an earlier run without rows, whose files must go
+        sheet(self.folder / "walk.png", FRONT, SIDE, FRONT)
+        result = self.run_script(self.folder / "walk.png", "--walk", *ROWS, "--mirror", "right=left")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("ok   feet down: skipped", result.stdout)
+        self.assertIn("ok   feet up: skipped", result.stdout)
+        self.assertIn("ok   feet left: frames 1 and 3", result.stdout)
+        names = ["walk-" + row for row in ("down", "left", "up", "right")]
+        ends = ["strip.png", "strip.json", "x1.png", "x2.png", "x1.gif", "x2.gif"]
+        ends += ["frame{}.png".format(i) for i in range(1, 5)]
+        self.assertEqual({path.name for path in self.out.iterdir()},
+                         {name + "-" + end for name in names for end in ends})
+        sizes = set()
+        for name in names:
+            data = json.loads((self.out / (name + "-strip.json")).read_text(encoding="utf-8"))
+            self.assertEqual(data["image"], name + "-strip.png")
+            sizes.add((data["frameWidth"], data["frameHeight"]))
+            with Image.open(self.out / (name + "-strip.png")) as strip:
+                self.assertEqual(strip.size, (4 * data["frameWidth"], data["frameHeight"]))
+        self.assertEqual(len(sizes), 1)
+        for i in range(1, 5):
+            left, right = (Image.open(self.out / "walk-{}-frame{}.png".format(row, i)).copy()
+                           for row in ("left", "right"))
+            flipped = left.crop(left.getbbox()).transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+            self.assertEqual(right.crop(right.getbbox()).tobytes(), flipped.tobytes())
+
+    def test_row_unlike_the_first_one_fails(self):
+        # Each row is consistent in itself: only the comparison with the first one can fail.
+        for check, change in (("height", {"scale": 0.85}), ("colour", {"shirt": (60, 60, 160)})):
+            sheet(self.folder / "walk.png", FRONT, FRONT, [dict(figure, **change) for figure in FRONT])
+            result = self.run_script(self.folder / "walk.png", *ROWS)
+            self.assert_fails(result, check + " up vs down")
+            self.assertEqual(result.stdout.count("FAIL"), 1, result.stdout)
+
+    def test_wrong_row_count_writes_nothing(self):
+        sheet(self.folder / "walk.png", FRONT, FRONT)
+        self.assert_fails(self.run_script(self.folder / "walk.png", *ROWS), "rows: found 2, asked 3")
+        self.assertFalse(self.out.exists())
 
 
 if __name__ == "__main__":

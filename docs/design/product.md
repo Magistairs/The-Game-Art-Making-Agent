@@ -176,7 +176,10 @@ under First use):
   byte-identical for the same sheet, which the game reads instead of hard-coding the frames
   (#125). It first deletes the files of an earlier run
   of the same sheet, so a redo leaves none behind; a frame with an empty top third is anchored
-  on its whole mass, and an empty frame fails. For a side-view walk, `scripts/pose.py` first
+  on its whole mass, and an empty frame fails. With `--rows` the script also takes a sheet with
+  one row per facing direction, can write one more row as the mirror of another (`--mirror`),
+  gives all rows one frame size and compares each row's height and colours with the first one;
+  the skill does not ask agy for such a sheet yet. For a side-view walk, `scripts/pose.py` first
   draws a free pose guide (one stick figure per frame, proportions in heads) that agy gets as
   a second reference, for layout and poses only; it does not reliably set which leg leads.
   `pose.py` also draws front and back walk guides (`--view`, 4 frames, arms included) and
