@@ -137,6 +137,62 @@ class TestAgyTiles(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertTrue((self.folder / "a.png").is_file())
 
+    def run_check(self, *arguments):
+        return subprocess.run([sys.executable, str(SCRIPT), "check", *map(str, arguments)],
+                              capture_output=True, text=True)
+
+    def checker(self, name, side):
+        """A one-pixel checkerboard of an even side: it repeats without a seam."""
+        tile = Image.new("RGB", (side, side), (40, 90, 40))
+        for x in range(side):
+            for y in range(x % 2, side, 2):
+                tile.putpixel((x, y), (80, 140, 60))
+        tile.save(self.folder / name)
+        return self.folder / name
+
+    def test_check_passes_a_tile_that_repeats_and_fails_a_hard_edge(self):
+        good = self.checker("good.png", 16)
+        passed = self.run_check(good)
+        self.assertEqual(passed.returncode, 0, passed.stdout + passed.stderr)
+        self.assertRegex(passed.stdout, r"good\.png: seam score \d+\.\d\d, ok; evenness \d+\.\d, ok")
+        hard = Image.new("RGB", (64, 64))
+        ImageDraw.Draw(hard).rectangle((32, 0, 63, 63), fill=(255, 255, 255))
+        hard.save(self.folder / "hard.png")
+        failed = self.run_check(self.folder / "hard.png", good)
+        self.assertEqual(failed.returncode, 1, failed.stdout + failed.stderr)
+        first, second = failed.stdout.splitlines()
+        self.assertRegex(first, rf"hard\.png: seam score \d+\.\d\d, FAIL, above {tiles.MAX_SCORE}; "
+                         rf"evenness \d+\.\d, FAIL, above {tiles.MAX_UNEVEN}")
+        self.assertRegex(second, r"good\.png: seam score \d+\.\d\d, ok")
+
+    def test_check_writes_sharp_previews_and_leaves_the_tiles_unchanged(self):
+        paths = [self.checker("small.png", 16), self.checker("large.png", 64)]
+        before = [path.read_bytes() for path in paths]
+        output = self.folder / "previews" / "ground"
+        result = self.run_check(*paths, "--preview-folder", output)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual([path.read_bytes() for path in paths], before)
+        for path in paths:
+            with Image.open(path) as tile, Image.open(output / f"{path.stem}-3x3.png") as preview:
+                self.assertEqual(preview.size, (192, 192))
+                self.assertEqual(preview.crop((64, 128, 128, 192)).tobytes(),
+                                 tile.resize((64, 64), Image.Resampling.NEAREST).tobytes())
+
+    def test_check_refuses_a_tile_that_is_not_square_or_not_readable(self):
+        good = self.checker("good.png", 16)
+        Image.new("RGB", (32, 16)).save(self.folder / "wide.png")
+        (self.folder / "text.png").write_text("not an image", encoding="utf-8")
+        for name, reason in (("wide.png", "not square"), ("text.png", "not a readable image"),
+                             ("missing.png", "not a readable image")):
+            result = self.run_check(good, self.folder / name,
+                                    "--preview-folder", self.folder / "previews")
+            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self.assertEqual(len(result.stderr.splitlines()), 1, result.stderr)
+            self.assertIn(reason, result.stderr)
+            self.assertIn(name, result.stderr)
+            self.assertEqual(result.stdout, "")
+            self.assertFalse((self.folder / "previews").exists())
+
     def test_declaration_says_textures_not_pixel_art_nor_transitions(self):
         declaration = json.loads((FOLDER / "process.json").read_text(encoding="utf-8"))
         text = " ".join(declaration["styles"])

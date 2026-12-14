@@ -166,6 +166,8 @@ Look at the result with the nearest-neighbour preview of the next section; any o
 resampling blurs the pixels. Add `--palette-only` to its draw command: it writes nothing and
 lists the off-palette colours if a pixel is not a palette colour.
 
+Check that a ground tile repeats: `python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-tiles/scripts/tiles.py" check <tile.png> --preview-folder <temporary folder>`
+
 ## Run and re-run
 
 On Windows, use `python` instead of `python3`.
