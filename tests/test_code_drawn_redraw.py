@@ -1,0 +1,168 @@
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+REDRAW = ROOT / "processes" / "code-drawn" / "scripts" / "redraw.py"
+SCRIPT = '''"""A dot.
+
+draw: palette=art/palette.json output="art/{name}.png"
+"""
+from PIL import Image
+
+
+def draw(palette):
+    return Image.new("RGBA", (2, 2), palette["ink"])
+'''
+UNMARKED = '''from pathlib import Path
+
+Path(__file__).with_name("ran.txt").write_text("run")
+
+
+def draw(palette):
+    return None
+'''
+
+
+def redraw(project, *options):
+    return subprocess.run([sys.executable, str(REDRAW), str(project), *options],
+                          capture_output=True, text=True)
+
+
+class TestRedraw(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.project = Path(folder.name)
+        self.art = self.project / "art"
+        self.art.mkdir()
+        self.set_colour("#ff0000")
+        (self.art / "dot.py").write_text(SCRIPT.format(name="dot"), encoding="utf-8")
+
+    def set_colour(self, colour):
+        (self.art / "palette.json").write_text('{{"ink": "{}"}}'.format(colour), encoding="utf-8")
+
+    def colour(self):
+        with Image.open(self.art / "dot.png") as image:
+            return image.getpixel((0, 0))
+
+    def assert_run(self, result, code, *lines):
+        self.assertEqual((result.returncode, result.stdout.splitlines()), (code, list(lines)), result.stderr)
+
+    def test_changed_then_unchanged_keeps_the_file(self):
+        self.assert_run(redraw(self.project), 0,
+                        "changed art/dot.png", "1 changed, 0 unchanged, 0 failed, 0 skipped")
+        # Same pixels in other bytes: the file must be left as it is.
+        with Image.open(self.art / "dot.png") as image:
+            pixels = image.copy()
+        pixels.save(self.art / "dot.png", compress_level=0)
+        before = (self.art / "dot.png").read_bytes()
+        self.assert_run(redraw(self.project), 0,
+                        "unchanged art/dot.png", "0 changed, 1 unchanged, 0 failed, 0 skipped")
+        self.assertEqual((self.art / "dot.png").read_bytes(), before)
+        self.set_colour("#00ff00")
+        self.assert_run(redraw(self.project), 0,
+                        "changed art/dot.png", "1 changed, 0 unchanged, 0 failed, 0 skipped")
+        self.assertEqual(self.colour(), (0, 255, 0, 255))
+
+    def test_failed_asset_does_not_stop_the_batch(self):
+        (self.art / "bad.py").write_text(SCRIPT.format(name="bad").replace('"ink"', '"gold"'),
+                                         encoding="utf-8")
+        # Like draw.py, the batch creates a missing output folder.
+        (self.art / "new.py").write_text(SCRIPT.format(name="out/new"), encoding="utf-8")
+        self.assert_run(redraw(self.project), 1,
+                        "failed art/bad.py: {}: missing colour 'gold'".format(self.art / "palette.json"),
+                        "changed art/dot.png", "changed art/out/new.png",
+                        "2 changed, 0 unchanged, 1 failed, 0 skipped")
+
+    def test_script_without_the_line_is_skipped_and_never_run(self):
+        (self.art / "old.py").write_text(UNMARKED, encoding="utf-8")
+        (self.art / "helper.py").write_text("VALUE = 1\n", encoding="utf-8")  # not a drawing script
+        result = redraw(self.project)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("skipped art/old.py: no draw: line, add to its docstring: draw: palette=",
+                      result.stdout)
+        self.assertNotIn("helper.py", result.stdout)
+        self.assertIn("1 changed, 0 unchanged, 0 failed, 1 skipped", result.stdout)
+        self.assertFalse((self.art / "ran.txt").exists())
+
+    def test_check_writes_nothing_and_fails_on_a_change(self):
+        self.assert_run(redraw(self.project, "--check"), 1,
+                        "changed art/dot.png", "1 changed, 0 unchanged, 0 failed, 0 skipped")
+        self.assertFalse((self.art / "dot.png").exists())
+        redraw(self.project)
+        self.assert_run(redraw(self.project, "--check"), 0,
+                        "unchanged art/dot.png", "0 changed, 1 unchanged, 0 failed, 0 skipped")
+        self.set_colour("#00ff00")
+        self.assertEqual(redraw(self.project, "--check").returncode, 1)
+        self.assertEqual(self.colour(), (255, 0, 0, 255))
+        # A preview alone makes the asset changed.
+        self.set_colour("#ff0000")
+        (self.art / "dot.py").write_text(
+            SCRIPT.format(name="dot").replace('dot.png"', 'dot.png" preview=art/big.png scale=3'),
+            encoding="utf-8")
+        self.assert_run(redraw(self.project, "--check"), 1,
+                        "changed art/dot.png", "1 changed, 0 unchanged, 0 failed, 0 skipped")
+        self.assertFalse((self.art / "big.png").exists())
+        self.assert_run(redraw(self.project), 0,
+                        "changed art/dot.png", "1 changed, 0 unchanged, 0 failed, 0 skipped")
+        with Image.open(self.art / "big.png") as preview:
+            self.assertEqual(preview.size, (6, 6))
+
+    def test_palette_only_asset_with_an_off_palette_pixel_fails_and_is_not_written(self):
+        marked = SCRIPT.format(name="dot").replace('dot.png"', 'dot.png" preview=art/big.png palette-only')
+        (self.art / "dot.py").write_text(marked, encoding="utf-8")
+        self.assert_run(redraw(self.project), 0,
+                        "changed art/dot.png", "1 changed, 0 unchanged, 0 failed, 0 skipped")
+        self.assert_run(redraw(self.project), 0,
+                        "unchanged art/dot.png", "0 changed, 1 unchanged, 0 failed, 0 skipped")
+        before = [(self.art / name).read_bytes() for name in ("dot.png", "big.png")]
+        (self.art / "dot.py").write_text(marked.replace('palette["ink"]', "(0, 0, 255, 255)"), encoding="utf-8")
+        for options in ((), ("--check",)):
+            self.assert_run(redraw(self.project, *options), 1,
+                            "failed art/dot.py: 4 off-palette pixels, e.g. #0000ff at (0, 0)",
+                            "0 changed, 0 unchanged, 1 failed, 0 skipped")
+        self.assertEqual([(self.art / name).read_bytes() for name in ("dot.png", "big.png")], before)
+
+    def test_animation_writes_strip_and_frame_data(self):
+        (self.art / "dot.py").write_text(
+            SCRIPT.format(name="dot").replace("def draw(palette):", "FRAMES = 2\n\n\ndef draw(palette, frame):"),
+            encoding="utf-8")
+        self.assert_run(redraw(self.project), 0,
+                        "changed art/dot.png", "1 changed, 0 unchanged, 0 failed, 0 skipped")
+        with Image.open(self.art / "dot.png") as strip:
+            self.assertEqual(strip.size, (4, 2))
+        data = self.art / "dot.json"
+        self.assertEqual(json.loads(data.read_text(encoding="utf-8"))["frames"], 2)
+        # Outdated frame data alone makes the asset changed.
+        data.write_text("{}", encoding="utf-8")
+        self.assert_run(redraw(self.project, "--check"), 1,
+                        "changed art/dot.png", "1 changed, 0 unchanged, 0 failed, 0 skipped")
+        self.assertEqual(data.read_text(encoding="utf-8"), "{}")
+
+        # A failed frame check and a GIF preview each fail the asset on one line.
+        script = (self.art / "dot.py").read_text(encoding="utf-8")
+        for broken, reason in (
+                (script.replace('palette["ink"]', "(0, 0, 0, 0)"), "frame check failed, visible: "),
+                (script.replace('dot.png"', 'dot.png" preview=art/dot.gif'), "a GIF preview is written by")):
+            (self.art / "dot.py").write_text(broken, encoding="utf-8")
+            result = redraw(self.project)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertTrue(result.stdout.startswith("failed art/dot.py: " + reason), result.stdout)
+            self.assertFalse((self.art / "dot.gif").exists())
+
+    def test_examples_match_their_scripts(self):
+        self.assert_run(redraw(ROOT / "examples", "--check"), 0,
+                        "unchanged explosion/explosion.png",
+                        "unchanged pixel-potion/pixel-potion.png",
+                        "unchanged potion/potion.png",
+                        "0 changed, 3 unchanged, 0 failed, 0 skipped")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -5,6 +5,9 @@ come from random.Random(7), so the strip is the same on every run.
 
 Re-run from this folder (the strip explosion.png, explosion.json and the GIF):
     python ../../processes/code-drawn/scripts/draw.py explosion.py palette.json explosion.png --preview explosion.gif --scale 4 --ground "#282c3c"
+
+Batch re-run, paths relative to examples/ (explosion.gif still needs the command above):
+draw: palette=explosion/palette.json output=explosion/explosion.png
 """
 import math
 import random

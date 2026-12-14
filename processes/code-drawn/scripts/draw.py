@@ -161,21 +161,39 @@ def check_frames(frames, grounded):
     return results
 
 
-def draw_strip(script, draw, colours, namespace):
-    """The frames of an animation side by side, checked; exits with 1 when a check fails."""
+def render(script, palette):
+    """(image, frames, frame_ms, checks) of the drawing script with the palette file.
+
+    An animation gives its strip, its frames and the (name, passed, detail) of each frame check;
+    the strip is None when a check fails. A still image has no frames and no checks.
+    Raises DrawError.
+    """
+    colours = load_palette(palette)
+    namespace = runpy.run_path(str(script))
+    draw = namespace.get("draw")
+    if not callable(draw):
+        raise DrawError(f"{script}: no draw(palette) function defined")
+    if "FRAMES" not in namespace:
+        return call_draw(script, draw, "draw(palette)", colours), None, None, []
+    frame_ms = whole_number(script, "FRAME_MS", namespace.get("FRAME_MS", FRAME_MS), 1)
     count = whole_number(script, "FRAMES", namespace["FRAMES"], 2)
     frames = [call_draw(script, draw, "draw(palette, frame)", colours, i).convert("RGBA")
               for i in range(count)]
-    results = check_frames(frames, namespace.get("GROUNDED") is True)
-    for name, passed, detail in results:
-        print("{} {}: {}".format("ok  " if passed else "FAIL", name, detail))
-    if not all(passed for _, passed, _ in results):
-        sys.exit(1)
-    width, height = frames[0].size
-    strip = Image.new("RGBA", (width * count, height))
-    for i, frame in enumerate(frames):
-        strip.paste(frame, (i * width, 0))
-    return strip, frames
+    checks = check_frames(frames, namespace.get("GROUNDED") is True)
+    strip = None
+    if all(passed for _, passed, _ in checks):
+        width, height = frames[0].size
+        strip = Image.new("RGBA", (width * count, height))
+        for i, frame in enumerate(frames):
+            strip.paste(frame, (i * width, 0))
+    return strip, frames, frame_ms, checks
+
+
+def frame_data(output_path, frames, frame_ms):
+    """The text of the .json file written next to an animation's strip."""
+    data = {"image": output_path.name, "frames": len(frames), "frameWidth": frames[0].width,
+            "frameHeight": frames[0].height, "frameMs": frame_ms}
+    return json.dumps(data, indent=2) + "\n"
 
 
 def enlarge(image, scale):
@@ -192,34 +210,26 @@ def write_gif(frames, path, scale, ground, frame_ms):
 
 
 def main(script, palette, output, preview=None, scale=8, palette_only=False, ground=None):
-    colours = load_palette(palette)
-    namespace = runpy.run_path(script)
-    draw = namespace.get("draw")
-    if not callable(draw):
-        raise DrawError(f"{script}: no draw(palette) function defined")
-    animated = "FRAMES" in namespace
-    gif = animated and preview is not None and Path(preview).suffix.lower() == ".gif"
-    if animated:
-        frame_ms = whole_number(script, "FRAME_MS", namespace.get("FRAME_MS", FRAME_MS), 1)
-        if gif and ground is None:
-            raise DrawError('--ground "#rrggbb" is required with a GIF preview')
-        image, frames = draw_strip(script, draw, colours, namespace)
-    else:
-        image = call_draw(script, draw, "draw(palette)", colours)
+    image, frames, frame_ms, checks = render(script, palette)
+    gif = frames is not None and preview is not None and Path(preview).suffix.lower() == ".gif"
+    if gif and ground is None:
+        raise DrawError('--ground "#rrggbb" is required with a GIF preview')
+    for name, passed, detail in checks:
+        print("{} {}: {}".format("ok  " if passed else "FAIL", name, detail))
+    if image is None:
+        sys.exit(1)
     if palette_only:
-        found = off_palette(image, colours)
+        found = off_palette(image, load_palette(palette))
         if found:
             report_off_palette(found)
             sys.exit(1)
     output_path = Path(output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     image.save(output_path, "PNG")
-    if animated:
-        data = {"image": output_path.name, "frames": len(frames), "frameWidth": frames[0].width,
-                "frameHeight": frames[0].height, "frameMs": frame_ms}
+    if frames is not None:
         # "\n" on every system, so that the same script gives the same bytes.
         output_path.with_suffix(".json").write_text(
-            json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
+            frame_data(output_path, frames, frame_ms), encoding="utf-8", newline="\n")
     if preview:
         preview_path = Path(preview)
         preview_path.parent.mkdir(parents=True, exist_ok=True)
