@@ -1,4 +1,4 @@
-"""Mossmill: a 32x32 character and a 32x32 grass tile, one row each of an atlas. Drawn with Pillow 12.3.0.
+"""Mossmill: a 32x32 character and a 32x32 grass tile, one row each of an atlas. Drawn with Pillow 13.0.0.
 
 Style: style.md. Two assets share this script so that one command replays the example: in a
 game, write one drawing script per asset. Re-run from this folder; it writes meadow.png, its 8x preview and meadow-scene.png,
