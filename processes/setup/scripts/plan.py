@@ -64,8 +64,13 @@ def shape_faults(row):
     faults = []
     if row[0] not in ("yes", "no"):
         faults.append(f"Done is '{row[0]}', not yes or no")
+    # The name becomes a file name and a command argument: no path, space or shell character,
+    # and no leading "-" that a command would read as an option.
     if not row[1]:
         faults.append("Name is empty")
+    elif not re.fullmatch(r"\w[\w-]*", row[1]):
+        faults.append(f"Name '{row[1]}' is not a plain file name (letters, digits, - and _, "
+                      "not starting with -)")
     return faults
 
 
