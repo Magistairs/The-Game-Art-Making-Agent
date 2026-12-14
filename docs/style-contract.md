@@ -20,6 +20,17 @@ prints one line per problem, starting with the name of the field, such as
 `kinds.icon.size`. When the file itself is not a JSON object, the one line starts with its
 path.
 
+## Check an asset
+
+```
+python3 processes/setup/scripts/check_asset.py <contract.json> <asset.png> --kind <name>
+```
+
+It prints one `ok` or `fail` line per check that applies (size, alpha, anchor, margin,
+contrast, palette share, outline) and exits 1 when one fails, 2 on a usage error: unknown
+kind, invalid contract or unreadable file. Palette share is a report and never fails. It
+writes nothing. The thresholds are the constants at the top of the script.
+
 ## Fields
 
 | Field | Type | Definition |
