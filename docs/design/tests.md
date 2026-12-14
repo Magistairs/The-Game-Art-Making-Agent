@@ -12,8 +12,8 @@
 
 Unit tests run on every PR (`toolchain.test`). GitHub Actions also runs them on every PR and
 push to `main`, on Linux and Windows with Python 3.10 and 3.14
-(`.github/workflows/test.yml`); a separate job of that workflow runs `claude plugin validate .`
-on Linux, with a pinned Claude Code version, to check the plugin and marketplace manifests.
+(`.github/workflows/test.yml`); a separate CI-only job (agents never run it) runs `claude plugin
+validate .` on Linux, with a pinned Claude Code version, to check the plugin and marketplace manifests.
 Functional runs belong to the playtester (table above).
 Processes with a human step or a backend (agy) are checked by the human, never in a PR: no
 test or CI job calls agy.
@@ -31,9 +31,10 @@ file under test, so its pixels are compared with what `tools/icon.py` draws.
 The functional run is not a unit test: it compares pixels with the images committed in
 `tests/functional/project/`.
 
-An image a doc shows (the README examples) is committed with its script and palette, or,
-for an agy example, with its prompt file:
-`tests/test_plugin.py` fails on a local link or image that does not exist, and on a
-`plugin install` line that does not match the manifests. Unattended runs cannot render
-such an image (`toolchain.allow` has no `draw.py`): a ticket that adds or changes one is
-done in an interactive session, or split so that its runner part changes no shown image.
+An image a doc shows (the README examples) is committed with its script and palette, or, for
+an agy example, with its prompt file: `tests/test_plugin.py` fails on a local link or image
+that does not exist, and on a `plugin install` line that does not match the manifests.
+Unattended runs cannot render
+any committed image, doc images and the plugin icon included (`toolchain.allow` has only
+`./tools/test.ps1`): a ticket that adds or changes one is done in an interactive session, or
+split so that its runner part commits no rendered image.
