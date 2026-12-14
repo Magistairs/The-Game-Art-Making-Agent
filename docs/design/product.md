@@ -227,8 +227,9 @@ with one row per asset (done, name, kind among sprite, icon, UI, effect and back
 process, palette colour names, description following the style document). It comes from the
 game design documents, or from the user's own list when there is none. A process is planned
 only if it can run on this machine and covers the kind and style (`none` otherwise). The
-assistant makes the first row's asset with that process's skill and marks it done; the other
-assets are made later, one at a time. If that process stops without an asset, the row stays
+assistant checks the written plan (`plan.py check`), makes the asset of the first row not yet
+done (`plan.py next`) with that process's skill and marks it done; the other assets are made
+later, one at a time. If that process stops without an asset, the row stays
 not done and the assistant switches to no other process. An existing kit plan is kept and
 changed only as the user asks.
 
