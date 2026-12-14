@@ -157,7 +157,8 @@ A complete 16x16 sprite is in
 `${CLAUDE_PLUGIN_ROOT}/examples/pixel-potion/pixel-potion.py`.
 
 Look at the result with the nearest-neighbour preview of the next section; any other
-resampling blurs the pixels.
+resampling blurs the pixels. Add `--palette-only` to its draw command: it writes nothing and
+lists the off-palette colours if a pixel is not a palette colour.
 
 ## Run and re-run
 
