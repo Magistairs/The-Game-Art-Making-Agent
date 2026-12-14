@@ -116,11 +116,14 @@ Style document: <path>. Palette: <path>.
 
 Propose a path for the plan, next to the style document, and wait for the user to confirm or
 change it. Show the content, then write after they agree.
+Then run `python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/plan.py" check <plan path>`
+(on Windows, `python`) and fix what it reports before going on.
 
 ## 6. Make the first asset
 
-Take the first entry of the plan. If it is already done, or its process is `none` or cannot
-run now, say so, commit as at the end of this step and stop.
+Take the entry that `python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/plan.py" next <plan path>`
+prints (on Windows, `python`). If it prints `all done`, or the entry's process is `none` or
+cannot run now, say so, commit as at the end of this step and stop.
 
 Call its process's skill, `tgma-art:<process id>`, and follow it to the
 end, with the entry's name, size, colours and description. When the asset is made and
