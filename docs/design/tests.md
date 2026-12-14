@@ -47,6 +47,8 @@ bullet, never another one: parallel PRs then change different lines and do not c
 - `contact_sheet.py`: lays out a grid of equal cells on the ground colour, skips previews,
   intermediate outputs and `.agy.png` images, gives the same bytes for the same folder, fails on an empty one,
   and prints size, opaque colours and palette share.
+- `motion_sheet.py` (`setup`): gives a sheet of the expected size for a known strip and for a
+  sheet of variants, byte-identical on re-run; `--track` draws the path on the onion skin.
 - `tools/icon.py`: the plugin icon matches what it draws.
 - Plugin manifests: both name the author, the marketplace has a description, and no
   `CLAUDE.md` sits at the plugin root.
