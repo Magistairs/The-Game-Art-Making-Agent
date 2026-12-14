@@ -107,9 +107,10 @@ def report_off_palette(found):
     print(f"{total} off-palette {'pixel' if total == 1 else 'pixels'}, nothing written")
 
 
-def main(script, palette, output, preview=None, scale=8, palette_only=False):
+def render(script, palette):
+    """The image the drawing script draws with the palette file; raises DrawError."""
     colours = load_palette(palette)
-    namespace = runpy.run_path(script)
+    namespace = runpy.run_path(str(script))
     draw = namespace.get("draw")
     if not callable(draw):
         raise DrawError(f"{script}: no draw(palette) function defined")
@@ -121,8 +122,17 @@ def main(script, palette, output, preview=None, scale=8, palette_only=False):
         raise DrawError(
             f"{script}: draw(palette) must return a PIL.Image.Image, got {type(image).__name__}"
         )
+    return image
+
+
+def enlarge(image, scale):
+    return image.resize((image.width * scale, image.height * scale), Image.Resampling.NEAREST)
+
+
+def main(script, palette, output, preview=None, scale=8, palette_only=False):
+    image = render(script, palette)
     if palette_only:
-        found = off_palette(image, colours)
+        found = off_palette(image, load_palette(palette))
         if found:
             report_off_palette(found)
             sys.exit(1)
@@ -132,8 +142,7 @@ def main(script, palette, output, preview=None, scale=8, palette_only=False):
     if preview:
         preview_path = Path(preview)
         preview_path.parent.mkdir(parents=True, exist_ok=True)
-        size = (image.width * scale, image.height * scale)
-        image.resize(size, Image.Resampling.NEAREST).save(preview_path, "PNG")
+        enlarge(image, scale).save(preview_path, "PNG")
     checked = ", palette check passed" if palette_only else ""
     print(f"{output_path.name} written ({image.width}x{image.height}){checked}")
 
