@@ -1,4 +1,4 @@
-"""An 8-frame explosion, 64x64 per frame, as one 512x64 sprite strip. Drawn with Pillow 12.1.1.
+"""An 8-frame explosion, 64x64 per frame, as one 512x64 sprite strip. Drawn with Pillow 12.3.0.
 
 The fireball is a cluster of blobs; glow is a blurred halo under it; sparks and blob offsets
 come from random.Random(7), so the strip is the same on every run.
