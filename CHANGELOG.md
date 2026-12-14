@@ -17,6 +17,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `redraw.py` redraws every `code-drawn` asset of your project at once and says which ones changed; `--check` only reports. A drawing script needs a `draw:` line in its docstring, where `palette-only` keeps off-palette pixel art from being written
 - `check_asset.py` checks a finished PNG against your style contract: size, placement, contrast with the ground, outline and palette share
 - `kit_check.py` measures every asset of a list and reports those that disagree with your style contract's scale or with the other assets' outline and palette
+- `asset_data.py` writes, next to a PNG, the data file a game loads to place it, sort it and block the right tiles
 
 ### Changed
 - The plugin is named `tgma-art` again, and its skills are `/tgma-art:<process>`: if you installed it as `the-game-making-agent-art`, uninstall it, then run the README's install commands
