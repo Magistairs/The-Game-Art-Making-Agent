@@ -37,14 +37,19 @@ def read_footprint(text):
     return int(match[1]), int(match[2])
 
 
-def read_strip(path, image):
-    """The strip data already in the data file, or an empty dictionary."""
+def read_json(path):
+    """The JSON of the file next to an asset."""
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        return {}
+        return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
         raise UsageError(f"{path}: cannot read the existing data file ({error})") from None
+
+
+def read_strip(path, image):
+    """The strip data already in the data file, or an empty dictionary."""
+    if not path.exists():
+        return {}
+    data = read_json(path)
     if not isinstance(data, dict) or "image" not in data:  # for example the palette
         raise UsageError(f"{path}: not an asset data file, it would be overwritten")
     if "frames" not in data:
@@ -82,16 +87,13 @@ def main(argv=None):
     arguments = parser.parse_args(argv)
     try:
         contract, _ = check_asset.read_contract(arguments.contract)
-        if arguments.kind not in contract["kinds"]:
-            known = ", ".join(map(style.shown, contract["kinds"]))
-            raise UsageError(f"unknown kind {arguments.kind!a}, the contract has: {known}")
+        kind = check_asset.kind_of(contract, arguments.kind)
         footprint = None
         if arguments.footprint is not None:
             footprint = read_footprint(arguments.footprint)
         image = check_asset.read_asset(arguments.asset)
         path = arguments.asset.with_suffix(".json")
-        data = describe(image, arguments.asset.name, contract["kinds"][arguments.kind]["anchor"],
-                        read_strip(path, image))
+        data = describe(image, arguments.asset.name, kind["anchor"], read_strip(path, image))
         if footprint:
             data["footprint"] = {"columns": footprint[0], "rows": footprint[1],
                                  "unit": contract["unit"]}

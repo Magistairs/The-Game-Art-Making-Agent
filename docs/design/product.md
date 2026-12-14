@@ -214,6 +214,10 @@ under First use):
   reports those off the contract's scale, or far under the median outline share of their kind
   or the median palette share of the kit. The `setup` skill does not write a contract yet
   (#148).
+- Scene mock-up (#157): `processes/setup/scripts/scene.py` places the project's tiles and
+  objects on an orthogonal grid at their real size, each object's anchor (from its asset data
+  file, else measured) on its cell, lower ones in front, and prints each object's height in
+  pixels and game units. No skill calls it yet.
 - Contact sheet (#134): `processes/setup/scripts/contact_sheet.py` lays out every PNG of a
   folder (recursively, sorted by path, skipping the processes' previews, strips and frames)
   at one nearest-neighbour scale on the game's ground colour, each standing on its row's

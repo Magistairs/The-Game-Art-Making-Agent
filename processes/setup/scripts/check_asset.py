@@ -168,6 +168,14 @@ def read_contract(path):
     return contract, load_palette(path.parent / contract["palette"])
 
 
+def kind_of(contract, name):
+    """The kind of this name in the contract."""
+    if name not in contract["kinds"]:
+        known = ", ".join(map(style.shown, contract["kinds"]))
+        raise UsageError(f"unknown kind {name!a}, the contract has: {known}")
+    return contract["kinds"][name]
+
+
 def read_asset(path):
     try:
         with Image.open(path, formats=["PNG"]) as image:
@@ -185,14 +193,12 @@ def main(argv=None):
     arguments = parser.parse_args(argv)
     try:
         contract, palette = read_contract(arguments.contract)
-        if arguments.kind not in contract["kinds"]:
-            known = ", ".join(map(style.shown, contract["kinds"]))
-            raise UsageError(f"unknown kind {arguments.kind!a}, the contract has: {known}")
+        kind = kind_of(contract, arguments.kind)
         image = read_asset(arguments.asset)
     except UsageError as error:
         print(error, file=sys.stderr)
         return 2
-    results = check(contract, palette, contract["kinds"][arguments.kind], image)
+    results = check(contract, palette, kind, image)
     for passed, name, detail in results:
         print(f"{'ok' if passed else 'fail'} {name}: {detail}")
     return 0 if all(passed for passed, _, _ in results) else 1
