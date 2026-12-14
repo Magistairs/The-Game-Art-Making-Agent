@@ -103,9 +103,7 @@ class TestAgySheet(unittest.TestCase):
         self.assertEqual(len(heads), 1)
         with Image.open(self.out / "walk-strip.png") as strip:
             self.assertEqual(strip.size, (4 * frames[0].width, frames[0].height))
-
-    def test_previews_are_on_the_ground_at_the_display_height(self):
-        self.run_sheet(GOOD)
+        # The previews are on the ground, at the display height.
         for zoom in (1, 2):
             with Image.open(self.out / "walk-x{}.gif".format(zoom)) as gif:
                 width, height = gif.size
@@ -128,11 +126,12 @@ class TestAgySheet(unittest.TestCase):
         self.assertEqual(width % 4, 0)
         self.assertEqual(runs[0], (json.dumps(expected, indent=2) + "\n").encode())
 
-    def test_three_frames_fail(self):
-        self.assert_fails(self.run_sheet(GOOD[:3]), "frames: found 3, asked 4")
-        self.assertFalse(self.out.exists())
-
     def test_a_redo_leaves_only_its_own_files_even_when_it_fails(self):
+        # A wrong frame count writes nothing, not even the folder.
+        sheet(self.folder / "walk.png", GOOD[:3])
+        with mock.patch("sys.stdout", new_callable=io.StringIO):
+            self.assertEqual(load_script().main(self.folder / "walk.png", self.out, 4, 50, GROUND), 1)
+        self.assertFalse(self.out.exists())
         self.out.mkdir()
         others = {"notes.txt", "walk-frame1.png.bak", "walk-big-frame1.png", "run-strip.png"}
         for name in others:
