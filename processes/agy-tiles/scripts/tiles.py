@@ -12,8 +12,8 @@ brightest minus the darkest mean luminance (0-255) of its 4 x 4 parts.
 
        python tiles.py check <tile.png> [<tile.png> ...] [--preview-folder <folder>]
 
-Measures finished square tiles, whatever made them, against the same two limits, without
-changing them; a tile under 2 pixels is not accepted. With a preview folder, writes the 3x3
+Measures finished square PNG or JPEG tiles, whatever made them, against the same two limits,
+without changing them; a tile under 2 pixels is not accepted. With a preview folder, writes the 3x3
 repeat of each as <name>-3x3.png, a tile under 64 pixels enlarged with nearest-neighbour.
 Exits 1 when a tile fails, 2 when one cannot be read or is not square.
 """
@@ -101,7 +101,7 @@ def seamless(cell, size):
 
 
 def main(sheet, rows, columns, size, folder, names):
-    with Image.open(sheet) as opened:
+    with Image.open(sheet, formats=["PNG", "JPEG"]) as opened:
         image = opened.convert("RGB")
     Path(folder).mkdir(parents=True, exist_ok=True)
     failed = False
@@ -137,7 +137,7 @@ def verdict(value, limit):
 def square_tile(path, mode):
     """The tile of a file in this mode, or a ValueError that says why it cannot be used."""
     try:
-        with Image.open(path) as opened:
+        with Image.open(path, formats=["PNG", "JPEG"]) as opened:
             tile = opened.convert(mode)
     except (OSError, SyntaxError, ValueError, Image.DecompressionBombError):
         raise ValueError(f"not a readable image: {path!r}") from None

@@ -74,6 +74,14 @@ class TestContactSheet(unittest.TestCase):
         self.files(self.run_script(output="art/sheet.png"))
         self.assertEqual((self.assets / "sheet.png").read_bytes(), first)
 
+    def test_asset_that_is_not_a_png_inside_is_a_one_line_error(self):
+        # The content picks the parser, not the name.
+        Image.new("RGB", (16, 16)).save(self.assets / "a.png", "JPEG")
+        result = self.run_script()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(len(result.stderr.splitlines()), 1, result.stderr)
+        self.assertIn("a.png: cannot read image", result.stderr)
+
     def test_table_gives_size_opaque_colours_and_palette_share(self):
         self.make_three()
         palette = self.folder / "palette.json"

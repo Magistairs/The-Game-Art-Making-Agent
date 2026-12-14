@@ -58,6 +58,15 @@ class TestSetupPlan(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertNotIn("kind:", result.stdout)
 
+    def test_name_that_is_not_a_plain_base_name(self):
+        for name in ("../x", "a b", "x$(id)", "-x"):
+            with self.subTest(name=name):
+                row = f"| no | {name} | icon | 16x16 | none | gold | A gem. |"
+                self.assert_reported(row, name, "not a plain file name")
+                result = self.run_script("next", HERO, row)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertNotIn("kind:", result.stdout)
+
     def test_done_other_than_yes_or_no(self):
         self.assert_reported("| done | gem | icon | 16x16 | none | gold | A gem. |", "gem", "Done")
 

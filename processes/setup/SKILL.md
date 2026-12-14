@@ -91,7 +91,8 @@ the user for the list of assets: never invent it.
 
 Write one entry per asset, what the game needs first at the top:
 
-- **Name**: the base name of its files.
+- **Name**: the base name of its files: letters, digits, `-` and `_` only, not starting with
+  `-`.
 - **Kind**: `sprite`, `icon`, `UI`, `effect` or `background`.
 - **Size**: in pixels, from the style document (the grid size for pixel art); ask when it
   gives none.
@@ -121,6 +122,9 @@ Then run `python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/plan.py" check 
 (on Windows, `python`) and fix what it reports before going on.
 
 ## 6. Make the first asset
+
+Before making any entry, the first one or one the user names later, run `plan.py check` as in
+step 5, and never make an entry it reports.
 
 Take the entry that `python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/plan.py" next <plan path>`
 prints (on Windows, `python`). If it prints `all done`, or the entry's process is `none` or
