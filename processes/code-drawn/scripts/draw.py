@@ -1,16 +1,20 @@
 """Runs a drawing script with a palette and writes its image as a PNG.
 
 Usage: python draw.py <drawing-script.py> <palette.json> <output.png> [--preview <file.png>] [--scale N]
+                      [--palette-only]
        python draw.py --version
 
 The drawing script defines draw(palette), which returns a PIL image. The palette file is a
 JSON object of colour names to "#rrggbb" or "#rrggbbaa" strings. --preview also writes the
 image enlarged N times (8 by default) with nearest-neighbour, so that every pixel shows.
+--palette-only, for pixel art, writes nothing unless every pixel that is not fully transparent
+has a palette colour: the RGB of a "#rrggbb" entry, or the RGBA of a "#rrggbbaa" one.
 --version prints the Python and Pillow versions; it fails when Pillow is missing.
 
 Exit codes:
   0  image written
-  1  unhandled error inside the drawing script (with traceback)
+  1  unhandled error inside the drawing script (with traceback), or --palette-only failed
+     (off-palette colours listed on stdout)
   2  bad arguments, bad palette, missing colour, missing draw(), or non-Image return
 """
 import argparse
@@ -74,7 +78,36 @@ def load_palette(palette):
     return Palette(data, palette)
 
 
-def main(script, palette, output, preview=None, scale=8):
+def off_palette(image, colours):
+    """Returns {rgb: [pixel count, first position]} of the pixels that are not in the palette."""
+    allowed_rgb, allowed_rgba = set(), set()
+    for value in colours.values():
+        channels = tuple(bytes.fromhex(value[1:]))
+        (allowed_rgb if len(channels) == 3 else allowed_rgba).add(channels)
+    rgba = image.convert("RGBA")
+    pixels = rgba.load()
+    found = {}
+    for y in range(rgba.height):
+        for x in range(rgba.width):
+            pixel = pixels[x, y]
+            if pixel[3] and pixel[:3] not in allowed_rgb and pixel not in allowed_rgba:
+                found.setdefault(pixel[:3], [0, (x, y)])[0] += 1
+    return found
+
+
+def plural(count):
+    return f"{count} pixel" if count == 1 else f"{count} pixels"
+
+
+def report_off_palette(found):
+    # Most pixels first; sorted() keeps the reading order between equal counts.
+    for rgb, (count, (x, y)) in sorted(found.items(), key=lambda item: -item[1][0])[:5]:
+        print(f"#{bytes(rgb).hex()}: {plural(count)}, e.g. at ({x}, {y})")
+    total = sum(count for count, _ in found.values())
+    print(f"{total} off-palette {'pixel' if total == 1 else 'pixels'}, nothing written")
+
+
+def main(script, palette, output, preview=None, scale=8, palette_only=False):
     colours = load_palette(palette)
     namespace = runpy.run_path(script)
     draw = namespace.get("draw")
@@ -88,6 +121,11 @@ def main(script, palette, output, preview=None, scale=8):
         raise DrawError(
             f"{script}: draw(palette) must return a PIL.Image.Image, got {type(image).__name__}"
         )
+    if palette_only:
+        found = off_palette(image, colours)
+        if found:
+            report_off_palette(found)
+            sys.exit(1)
     output_path = Path(output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     image.save(output_path, "PNG")
@@ -96,7 +134,8 @@ def main(script, palette, output, preview=None, scale=8):
         preview_path.parent.mkdir(parents=True, exist_ok=True)
         size = (image.width * scale, image.height * scale)
         image.resize(size, Image.Resampling.NEAREST).save(preview_path, "PNG")
-    print(f"{output_path.name} written ({image.width}x{image.height})")
+    checked = ", palette check passed" if palette_only else ""
+    print(f"{output_path.name} written ({image.width}x{image.height}){checked}")
 
 
 def positive(text):
@@ -115,9 +154,12 @@ if __name__ == "__main__":
     parser.add_argument("output")
     parser.add_argument("--preview", help="also write the image enlarged with nearest-neighbour")
     parser.add_argument("--scale", type=positive, default=8, help="enlargement of the preview (8)")
+    parser.add_argument("--palette-only", action="store_true",
+                        help="write nothing if a pixel is not a palette colour (pixel art)")
     arguments = parser.parse_args()
     try:
-        main(arguments.script, arguments.palette, arguments.output, arguments.preview, arguments.scale)
+        main(arguments.script, arguments.palette, arguments.output, arguments.preview, arguments.scale,
+             arguments.palette_only)
     except DrawError as error:
         print(error, file=sys.stderr)
         sys.exit(2)
