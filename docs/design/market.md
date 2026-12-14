@@ -81,5 +81,5 @@ Free.
 
 ## Licence
 
-Source code published, source-available under the [plugin licence](../../LICENSE): use and modify, no redistribution. Assets produced by the processes belong to each project; this
+Source code published, source-available under the [plugin licence](../../LICENSE), Apache 2.0 with the Commons Clause: use, modify and share, no selling. Assets produced by the processes belong to each project; this
 licence does not cover them.
