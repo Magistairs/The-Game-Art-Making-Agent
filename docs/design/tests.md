@@ -12,7 +12,9 @@
 
 Unit tests run on every PR (`toolchain.test`). GitHub Actions also runs them on every PR and
 push to `main`, on Linux and Windows with Python 3.10 and 3.14
-(`.github/workflows/test.yml`). Functional runs belong to the playtester (table above).
+(`.github/workflows/test.yml`); a separate job of that workflow runs `claude plugin validate .`
+on Linux, with a pinned Claude Code version, to check the plugin and marketplace manifests.
+Functional runs belong to the playtester (table above).
 Processes with a human step or a backend (agy) are checked by the human, never in a PR: no
 test or CI job calls agy.
 

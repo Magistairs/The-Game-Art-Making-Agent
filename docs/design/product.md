@@ -105,7 +105,7 @@ After M1: `setup` (see First use), a skill in the same folder layout, with a dec
 `assetKinds` is empty, since it makes no asset of its own (the first one is made by the
 planned process).
 
-Built so far (M1):
+Built so far (M1, then M2 work and `agy-tiles`; `setup` is described under First use):
 - `code-drawn`: the agent writes a drawing script `draw(palette)` committed next to its
   PNG; `scripts/draw.py` runs it with the project's palette file. Unattended, free,
   pixel-identical on re-run with the same Pillow version. Its skill teaches drawing each
@@ -179,7 +179,13 @@ process, palette colour names, description following the style document). It com
 game design documents, or from the user's own list when there is none. A process is planned
 only if it can run on this machine and covers the kind and style (`none` otherwise). The
 assistant makes the first row's asset with that process's skill and marks it done; the other
-assets are made later, one at a time.
+assets are made later, one at a time. If that process stops without an asset, the row stays
+not done and the assistant switches to no other process. An existing kit plan is kept and
+changed only as the user asks.
+
+With no user to answer, the assistant writes no style document, palette or plan: it reports
+what is missing and the backend check, then stops, since the plan's path needs the user's
+confirmation.
 
 ## Platforms
 
@@ -239,6 +245,10 @@ See [tests.md](tests.md).
   project's style document, run through each process.
 - **Tolerance**: open choice for the human. Placeholder: none set; a process whose output
   never matches the style document in that scenario is reported.
+- **Ground textures**: open choice for the human. `agy-tiles` and `code-drawn` both declare
+  `backgrounds`, so a project may choose between them for ground tiles; whether this is a
+  second option set, and its metric and tolerance, is not settled. Placeholder: not covered
+  by this section; `agy-tiles`' own seam score (fails above 1.5) is its only measured check.
 
 ## Invariants
 
