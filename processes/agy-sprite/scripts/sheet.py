@@ -5,10 +5,12 @@ Usage: python sheet.py <sheet> <output folder> --frames N --height H --ground "#
 The sheet holds the frames in one row, on a transparent or a flat magenta background. The
 folder gets <name>-frame1.png..., <name>-strip.png (the frames at the sheet's scale) and, on
 the ground colour with a character H pixels high, <name>-x1.gif, <name>-x1.png, <name>-x2.gif
-and <name>-x2.png. --walk (4 frames) also checks the rhythm of the feet. The exit code is 1
-when a check fails; when the frame count is wrong, nothing is written.
+and <name>-x2.png. The files of an earlier run for <name> are removed first. --walk (4 frames)
+also checks the rhythm of the feet. The exit code is 1 when a check fails; when the frame count
+is wrong, nothing is written.
 """
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -81,7 +83,10 @@ def align(frames):
     """
     anchors = []
     for frame in frames:
-        top = solid(frame).crop((0, 0, frame.width, max(1, frame.height // 3)))
+        mask = solid(frame)
+        top = mask.crop((0, 0, frame.width, max(1, frame.height // 3)))
+        if not top.getbbox():
+            top = mask
         columns = [ImageStat.Stat(top.crop((x, 0, x + 1, top.height))).sum[0] for x in range(top.width)]
         # Half up, not round(): its half to even would shift some frames by one pixel.
         anchors.append(int(sum(x * n for x, n in enumerate(columns)) / sum(columns) + 0.5))
@@ -145,6 +150,15 @@ def strip(frames):
     return image
 
 
+def remove_earlier(folder, name):
+    """Deletes the files an earlier run wrote for this sheet, and no other."""
+    own = re.compile(re.escape(name) + r"-(frame[0-9]+\.png|strip\.png|x[12]\.(png|gif))")
+    if folder.is_dir():
+        for path in folder.iterdir():
+            if own.fullmatch(path.name):
+                path.unlink()
+
+
 def write(canvases, folder, name, height, ground):
     folder.mkdir(parents=True, exist_ok=True)
     for i, canvas in enumerate(canvases, 1):
@@ -166,14 +180,20 @@ def write(canvases, folder, name, height, ground):
 def main(sheet, folder, count, height, ground, walk=False):
     with Image.open(sheet) as image:
         frames = split(cut_out(image))
+    folder, name = Path(folder), Path(sheet).stem
+    remove_earlier(folder, name)
     if len(frames) != count:
         print("FAIL frames: found {}, asked {}".format(len(frames), count))
         return 1
+    for i, frame in enumerate(frames, 1):
+        if not solid(frame).getbbox():
+            print("FAIL frames: frame {} has no solid pixel".format(i))
+            return 1
     print("ok   frames: {}".format(count))
-    write(align(frames), Path(folder), Path(sheet).stem, height, ground)
+    write(align(frames), folder, name, height, ground)
     results = check(frames, walk)
-    for name, passed, detail in results:
-        print("{} {}: {}".format("ok  " if passed else "FAIL", name, detail))
+    for title, passed, detail in results:
+        print("{} {}: {}".format("ok  " if passed else "FAIL", title, detail))
     return 0 if all(passed for _, passed, _ in results) else 1
 
 
