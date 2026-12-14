@@ -16,7 +16,9 @@ Python 3.10+ and Pillow.
 
 ## 1. Write the prompt
 
-Choose the materials and the tile size. Keep the grid small (2x2 to 3x3): each cell should
+Choose the materials and the tile size. When the project has a style contract
+([format](../../docs/style-contract.md)), the tile size is its `unit` and the view is its
+`view`; without one, take them from the style document as before. Keep the grid small (2x2 to 3x3): each cell should
 be at least 1.5 times the tile size in agy's image, about 1024 pixels wide. Fill this
 template and save it as `<set>.prompt.md` in the project's asset folder, where `<set>` is
 not the file name of any cell, or its tile would replace agy's image. Replace every `{...}`

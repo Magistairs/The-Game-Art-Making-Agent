@@ -225,7 +225,9 @@ under First use):
   the tiles the object blocks in the contract's unit. For a strip it keeps the frame data and
   measures the first frame, and a `code-drawn` redraw keeps its keys. It never overwrites a
   JSON file that is not asset data, and writes nothing on an error (exit 2). The `code-drawn`
-  skill only says to run it again when an animation's drawing changes. The `setup` skill does not write a contract yet (#148).
+  skill only says to run it again when an animation's drawing changes. The `setup` skill
+  writes the contract with the user (#148), and `code-drawn`, `agy-sprite` and `agy-tiles`
+  take the size, view and grid from it when the project has one.
 - Scene mock-up (#157): `processes/setup/scripts/scene.py` places the project's tiles and
   objects on an orthogonal grid at their real size, each object's anchor (from its asset data
   file, else measured) on its cell, lower ones in front, and prints each object's height in
@@ -276,8 +278,11 @@ renders better. Cost: fewer tools, some manual one-off renders excluded.
 
 ## First use
 
-A setup assistant skill: it writes the project's style document and palette file (a JSON
-object of colour names to hex strings; the user's own style, no preset), checks which backends are available (agy installed or not)
+A setup assistant skill: it writes the project's style document, palette file (a JSON
+object of colour names to hex strings; the user's own style, no preset) and style contract
+(the checkable facts of the style, [docs/style-contract.md](../style-contract.md): view,
+pixel art or not, the size of a game unit, and per kind of asset its size, anchor and height
+in game units, all asked in open questions and checked by `contract.py` before going on), checks which backends are available (agy installed or not)
 and says what each process needs (`setup/scripts/check.py`: standard library only, it prints
 whether Python 3.10+, Pillow and agy are present, how to install what is missing on Linux or
 Windows, and which processes can run; exit 1 when Python or Pillow is missing, agy being
@@ -287,7 +292,9 @@ zero-config first asset; it lands after M1 (M1 proves the processes first). The 
 `setup` (`processes/setup/`).
 
 The kit plan is a Markdown file in the game project, at a path the user confirms: a table
-with one row per asset (done, name, kind among sprite, icon, UI, effect and background, size,
+with one row per asset (done, name, kind (a kind of the style contract, named by the project;
+sprite, icon, UI, effect or background only in a project without a contract), size (the
+kind's size in the contract),
 process, palette colour names, description following the style document). It comes from the
 game design documents, or from the user's own list when there is none. A name becomes a file
 name and a command argument, so `plan.py` refuses one that is not letters, digits, `-` and `_`
@@ -300,7 +307,7 @@ later, one at a time. If that process stops without an asset, the row stays
 not done and the assistant switches to no other process. An existing kit plan is kept and
 changed only as the user asks.
 
-With no user to answer, the assistant writes no style document, palette or plan: it reports
+With no user to answer, the assistant writes no style document, palette, contract or plan: it reports
 what is missing and the backend check, then stops, since the plan's path needs the user's
 confirmation.
 
