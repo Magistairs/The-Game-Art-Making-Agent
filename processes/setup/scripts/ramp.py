@@ -6,12 +6,14 @@ Usage: python ramp.py make <name> --from "#rrggbb" --steps N --light MIN MAX --h
 
 make prints a JSON object of N colours, <name>-1 (darkest) to <name>-N (lightest): their HLS
 lightness is evenly spread from MIN to MAX (0 to 1), their hue turns by DEGREES from the
-darkest to the lightest, centred on the base colour, and they keep its saturation. --write
-also adds them to the palette file; a name it already has is an error.
+darkest to the lightest, centred on the base colour, and they keep its saturation. A hue
+turning towards a darker one can outweigh the HLS lightness: when the WCAG relative luminance
+of the shades does not rise, that is an error. --write also adds them to the palette file; a
+name it already has is an error.
 
-check finds the sets of names <name>-<number> and prints one line per set. The HLS lightness
-must rise with the number, and the WCAG contrast ratio of two neighbours must be RATIO or
-more (the alpha of a colour is ignored).
+check finds the sets of names <name>-<number> and prints one line per set. The WCAG relative
+luminance must rise with the number, and the WCAG contrast ratio of two neighbours must be
+RATIO or more (the alpha of a colour is ignored).
 
 Exit codes:
   0  done, every set passes
@@ -23,7 +25,10 @@ import colorsys
 import json
 import math
 import re
+import shutil
 import sys
+import tempfile
+from itertools import pairwise
 from pathlib import Path
 
 BASE_COLOUR = re.compile(r"#[0-9a-fA-F]{6}")
@@ -62,6 +67,10 @@ def make_shades(name, base, steps, darkest, lightest, hue_shift):
         rgb = colorsys.hls_to_rgb((hue + (position - 0.5) * hue_shift / 360) % 1,
                                   darkest + position * (lightest - darkest), saturation)
         shades[f"{name}-{index + 1}"] = "#" + "".join(f"{round(value * 255):02x}" for value in rgb)
+    for darker, lighter in pairwise(shades):
+        if luminance(shades[lighter]) <= luminance(shades[darker]):
+            raise RampError(f"{name}: luminance does not rise from {darker} to {lighter}; "
+                            "change --hue-shift, --light or --steps")
     return shades
 
 
@@ -72,14 +81,20 @@ def add_to_palette(path, shades):
         raise RampError(f"{path}: already has {', '.join(existing)}; nothing written")
     palette.update(shades)
     text = json.dumps(palette, indent=2, ensure_ascii=False) + "\n"
+    target = Path(path).resolve()  # a linked palette stays linked
+    temporary = None
     try:
-        Path(path).write_text(text, encoding="utf-8", newline="\n")
-    except OSError as error:
-        raise RampError(f"{path}: cannot write palette file ({error.strerror})") from None
-
-
-def lightness(colour):
-    return colorsys.rgb_to_hls(*channels(colour))[1]
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8", newline="\n", dir=target.parent,
+                                         suffix=".tmp", delete=False) as file:
+            temporary = Path(file.name)
+            file.write(text)
+        shutil.copymode(target, temporary)
+        temporary.replace(target)
+    except (OSError, ValueError) as error:
+        raise RampError(f"{path}: cannot write palette file ({error})") from None
+    finally:
+        if temporary:
+            temporary.unlink(missing_ok=True)
 
 
 def luminance(colour):
@@ -110,10 +125,10 @@ def check(path, minimum):
         names = [name for _, name in sorted(shades)]
         ratios = []
         failures = []
-        for darker, lighter in zip(names, names[1:]):
+        for darker, lighter in pairwise(names):
             ratios.append(contrast(palette[darker], palette[lighter]))
-            if lightness(palette[lighter]) <= lightness(palette[darker]):
-                failures.append(f"lightness does not rise from {darker} to {lighter}")
+            if luminance(palette[lighter]) <= luminance(palette[darker]):
+                failures.append(f"luminance does not rise from {darker} to {lighter}")
             if ratios[-1] < minimum:
                 failures.append(f"contrast of {darker} and {lighter} is below {minimum:g}")
         # Rounded down, so that a ratio under the minimum never shows as reaching it.
