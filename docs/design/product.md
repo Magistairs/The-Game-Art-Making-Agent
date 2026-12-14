@@ -169,15 +169,14 @@ under First use):
   (standard library only) copies the one image written since the run started to the asset
   folder with its real extension; it fails when there is none; with several it lists them,
   and the agent keeps the one that matches the prompt or stops (`--newest` only when the user
-  states no other run was active). When the project has a style contract, the skill runs
-  `check_asset.py` on a still sprite and reports the result without blocking the commit (agy's
-  quota is scarce, and the check reads PNG only and does not scale agy output yet). Unattended, subscription quota, optional (see
+  states no other run was active). Unattended, subscription quota, optional (see
   [decisions.md](decisions.md)); same style on re-run, not the same pixels. It stops with
   no fallback when agy is missing, fails or writes no image. For a still sprite of a project
   with a style contract (#250), agy's image is kept as `<name>.agy.png` or `.jpg`, and
   `scripts/still.py` cuts the subject out and scales it into `<name>.png` at the kind's size
   (height `heightUnits` x `unit` when the kind has one, anchored as the kind says); the sprite
-  is committed only when `check_asset.py` passes. For a sprite sheet,
+  is committed only when `check_asset.py` passes; animation strips are not checked by it yet.
+  For a sprite sheet,
   `scripts/sheet.py` removes the background, cuts and aligns the frames, writes previews and
   checks frame count, heights, colours and a walk's foot rhythm for free; the skill runs it
   after every sheet and stops on a failed check. Next to the strip it writes
