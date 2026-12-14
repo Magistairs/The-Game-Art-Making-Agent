@@ -1,3 +1,4 @@
+import json
 import subprocess
 import sys
 import tempfile
@@ -127,6 +128,39 @@ class TestRedraw(unittest.TestCase):
                             "failed art/dot.py: 4 off-palette pixels, e.g. #0000ff at (0, 0)",
                             "0 changed, 0 unchanged, 1 failed, 0 skipped")
         self.assertEqual([(self.art / name).read_bytes() for name in ("dot.png", "big.png")], before)
+
+    def test_animation_writes_strip_and_frame_data(self):
+        (self.art / "dot.py").write_text(
+            SCRIPT.format(name="dot").replace("def draw(palette):", "FRAMES = 2\n\n\ndef draw(palette, frame):"),
+            encoding="utf-8")
+        self.assert_run(redraw(self.project), 0,
+                        "changed art/dot.png", "1 changed, 0 unchanged, 0 failed, 0 skipped")
+        with Image.open(self.art / "dot.png") as strip:
+            self.assertEqual(strip.size, (4, 2))
+        data = self.art / "dot.json"
+        self.assertEqual(json.loads(data.read_text(encoding="utf-8"))["frames"], 2)
+        # The keys asset_data.py adds are kept, and do not make the asset changed.
+        extended = dict(json.loads(data.read_text(encoding="utf-8")), footprint={"columns": 1})
+        data.write_text(json.dumps(extended, indent=2) + "\n", encoding="utf-8", newline="\n")
+        self.assert_run(redraw(self.project), 0,
+                        "unchanged art/dot.png", "0 changed, 1 unchanged, 0 failed, 0 skipped")
+        self.assertEqual(json.loads(data.read_text(encoding="utf-8")), extended)
+        # Outdated frame data alone makes the asset changed.
+        data.write_text("{}", encoding="utf-8")
+        self.assert_run(redraw(self.project, "--check"), 1,
+                        "changed art/dot.png", "1 changed, 0 unchanged, 0 failed, 0 skipped")
+        self.assertEqual(data.read_text(encoding="utf-8"), "{}")
+
+        # A failed frame check and a GIF preview each fail the asset on one line.
+        script = (self.art / "dot.py").read_text(encoding="utf-8")
+        for broken, reason in (
+                (script.replace('palette["ink"]', "(0, 0, 0, 0)"), "frame check failed, visible: "),
+                (script.replace('dot.png"', 'dot.png" preview=art/dot.gif'), "a GIF preview is written by")):
+            (self.art / "dot.py").write_text(broken, encoding="utf-8")
+            result = redraw(self.project)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertTrue(result.stdout.startswith("failed art/dot.py: " + reason), result.stdout)
+            self.assertFalse((self.art / "dot.gif").exists())
 
     def test_examples_match_their_scripts(self):
         self.assert_run(redraw(ROOT / "examples", "--check"), 0,

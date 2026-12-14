@@ -1,0 +1,7 @@
+{
+  "image": "explosion.png",
+  "frames": 8,
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "frameMs": 80
+}
