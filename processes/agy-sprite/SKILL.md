@@ -56,17 +56,29 @@ Not pixel art.
 
 ## 4. Run agy headless
 
-From the project's root folder, note the time, then run agy yourself, with these
-instructions unchanged: each extra image uses the user's quota.
+From the project's root folder, record the start time (`python` on Windows):
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/fetch_image.py" --print-now
+```
+
+Then run agy yourself, with these instructions unchanged: each extra image uses the user's
+quota.
 
 ```
 agy -p "Follow the prompt in <asset folder>/<name>.prompt.md. Call your image generation tool exactly once: no variants, no edits, no retries. Run no shell command."
 ```
 
-agy cannot save the image at a path you give it. Find it as the newest `*.png` or `*.jpg`
-under `~/.gemini/antigravity-cli/brain/` written after the run started, and copy it to
-`<asset folder>/<name>.png` or `<name>.jpg`, keeping its real extension. An older file is
-not the result of this run. Never draw a substitute yourself.
+agy cannot save the image at a path you give it. Fetch the image written since `<time>` and
+copy it to `<asset folder>/<name>` with its real extension (`python` on Windows):
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/fetch_image.py" --since <time> <asset folder>/<name>
+```
+
+The script exits 1 if no image was written since `<time>`, or if more than one was written
+(it lists the candidates so you can pick one, or pass `--newest` if no other run was active).
+An older file is not the result of this run. Never draw a substitute yourself.
 
 ## When to stop
 
