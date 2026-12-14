@@ -59,6 +59,9 @@ bullet, never another one: parallel PRs then change different lines and do not c
   processes can run, from faked lookups, and runs without Pillow.
 - `ramp.py` (`setup`): builds known colours, adds them to a palette without replacing any,
   and checks that each set of shades rises in relative luminance with enough contrast.
+- `light.py` (`setup`): shifts pixels along their ramps and clamps at the ends, keeps an
+  emissive ramp from darkening, dithers the edge of a light, gives the same bytes on re-run and
+  refuses an off-palette image.
 - `plan.py` (`setup`): reports each fault of a kit plan (a name that is not a plain file
   name included) and prints its next entry; with a `Contract:` line it accepts the contract's
   kinds, reports a kind or size the contract does not give, and exits 2 on an unreadable or

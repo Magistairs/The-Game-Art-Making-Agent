@@ -7,6 +7,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## Unreleased
 
 ### Added
+- `light.py` writes night, dusk or torch-lit variants of a pixel-art asset by moving its pixels along the palette's ramps, so no colour outside the palette appears
 - `check_frames.py` checks every frame of an animation strip for holes, detached pixels, off-palette colours and size jumps. `code-drawn` now writes no animation with a hole, detached pixels or a size jump; a script sets `HOLE_PIXELS`, `ISLAND_SIZE` or `MAX_JUMP` for an effect
 - With a style contract, `code-drawn` and `agy-sprite` run `check_asset.py` on each new still asset and commit it only when the check passes; `check_asset.py` does not check animation strips yet
 - `motion_sheet.py` turns an animation strip into a review sheet (frames at 1x and enlarged, silhouettes, onion skin and, on request, the path of a point), and `code-drawn` reviews each animation against a motion checklist before it is done

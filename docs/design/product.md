@@ -260,6 +260,11 @@ under First use):
   `--write` adds them to the palette file without replacing any name. `ramp.py check` fails a
   set of `<name>-<number>` entries whose luminance does not rise or whose neighbours are under
   the given WCAG contrast ratio. No skill calls it yet.
+- Lit variants (#267): `processes/setup/scripts/light.py` moves every pixel of a PNG along its
+  ramp: `--shift N` steps up or down, `--light x,y,radius` one step up inside the circle and one
+  down outside with an ordered dither at the edge (both add up), `--emissive` ramps never
+  darker. A colour in no ramp stays; an image with an off-palette pixel is refused (exit 1,
+  nothing written). The `setup` skill mentions it.
 - Plugin icon: `.claude-plugin/icon.png`, drawn by `tools/icon.py` with the code-drawn
   runner and `tools/icon-palette.json`; a unit test re-draws it and compares its pixels. The
   manifests also name the author, and the marketplace has a description.
