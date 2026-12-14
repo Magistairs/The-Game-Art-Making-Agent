@@ -1,27 +1,29 @@
 ---
 name: setup
-description: Set up a project for the art processes - write its own style document and palette file with the user, check the prerequisites (Python, Pillow, agy), plan its asset kit from the game design and make the first asset. Use for a new project, to plan its assets, or when a process fails on a missing style document, palette or tool.
+description: Set up a project for the art processes - write its own style document, palette file and style contract with the user, check the prerequisites (Python, Pillow, agy), plan its asset kit from the game design and make the first asset. Use for a new project, to plan its assets, or when a process fails on a missing style document, palette, style contract or tool.
 ---
 
 # Project setup
 
-Writes the project's style document and palette file, says which processes can run, plans
-the asset kit and has the planned process make the first asset. It installs nothing: tell
+Writes the project's style document, palette file and style contract, says which processes
+can run, plans the asset kit and has the planned process make the first asset. It installs nothing: tell
 the user what is missing, never install it. Never ask for, read or write a key, a token or
 an account detail.
 
 ## 1. Look for existing files
 
 Search the project (its design docs, asset folders and `CLAUDE.md`) for a style document
-(art direction), a palette file and an asset kit plan (step 5), and ask the user when you are
-not sure which files they are.
+(art direction), a palette file, a style contract (a JSON file in the format of
+[style-contract.md](../../docs/style-contract.md)) and an asset kit plan (step 5), and ask the
+user when you are not sure which files they are.
 
-- **Both exist:** give their paths and a short summary, say if the palette file does not have
-  the form of step 3, change nothing, and go to step 4. Change them only when the user asks,
-  and then only what they ask.
-- **One exists:** keep it as it is and write only the other, from it and the user's answers.
-- **With no user to ask:** write nothing; report which files are missing, then do step 4 and
-  stop there.
+- **All three exist:** give their paths and a short summary, say if the palette file does not
+  have the form of step 3, run the contract check of step 3 and report what it prints, change
+  nothing, and go to step 4. Change them only when the user asks, and then only what they ask.
+- **Some exist:** keep them as they are and write only the missing ones, from them and the
+  user's answers. Ask only the questions of step 2 that the existing files do not answer.
+- **With no user to ask:** write nothing (no style document, palette file or contract);
+  report which files are missing, then do step 4 and stop there.
 
 ## 2. Ask about the style
 
@@ -29,21 +31,32 @@ The style is the user's own. Offer no preset style, grid or palette, and no list
 pick from: ask open questions, a few at a time, and skip what the project already answers.
 
 - What the game is, and the references (images, games, drawings) with what to take from each.
-- View angle, shapes, outline (weight and colour), shading and lighting direction.
-- Size of each kind of asset on screen; for pixel art, the grid size of each.
-- What must stand out from what (player, dangers, pickups, background).
+- The camera view: side, top-down or three-quarter.
+- Whether the game is pixel art.
+- The size of one game unit on screen, in pixels (for example the side of a ground tile).
+- The kinds of assets the game has, named by the user (for example character, building,
+  icon, tile), and for each: its size in pixels (for pixel art, its grid), its anchor (the
+  point placed on the game position: the middle of its base for what stands on the ground,
+  its centre for what floats or sits in the interface) and, for what stands in the world,
+  its height in game units (a house three characters tall, for instance).
+- Shapes, outline (colour and width in pixels, or none), shading and lighting direction.
+- What must stand out from what (player, dangers, pickups, background), and the colour of
+  the ground the assets stand on.
 - The colours and the role of each. With shading, include the shade and light colours.
 
 When the user describes a colour in words, propose a hex value from their words and let
-them correct it. Leave open what they have not decided, and say so in the document.
+them correct it. When a size in game units and a size in pixels disagree (a kind 2 units
+tall drawn 16 pixels high with a 16-pixel unit), point it out and let the user choose. Leave
+open what they have not decided, and say so in the document; the contract cannot leave a
+field open (step 3).
 
-## 3. Write the two files
+## 3. Write the three files
 
 Propose a path for each file, next to the project's design docs or assets, and wait for the
-user to confirm or change them. Show the content, then write after they agree.
+user to confirm or change them. Show the content of each, then write after they agree.
 
-- **Style document** (Markdown): only the user's answers, in their words, and the path of
-  the palette file.
+- **Style document** (Markdown): only the user's answers, in their words, and the paths of
+  the palette file and the style contract.
 - **Palette file**: one JSON object of colour names to `#rrggbb` or `#rrggbbaa` strings,
   nothing else (no comment, no nesting). The names say the role; the drawing scripts use
   them.
@@ -52,7 +65,23 @@ user to confirm or change them. Show the content, then write after they agree.
 { "<name>": "#rrggbb", "<name>": "#rrggbbaa" }
 ```
 
-Read the palette file back and check that it has this form.
+- **Style contract**: one JSON object in the format of
+  [style-contract.md](../../docs/style-contract.md), from the user's answers only: the
+  palette path (relative to the contract), view, pixel art or not, unit, ground and outline
+  colour names from the palette file, and one entry per kind with its size, anchor and,
+  when the user gave one, its height in game units. Every field but `heightUnits` is
+  required and has no default: ask for any the answers left open before writing it. Light,
+  shading and mood stay in the style document.
+
+Read the palette file back and check that it has this form. Then check the contract:
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/contract.py" <contract path>
+```
+
+(on Windows, `python`). It exits 0 with one line per kind, or 1 with one line per problem,
+each starting with its field. Fix every problem with the user, write the file again and check
+again: do not go on while it fails.
 
 ## 4. Check the processes
 
@@ -69,7 +98,8 @@ It says whether Python, Pillow and agy are present, how to install what is not, 
 Then read every `${CLAUDE_PLUGIN_ROOT}/processes/*/process.json` whose `assetKinds` is not
 empty, and for each process say whether it can run now and what is missing:
 
-- every one of them needs the style document and the palette file, in the form of step 3,
+- every one of them needs the style document and the palette file, in the form of step 3
+  (the style contract is not needed to run, but a project without one cannot check its assets),
   except `transition-tiles`, which needs two ground tiles instead (plan its asset after them);
 - a process folder with `scripts/` needs Python 3.10+ and Pillow;
 - a `backend` other than `none` needs the command of that name on PATH (`agy`). Finding it
@@ -93,12 +123,15 @@ Write one entry per asset, what the game needs first at the top:
 
 - **Name**: the base name of its files: letters, digits, `-` and `_` only, not starting with
   `-`.
-- **Kind**: `sprite`, `icon`, `UI`, `effect` or `background`.
-- **Size**: in pixels, from the style document (the grid size for pixel art); ask when it
-  gives none.
+- **Kind**: the name of a kind of the style contract. When an asset fits no kind, ask the
+  user, add the kind to the contract with them and check it again as in step 3. Only a
+  project without a contract (set up before it existed, and whose user does not want one)
+  uses `sprite`, `icon`, `UI`, `effect` or `background`.
+- **Size**: that kind's size in the contract, as `<width>x<height>`. Without a contract, in
+  pixels from the style document (the grid size for pixel art); ask when it gives none.
 - **Process**: only one that step 4 found able to run now on this machine, whose
-  `assetKinds` has this kind (there in the plural: `sprites`, `icons`, `ui`, `effects`,
-  `backgrounds`) and whose `styles` cover the project's style. When several do, ask the user
+  `assetKinds` covers what the asset is (there in the plural: `sprites`, `icons`, `ui`,
+  `effects`, `backgrounds`) and whose `styles` cover the project's style. When several do, ask the user
   which, giving each one's `cost`. When none does, write `none` and tell the user what is
   missing.
 - **Colours**: palette colour names only, never a hex value. If an asset needs a colour the
@@ -110,6 +143,7 @@ Write one entry per asset, what the game needs first at the top:
 # Asset kit plan
 
 Style document: <path>. Palette: <path>.
+Contract: <path>
 
 | Done | Name | Kind | Size | Process | Colours | Description |
 |---|---|---|---|---|---|---|
@@ -118,8 +152,11 @@ Style document: <path>. Palette: <path>.
 
 Propose a path for the plan, next to the style document, and wait for the user to confirm or
 change it. Show the content, then write after they agree.
+Both paths are relative to the plan; the `Contract:` line stands alone on its line, and only
+a project without a contract leaves it out.
 Then run `python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/plan.py" check <plan path>`
-(on Windows, `python`) and fix what it reports before going on.
+(on Windows, `python`) and fix what it reports before going on: with a contract it reports a
+kind the contract lacks and a size that is not the kind's.
 
 ## 6. Make the first asset
 
@@ -135,7 +172,7 @@ end, with the entry's name, size, colours and description. When the asset is mad
 committed as that skill says, set `Done` to `yes` for this entry and change nothing else in
 the plan. If the process stops without an asset, leave `no` and report why; do not switch to
 another process unless the user changes the plan. In both cases, commit the plan, with the
-style document and the palette file if they are not committed yet.
+style document, the palette file and the style contract if they are not committed yet.
 
 Make only this asset. The user asks for the others one at a time: make each the same way, as
 step 6 does for the entry they name.

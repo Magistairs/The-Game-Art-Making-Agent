@@ -17,6 +17,9 @@ requirements](../../README.md#what-each-process-needs)). Check that `agy` is on 
 Find the project's style document (art direction) and its palette file. Look in its design
 docs, or ask the user where they are. If either is missing, ask the user to write it first:
 never invent a style or a palette. With no user to ask, stop and report what is missing.
+When the project has a style contract ([format](../../docs/style-contract.md)), take the
+sprite's size on screen and the view from its kind there; without one, take them from the
+style document as before.
 The style document wins over a ticket or plan: when they disagree on the view angle or the
 facing direction, report it before running agy.
 

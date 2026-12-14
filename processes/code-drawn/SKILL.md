@@ -15,6 +15,9 @@ gives the same file.
    tell the user; do not install it.
 2. Read the project's style document and its palette file. This process has no default
    style: if one of them is missing, ask the user, or stop and report it when unattended.
+   When the project has a style contract ([format](../../docs/style-contract.md)), take the
+   asset's size, the view and, for pixel art, its grid from its kind there; without one,
+   take them from the style document as before.
 3. Read the drawing scripts the project already has, and keep the same outline width,
    shading and proportions.
 
