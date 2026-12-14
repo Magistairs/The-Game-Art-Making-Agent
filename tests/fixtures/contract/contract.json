@@ -1,0 +1,13 @@
+{
+  "palette": "palette.json",
+  "view": "three-quarter",
+  "pixelArt": true,
+  "unit": 16,
+  "ground": "grass",
+  "outline": { "colour": "ink", "width": 1 },
+  "kinds": {
+    "character": { "size": [16, 24], "anchor": "bottom-centre", "heightUnits": 1.5 },
+    "building": { "size": [48, 64], "anchor": "bottom-centre", "heightUnits": 4 },
+    "icon": { "size": [16, 16], "anchor": "centre" }
+  }
+}

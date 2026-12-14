@@ -2,6 +2,8 @@
 
 [![test](https://github.com/Magistairs/The-Game-Making-Agent-Art/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Magistairs/The-Game-Making-Agent-Art/actions/workflows/test.yml)
 
+[Changelog](CHANGELOG.md)
+
 A Claude Code plugin of processes to make the simple 2D art of a game: sprites, icons, UI,
 effects and backgrounds, in flat shapes, vector, simple illustration or pixel art drawn by code.
 
@@ -109,7 +111,7 @@ Without agy, use `code-drawn`.
 
 ## Examples
 
-Drawn by the code-drawn process: with the same Pillow version (12.1.1 here), a Python script
+Drawn by the code-drawn process: with the same Pillow version (12.3.0 here), a Python script
 and a palette file give the same PNG on every run, with no generator, account or key.
 
 | Potion icon (128x128) | Explosion, 8 frames (preview 4x) | Pixel-art potion, 16x16 (preview 8x) |
