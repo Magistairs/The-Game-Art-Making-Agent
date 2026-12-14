@@ -16,8 +16,8 @@ frame from 0. The output is the strip of the frames side by side, with <output>.
 image, frames, frameWidth, frameHeight, frameMs (the script's FRAME_MS, 100 when absent).
 --preview <file.gif> writes a looping GIF on the --ground colour; a .png preview shows the strip.
 Nothing is written unless every frame has the size of frame 0, no frame but the last one is
-fully transparent and, when the script sets GROUNDED = True, the lowest opaque row is the same
-in every frame.
+fully transparent and, when the script sets GROUNDED = True, the lowest row holding a fully
+opaque pixel (alpha 255) is the same in every frame.
 
 Exit codes:
   0  image written
