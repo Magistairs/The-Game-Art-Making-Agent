@@ -56,15 +56,15 @@ Read the palette file back and check that it has this form.
 
 ## 4. Check the processes
 
-Run, on Linux (on Windows, `python` and `Get-Command agy`):
+Run:
 
 ```
-python3 --version
-python3 "${CLAUDE_PLUGIN_ROOT}/processes/code-drawn/scripts/draw.py" --version
-command -v agy
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check.py"
 ```
 
-The first needs Python 3.10 or newer; the second fails when Pillow is missing.
+It says whether Python, Pillow and agy are present, how to install what is not, and in its
+`<id>:` lines which processes can run with them. On Windows, use `python` instead of
+`python3`. If the command does not run, Python is missing.
 
 Then read every `${CLAUDE_PLUGIN_ROOT}/processes/*/process.json` whose `assetKinds` is not
 empty, and for each process say whether it can run now and what is missing:
