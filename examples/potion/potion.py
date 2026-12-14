@@ -2,6 +2,9 @@
 
 Re-run from this folder:
     python ../../processes/code-drawn/scripts/draw.py potion.py palette.json potion.png
+
+Batch re-run, paths relative to examples/:
+draw: palette=potion/palette.json output=potion/potion.png
 """
 from PIL import Image, ImageDraw
 

@@ -34,6 +34,8 @@ Commit it next to its output, in the same folder and with the same base name:
 
 Re-run from the project root:
     python <plugin>/processes/code-drawn/scripts/draw.py art/coin.py art/palette.json art/coin.png
+
+draw: palette=art/palette.json output=art/coin.png
 """
 from PIL import Image, ImageDraw
 
@@ -58,6 +60,10 @@ Rules:
 - Import only the standard library and Pillow. Use `pathlib` for paths and no shell call,
   so that the script runs on Linux and Windows.
 - In the docstring, keep the re-run command and the Pillow version (`draw.py --version`).
+- Also in the docstring, one line that the batch command reads, with paths relative to the
+  project root: `draw: palette=<path> output=<path> [preview=<path>] [scale=N]`. Quote a path
+  that holds spaces, and use `/` in paths. `preview` is the enlarged copy (8x, or `scale`),
+  only for a project that commits one to show it in its docs.
 
 ## Techniques
 
@@ -182,3 +188,15 @@ copy.
 To redo an asset (palette or script changed), run the command of its docstring again, with
 `<plugin>` replaced by the plugin's folder. The same Pillow version and unchanged inputs
 give the same file; another version or OS may encode it differently.
+
+To redo every asset at once (after a palette change, say), run the batch command:
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/code-drawn/scripts/redraw.py" <project root> [--check]
+```
+
+It draws each script that has a `draw:` line, rewrites only the PNGs whose pixels differ, and
+prints `changed`, `unchanged` or `failed` for each, then a count. A drawing script without
+the line is listed as `skipped` and not run: add the line. `--check` writes nothing and exits
+with 1 when an asset would change (the preview is not compared), so a project can use it as a
+test that its committed assets match their scripts.

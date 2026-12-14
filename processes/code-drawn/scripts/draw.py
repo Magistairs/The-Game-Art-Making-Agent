@@ -18,13 +18,20 @@ import PIL
 from PIL import Image
 
 
-def main(script, palette, output, preview=None, scale=8):
+def render(script, palette):
     colours = json.loads(Path(palette).read_text(encoding="utf-8"))
-    image = runpy.run_path(script)["draw"](colours)
+    return runpy.run_path(str(script))["draw"](colours)
+
+
+def enlarge(image, scale):
+    return image.resize((image.width * scale, image.height * scale), Image.Resampling.NEAREST)
+
+
+def main(script, palette, output, preview=None, scale=8):
+    image = render(script, palette)
     image.save(output, "PNG")
     if preview:
-        size = (image.width * scale, image.height * scale)
-        image.resize(size, Image.Resampling.NEAREST).save(preview, "PNG")
+        enlarge(image, scale).save(preview, "PNG")
 
 
 def positive(text):

@@ -122,7 +122,8 @@ Built so far (M1, then M2 work and `agy-tiles`; `setup` is described under First
   the script draws at the grid size the style document gives (it stops and reports when none
   is given and no human can answer), never downscales or resizes, uses no anti-aliasing or
   blending, and places palette colours pixel by pixel, typically from a text grid of one
-  character per pixel.
+  character per pixel. `scripts/redraw.py <project folder> [--check]` redraws in one batch
+  every script whose docstring holds a `draw:` line, and reports which PNGs changed.
 - Examples in `examples/` (shown in the README), drawn by `code-drawn`: a potion icon, an
   8-frame explosion sprite strip with a script that builds its enlarged GIF preview, and a
   16x16 pixel-art potion with its 8x preview.
