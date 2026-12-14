@@ -1,3 +1,4 @@
+import hashlib
 import subprocess
 import sys
 import tempfile
@@ -24,13 +25,15 @@ class TestAgyPose(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.folder = Path(folder.name)
 
-    def draw(self, name, heads=6):
-        path = self.folder / name
-        result = subprocess.run(
-            [sys.executable, str(SCRIPT), str(path), "--size", "800", "400", "--frames", "4",
-             "--heads", str(heads)], capture_output=True, text=True)
+    def run_script(self, name, *options, heads=6, frames=4):
+        return subprocess.run(
+            [sys.executable, str(SCRIPT), str(self.folder / name), "--size", "800", "400",
+             "--frames", str(frames), "--heads", str(heads), *options], capture_output=True, text=True)
+
+    def draw(self, name, *options, heads=6):
+        result = self.run_script(name, *options, heads=heads)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        return path
+        return self.folder / name
 
     def test_one_walking_figure_per_cell_on_a_shared_baseline(self):
         with Image.open(self.draw("guide.png")) as image:
@@ -58,13 +61,89 @@ class TestAgyPose(unittest.TestCase):
 
     def test_height_in_heads_changes_the_proportions(self):
         def legs_part(heads):
-            with Image.open(self.draw("{}.png".format(heads), heads)) as image:
+            with Image.open(self.draw("{}.png".format(heads), heads=heads)) as image:
                 image = image.convert("RGB")
             legs = [y for _, y in rows_and_columns(image, (RIGHT_LEG, LEFT_LEG), 0, 200)]
             top = min(y for _, y in rows_and_columns(image, (BLACK,), 0, 200))
             return (max(legs) - min(legs)) / (max(legs) - top)
 
         self.assertGreater(legs_part(7), legs_part(2) + 0.1)
+
+    def test_default_is_the_side_view_drawn_before_the_views_existed(self):
+        with Image.open(self.draw("default.png")) as image:
+            pixels = hashlib.sha256(image.convert("RGB").tobytes()).hexdigest()
+        self.assertEqual(pixels, "dc4d3b8b3217190689c81200742f02e333aeebd79b644ec57599e58e89e7b486")
+        self.assertEqual(self.draw("side.png", "--view", "side").read_bytes(),
+                         (self.folder / "default.png").read_bytes())
+
+    def test_front_and_back_walk_towards_and_away_from_the_viewer(self):
+        def top_of_head(image, cell):
+            return min(y for _, y in rows_and_columns(image, (BLACK,), cell * 200, (cell + 1) * 200))
+
+        images = {}
+        for view in ("side", "front", "back"):
+            with Image.open(self.draw(view + ".png", "--view", view)) as image:
+                images[view] = image.convert("RGB")
+        self.assertNotEqual(images["front"].tobytes(), images["back"].tobytes())
+        for view in ("front", "back"):
+            image = images[view]
+            self.assertEqual(image.size, (800, 400))
+            for cell in range(4):
+                left, right = cell * 200, (cell + 1) * 200
+                self.assertEqual(top_of_head(image, cell), top_of_head(images["side"], cell))
+                self.assertTrue(rows_and_columns(image, (BLACK,), left, right))
+                feet, hands = {}, {}
+                for colour in (RIGHT_LEG, LEFT_LEG):
+                    points = rows_and_columns(image, (colour,), left, right)
+                    # One side of the body per colour: its lowest row is the foot's dot.
+                    feet[colour] = max(y for _, y in points)
+                    outer = (min if (colour == RIGHT_LEG) == (view == "front") else max)(x for x, _ in points)
+                    hands[colour] = max(y for x, y in points if x == outer)
+                if cell % 2:
+                    self.assertEqual(feet[RIGHT_LEG], feet[LEFT_LEG])
+                    self.assertEqual(hands[RIGHT_LEG], hands[LEFT_LEG])
+                    continue
+                # Frame 1: the right leg leads, so it is the near one from the front only.
+                near = RIGHT_LEG if (cell == 0) == (view == "front") else LEFT_LEG
+                far = LEFT_LEG if near == RIGHT_LEG else RIGHT_LEG
+                self.assertGreater(feet[near], feet[far])
+                self.assertLess(hands[near], hands[far])  # the arms swing opposite to the legs
+        # The character's right side is on the viewer's left from the front, on the right from behind.
+        for view, order in (("front", 1), ("back", -1)):
+            middle = {colour: sum(x for x, _ in rows_and_columns(images[view], (colour,), 0, 200))
+                      / len(rows_and_columns(images[view], (colour,), 0, 200))
+                      for colour in (RIGHT_LEG, LEFT_LEG)}
+            self.assertGreater((middle[LEFT_LEG] - middle[RIGHT_LEG]) * order, 0)
+        # The mark of the back view: the head is filled.
+        head = (100, top_of_head(images["back"], 0) + 12)
+        self.assertEqual(images["back"].getpixel(head), BLACK)
+        self.assertNotEqual(images["front"].getpixel(head), BLACK)
+
+    def test_arms_swing_opposite_to_the_legs_in_the_side_view(self):
+        with Image.open(self.draw("arms.png", "--arms")) as image:
+            arms = image.convert("RGB")
+        with Image.open(self.draw("plain.png")) as image:
+            plain = image.convert("RGB").load()
+        pixels = arms.load()
+        for cell in (0, 2):
+            added = [(x, y) for x in range(cell * 200, (cell + 1) * 200) for y in range(400)
+                     if pixels[x, y] != plain[x, y] and pixels[x, y] in (RIGHT_LEG, LEFT_LEG)]
+            hands = {colour: max((y, x) for x, y in added if pixels[x, y] == colour)[1]
+                     for colour in (RIGHT_LEG, LEFT_LEG)}
+            # The hand of the leading leg's side is behind the other one.
+            leading, other = (RIGHT_LEG, LEFT_LEG) if cell == 0 else (LEFT_LEG, RIGHT_LEG)
+            self.assertLess(hands[leading], hands[other])
+        for cell in (1, 3):  # passing: the arms hang along the torso without hiding it
+            spine = cell * 200 + 100
+            before = sum(plain[spine, y] == BLACK for y in range(400))
+            self.assertGreater(sum(pixels[spine, y] == BLACK for y in range(400)), before / 2)
+
+    def test_front_and_back_take_4_frames_only(self):
+        for view in ("front", "back"):
+            result = self.run_script("six.png", "--view", view, frames=6)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("--view {} needs --frames 4".format(view), result.stderr.splitlines()[-1])
+            self.assertFalse((self.folder / "six.png").exists())
 
     def test_same_inputs_give_identical_bytes(self):
         self.assertEqual(self.draw("a.png").read_bytes(), self.draw("b.png").read_bytes())
