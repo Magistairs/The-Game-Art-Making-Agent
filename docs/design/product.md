@@ -322,7 +322,10 @@ user names included, and never makes an entry it reports), makes the asset of th
 done (`plan.py next`) with that process's skill and marks it done; the other assets are made
 later, one at a time. If that process stops without an asset, the row stays
 not done and the assistant switches to no other process. An existing kit plan is kept and
-changed only as the user asks.
+changed only as the user asks. With a contract, the assistant also keeps a kit list next to
+the plan (`kit.json` by default; still images only) and, once it holds two assets, runs
+`kit_check.py` after each entry it marks done; it reports the failures and changes no asset on
+its own (#272).
 
 With no user to answer, the assistant writes no style document, palette, contract or plan: it reports
 what is missing and the backend check, then stops, since the plan's path needs the user's
