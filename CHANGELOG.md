@@ -7,7 +7,6 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## Unreleased
 
 ### Added
-- With a style contract, `code-drawn` and `agy-sprite` run `check_asset.py` on each new still asset: `code-drawn` commits it only when the check passes, `agy-sprite` reports the result and commits it anyway; animation strips are not checked yet
 - `code-drawn` pixel art now covers shading from one light, clean pixel clusters, outlines, sprites too large for a typed grid and ground tiles without a visible repeat, with a new example, a character and its ground
 - `setup` asks a pixel-art project for its shades, light, outline and dithering, and builds the shades of each material in the palette
 - `light.py` writes night, dusk or torch-lit variants of a pixel-art asset by moving its pixels along the palette's ramps, so no colour outside the palette appears
