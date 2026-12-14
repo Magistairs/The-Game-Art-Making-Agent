@@ -139,6 +139,12 @@ class TestRedraw(unittest.TestCase):
             self.assertEqual(strip.size, (4, 2))
         data = self.art / "dot.json"
         self.assertEqual(json.loads(data.read_text(encoding="utf-8"))["frames"], 2)
+        # The keys asset_data.py adds are kept, and do not make the asset changed.
+        extended = dict(json.loads(data.read_text(encoding="utf-8")), footprint={"columns": 1})
+        data.write_text(json.dumps(extended, indent=2) + "\n", encoding="utf-8", newline="\n")
+        self.assert_run(redraw(self.project), 0,
+                        "unchanged art/dot.png", "0 changed, 1 unchanged, 0 failed, 0 skipped")
+        self.assertEqual(json.loads(data.read_text(encoding="utf-8")), extended)
         # Outdated frame data alone makes the asset changed.
         data.write_text("{}", encoding="utf-8")
         self.assert_run(redraw(self.project, "--check"), 1,

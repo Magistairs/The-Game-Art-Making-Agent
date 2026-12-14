@@ -185,7 +185,8 @@ def draw(palette, frame):
 ```
 
 `draw.py` writes the frames side by side in `<output.png>` and their frame data in
-`<output>.json` (`image`, `frames`, `frameWidth`, `frameHeight`, `frameMs`): commit both. It
+`<output>.json` (`image`, `frames`, `frameWidth`, `frameHeight`, `frameMs`): commit both. A
+redraw keeps the keys `asset_data.py` added there: run it again when the drawing changes. It
 writes nothing, and exits 1, unless every frame has the size of frame 0, no frame but the last
 one (an effect that disappears) is fully transparent and, with `GROUNDED`, the lowest opaque
 row is the same in every frame (only fully opaque pixels, alpha 255, count).

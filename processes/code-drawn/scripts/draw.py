@@ -190,9 +190,17 @@ def render(script, palette):
 
 
 def frame_data(output_path, frames, frame_ms):
-    """The text of the .json file written next to an animation's strip."""
-    data = {"image": output_path.name, "frames": len(frames), "frameWidth": frames[0].width,
-            "frameHeight": frames[0].height, "frameMs": frame_ms}
+    """The text of the .json file written next to an animation's strip.
+
+    The other keys of an existing strip data file, such as asset_data.py's, are kept.
+    """
+    try:
+        old = json.loads(output_path.with_suffix(".json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        old = {}
+    data = dict(old) if isinstance(old, dict) and "frames" in old else {}
+    data.update(image=output_path.name, frames=len(frames), frameWidth=frames[0].width,
+                frameHeight=frames[0].height, frameMs=frame_ms)
     return json.dumps(data, indent=2) + "\n"
 
 
