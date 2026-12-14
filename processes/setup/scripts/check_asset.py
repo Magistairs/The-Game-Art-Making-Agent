@@ -43,6 +43,17 @@ class UsageError(Exception):
     """Reported as one line with exit code 2."""
 
 
+def read_json(path, what, whole_error=False):
+    """The JSON of a file. whole_error: the same message, with the whole error, for any failure."""
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:  # ValueError: invalid JSON or not UTF-8
+        if isinstance(error, ValueError) and not whole_error:
+            raise UsageError(f"{path}: invalid JSON ({error})") from None
+        reason = error if whole_error else error.strerror or error
+        raise UsageError(f"{path}: cannot read {what} ({reason})") from None
+
+
 def rgb(value):
     return tuple(bytes.fromhex(value[1:7]))
 
@@ -154,12 +165,7 @@ def check(contract, palette, kind, image):
 
 def read_contract(path):
     """The contract and its palette colours."""
-    try:
-        contract = json.loads(path.read_text(encoding="utf-8"))
-    except OSError as error:
-        raise UsageError(f"{path}: cannot read the contract ({error.strerror or error})") from None
-    except ValueError as error:  # invalid JSON or not UTF-8
-        raise UsageError(f"{path}: invalid JSON ({error})") from None
+    contract = read_json(path, "the contract")
     if not isinstance(contract, dict):
         raise UsageError(f"{path}: the contract must be a JSON object")
     problems = style.check(contract, path.parent)
