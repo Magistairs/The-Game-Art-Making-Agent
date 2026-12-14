@@ -23,8 +23,7 @@ from pathlib import Path
 from PIL import Image, ImageColor, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import contract  # noqa: F401  makes draw.py importable
-from draw import DrawError, load_palette
+from contract import DrawError, load_palette  # draw.py's palette reader and its error
 
 SKIPPED = re.compile(r"(?:-preview|\.preview|-x1|-x2|-strip|-frame\d+)\.png$", re.IGNORECASE)
 GAP = 8  # pixels around the sheet, between cells, and between an asset and its name
