@@ -168,7 +168,8 @@ under First use):
   `pose.py` also draws front and back walk guides (`--view`, 4 frames, arms included) and
   side-view arms (`--arms`); the skill's own rule still uses a guide only for a 4-frame
   side-view walk facing right.
-- `agy-tiles`: seamless ground textures for tiles (not pixel art, not transition tiles). The
+- `agy-tiles`: seamless ground textures for tiles (not pixel art), and the transition tiles
+  between two of them. The
   agent asks agy, in one image to save quota, for a grid of flat-lit materials made to
   repeat; `scripts/tiles.py` cuts the grid, cross-fades each square's edges so that it
   wraps, scales it to the tile size, writes a 3x3 preview and fails a seam score above 1.5 or
@@ -176,8 +177,11 @@ under First use):
   It refuses bad arguments (rows, columns or size under 1, more names than cells, a name
   that is not a plain file name) before writing anything, accepts fewer names than cells,
   and fails a cell whose square is under 1.5 times the tile size, writing no file for it.
-  Transitions between materials are not built yet: #155 adds them as a script of this process
-  that also accepts code-drawn tiles.
+  `scripts/transitions.py` builds, from two square tiles of one size (code-drawn pixel-art ones
+  included), the 16 tiles of a corner-based set in a 4x4 image, a JSON file that says which
+  corners each tile has and a preview map. The border is irregular, drawn from a seed, the same
+  on any edge with the same two corners, and blended over a few pixels unless `--pixel-art`,
+  which takes every pixel from one of the two tiles. Free, and the same bytes on re-run.
 - Style contract (#147, M3): [docs/style-contract.md](../style-contract.md) defines one JSON
   file per project holding the checkable facts of its style document (palette path, view
   among `side`, `top-down` and `three-quarter`, pixel art or not, pixels per game unit,

@@ -1,14 +1,14 @@
 ---
 name: agy-tiles
-description: Make seamless ground tile textures (grass, sand, water...) from one agy image of a grid of flat-lit materials, then a script that cuts and wraps them. Not pixel art, not transition or autotile tiles. Uses agy's quota.
+description: Make seamless ground tile textures (grass, sand, water...) from one agy image of a grid of flat-lit materials, then a script that cuts and wraps them. Also builds by script the 16 transition tiles between two ground tiles (code-drawn ones included, no agy). No pixel art through agy. Uses agy's quota.
 ---
 
 # Ground tiles through agy
 
 One agy image holds several materials, which saves quota. A script cuts it, makes each
 square wrap and checks its seam. A crop of a painted scene does not work: its light and its
-features show in the repeat. Transitions between materials (sand to water) are not made
-here: draw them in code from these tiles.
+features show in the repeat. Transitions between materials (sand to water) are not asked
+from agy: a script builds them from two tiles (see **Transition tiles**).
 
 The [agy-sprite](../agy-sprite/SKILL.md) skill applies for what agy needs, for keys and for
 the project's style document and palette file (its step 1): read it first. The script needs
@@ -81,6 +81,19 @@ Do not commit a tile that fails either check (seam score or evenness) or shows s
 repeat, and do not edit it by hand. Report it with both values: a new image uses quota
 again, so run agy once more only if the user asked for it. Commit the good tiles with
 `<set>.prompt.md` and the agy image, not the previews.
+
+## Transition tiles
+
+For two seamless square tiles of one size, from step 3 or drawn by code (no agy needed):
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-tiles/scripts/transitions.py" <lower.png> <upper.png> <output folder> --name <name> [--pixel-art] [--seed N]
+```
+
+It writes `<name>-transitions.png` (tile `n` has the upper ground in the corners whose bit is
+set: 1 top-left, 2 top-right, 4 bottom-left, 8 bottom-right), `<name>-transitions.json` and
+`<name>-transitions-preview.png`, to look at and not to commit. Use `--pixel-art` for pixel
+art: no colour is added. Another `--seed` draws another border.
 
 ## Redo
 
