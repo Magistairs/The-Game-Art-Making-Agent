@@ -15,7 +15,6 @@ Exit codes:
   2  bad arguments or bad palette
 """
 import argparse
-import importlib.util
 import math
 import re
 import sys
@@ -23,17 +22,12 @@ from pathlib import Path
 
 from PIL import Image, ImageColor, ImageDraw, ImageFont
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import contract  # noqa: F401  makes draw.py importable
+from draw import DrawError, load_palette
+
 SKIPPED = re.compile(r"(?:-preview|\.preview|-x1|-x2|-strip|-frame\d+)\.png$", re.IGNORECASE)
 GAP = 8  # pixels around the sheet, between cells, and between an asset and its name
-DRAW = Path(__file__).resolve().parents[2] / "code-drawn" / "scripts" / "draw.py"
-
-
-def code_drawn():
-    """The code-drawn runner, for its palette reader: one format, one set of errors."""
-    spec = importlib.util.spec_from_file_location("draw", DRAW)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
 
 
 def find_assets(folder, output):
@@ -87,10 +81,9 @@ def main(folder, output, ground, scale=1, palette=None):
     folder, output = Path(folder), Path(output)
     colours = None
     if palette is not None:
-        runner = code_drawn()
         try:
-            colours = {ImageColor.getrgb(value)[:3] for value in runner.load_palette(palette).values()}
-        except runner.DrawError as error:
+            colours = {ImageColor.getrgb(value)[:3] for value in load_palette(palette).values()}
+        except DrawError as error:
             print(error, file=sys.stderr)
             return 2
     paths = find_assets(folder, output)
