@@ -113,4 +113,6 @@ that does not exist, and on a `plugin install` line that does not match the mani
 Unattended runs cannot render
 any committed image, doc images and the plugin icon included (`toolchain.allow` has only
 `./tools/test.ps1`): a ticket that adds or changes one is done in an interactive session, or
-split so that its runner part commits no rendered image.
+split so that its runner part commits no rendered image. The plugin icon cannot be split:
+`tests/test_icon.py` fails as soon as `tools/icon.py` or its palette no longer matches the PNG,
+so an icon change is done with its new PNG in an interactive session.
