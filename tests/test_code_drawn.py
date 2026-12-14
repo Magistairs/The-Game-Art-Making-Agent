@@ -1,4 +1,7 @@
+import contextlib
 import hashlib
+import importlib.util
+import io
 import json
 import subprocess
 import sys
@@ -14,6 +17,11 @@ EXAMPLE = ROOT / "tests" / "fixtures" / "code-drawn"
 # The references of the examples: update one only when its script, palette.json or Pillow changes.
 COIN_PIXELS_SHA256 = "0ba8f7deaac124a00ef197071e1a49e11459df8d19c816865c01ba28d3b289f6"
 CHARACTER_PIXELS_SHA256 = "42c9e53b79112e81c48fad66824dbb945723492d6d1716c19adba24c9a531a03"
+
+# Error cases call main() in-process: only the command line contract needs a new interpreter.
+spec = importlib.util.spec_from_file_location("draw_runner", RUNNER)
+runner = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(runner)
 
 
 def run_draw(script, palette, output, *extra):
@@ -35,14 +43,9 @@ class TestCodeDrawn(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.folder = Path(folder.name)
 
-    def test_same_inputs_give_identical_bytes(self):
-        draw_example(self.folder / "first.png")
-        draw_example(self.folder / "second.png")
-        self.assertEqual((self.folder / "first.png").read_bytes(),
-                         (self.folder / "second.png").read_bytes())
-
     def assert_matches_the_reference(self, script, sha256):
-        draw_example(self.folder / "drawn.png", script)
+        result = draw_example(self.folder / "drawn.png", script)
+        self.assertEqual(result.stdout.splitlines(), ["drawn.png written (64x64)"])
         # Pixels, not bytes: the PNG compression may differ between OSes.
         with Image.open(self.folder / "drawn.png") as drawn:
             self.assertEqual(
@@ -51,12 +54,13 @@ class TestCodeDrawn(unittest.TestCase):
                 ("PNG", "RGBA", (64, 64), sha256))
 
     def test_preview_enlarges_every_pixel(self):
-        subprocess.run(
-            [sys.executable, str(RUNNER), str(EXAMPLE / "coin.py"), str(EXAMPLE / "palette.json"),
-             str(self.folder / "coin.png"), "--preview", str(self.folder / "preview.png"),
-             "--scale", "3"],
-            check=True, capture_output=True, text=True)
-        with Image.open(self.folder / "coin.png") as drawn, Image.open(self.folder / "preview.png") as preview:
+        # Neither folder exists yet: the runner creates them.
+        output = self.folder / "nested" / "out" / "coin.png"
+        enlarged = self.folder / "deep" / "prev" / "coin-preview.png"
+        result = run_draw(EXAMPLE / "coin.py", EXAMPLE / "palette.json", output,
+                          "--preview", str(enlarged), "--scale", "3")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        with Image.open(output) as drawn, Image.open(enlarged) as preview:
             self.assertEqual(preview.size, (drawn.width * 3, drawn.height * 3))
             for x, y in ((0, 0), (32, 32), (40, 20), (63, 63)):
                 colour = drawn.getpixel((x, y))
@@ -64,7 +68,7 @@ class TestCodeDrawn(unittest.TestCase):
                     for dy in range(3):
                         self.assertEqual(preview.getpixel((x * 3 + dx, y * 3 + dy)), colour)
         draw_example(self.folder / "plain.png")
-        self.assertEqual((self.folder / "coin.png").read_bytes(), (self.folder / "plain.png").read_bytes())
+        self.assertEqual(output.read_bytes(), (self.folder / "plain.png").read_bytes())
 
     def test_version_names_python_and_pillow(self):
         result = subprocess.run([sys.executable, str(RUNNER), "--version"], check=True,
@@ -144,12 +148,15 @@ class TestCodeDrawn(unittest.TestCase):
         ])
         self.assertFalse((self.folder / "out").exists())
 
-    def assert_one_line_error(self, result, *expected_parts):
-        self.assertEqual(result.returncode, 2)
-        self.assertEqual(result.stdout, "")
-        lines = result.stderr.splitlines()
-        self.assertEqual(len(lines), 1, result.stderr)
-        self.assertNotIn("Traceback", result.stderr)
+    def draw_in_process(self, script, palette):
+        with contextlib.redirect_stdout(io.StringIO()):
+            runner.main(str(script), str(palette), str(self.folder / "out.png"))
+
+    def assert_draw_error(self, script, palette, *expected_parts):
+        with self.assertRaises(runner.DrawError) as raised:
+            self.draw_in_process(script, palette)
+        lines = str(raised.exception).splitlines()
+        self.assertEqual(len(lines), 1, lines)
         for part in expected_parts:
             self.assertIn(part, lines[0])
 
@@ -166,8 +173,7 @@ class TestCodeDrawn(unittest.TestCase):
             "    assert set(palette) == {'ink', 'glow'}\n"
             "    return Image.new('RGBA', (4, 4), palette['ink'])\n",
         )
-        ok = run_draw(dict_script, palette, self.folder / "ok.png")
-        self.assertEqual(ok.returncode, 0, ok.stderr)
+        self.draw_in_process(dict_script, palette)
 
         missing_script = self.write_file(
             "missing_colour.py",
@@ -175,27 +181,31 @@ class TestCodeDrawn(unittest.TestCase):
             "def draw(palette):\n"
             "    return Image.new('RGBA', (4, 4), palette['shadow'])\n",
         )
+        # The command line contract of every DrawError: exit code 2 and one line on stderr.
         result = run_draw(missing_script, palette, self.folder / "out.png")
-        self.assert_one_line_error(result, "shadow", str(palette))
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, "")
+        lines = result.stderr.splitlines()
+        self.assertEqual(len(lines), 1, result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertIn("shadow", lines[0])
+        self.assertIn(str(palette), lines[0])
 
     def test_missing_draw_function_reports_one_line(self):
         palette = self.write_file("palette.json", '{"ink": "#112233"}')
         script = self.write_file("no_draw.py", "VALUE = 1\n")
-        result = run_draw(script, palette, self.folder / "out.png")
-        self.assert_one_line_error(result, str(script))
+        self.assert_draw_error(script, palette, str(script))
 
     def test_non_image_return_reports_one_line(self):
         palette = self.write_file("palette.json", '{"ink": "#112233"}')
         script = self.write_file("bad_return.py", "def draw(palette):\n    return 'not an image'\n")
-        result = run_draw(script, palette, self.folder / "out.png")
-        self.assert_one_line_error(result, str(script))
+        self.assert_draw_error(script, palette, str(script))
 
     def test_invalid_palette_files_report_one_line(self):
         script = EXAMPLE / "coin.py"
         missing = self.folder / "absent.json"
         with self.subTest(case="missing"):
-            result = run_draw(script, missing, self.folder / "out.png")
-            self.assert_one_line_error(result, str(missing))
+            self.assert_draw_error(script, missing, str(missing))
 
         cases = [
             ("invalid_json", "{not json", ()),
@@ -207,37 +217,19 @@ class TestCodeDrawn(unittest.TestCase):
         for label, content, extra_parts in cases:
             with self.subTest(case=label):
                 palette = self.write_file(f"{label}.json", content)
-                result = run_draw(script, palette, self.folder / "out.png")
-                self.assert_one_line_error(result, str(palette), *extra_parts)
+                self.assert_draw_error(script, palette, str(palette), *extra_parts)
 
     def test_script_exception_keeps_traceback(self):
         palette = self.write_file("palette.json", '{"ink": "#112233"}')
-        for label, body, exc_name in (
-            ("value_error", "raise ValueError('boom')", "ValueError"),
-            ("local_key_error", "return {'a': 1}['missing']", "KeyError"),
-        ):
-            with self.subTest(case=label):
-                script = self.write_file(f"{label}.py", f"def draw(palette):\n    {body}\n")
-                result = run_draw(script, palette, self.folder / "out.png")
-                self.assertNotEqual(result.returncode, 0)
-                self.assertNotEqual(result.returncode, 2)
-                self.assertIn("Traceback", result.stderr)
-                self.assertIn(exc_name, result.stderr)
-
-    def test_creates_missing_output_and_preview_folders(self):
-        output = self.folder / "nested" / "out" / "coin.png"
-        preview = self.folder / "deep" / "prev" / "coin-preview.png"
-        result = run_draw(EXAMPLE / "coin.py", EXAMPLE / "palette.json", output,
-                          "--preview", str(preview), "--scale", "2")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        with Image.open(output) as drawn, Image.open(preview) as enlarged:
-            self.assertEqual(drawn.size, (64, 64))
-            self.assertEqual(enlarged.size, (128, 128))
-
-    def test_success_prints_output_name_and_size(self):
-        result = draw_example(self.folder / "coin.png")
-        lines = result.stdout.splitlines()
-        self.assertEqual(lines, ["coin.png written (64x64)"])
+        script = self.write_file("value_error.py", "def draw(palette):\n    raise ValueError('boom')\n")
+        with self.assertRaises(ValueError):
+            self.draw_in_process(script, palette)
+        # A KeyError of the script's own is not a missing colour.
+        script = self.write_file("key_error.py", "def draw(palette):\n    return {'a': 1}['missing']\n")
+        result = run_draw(script, palette, self.folder / "out.png")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Traceback", result.stderr)
+        self.assertIn("KeyError", result.stderr)
 
 
 if __name__ == "__main__":
