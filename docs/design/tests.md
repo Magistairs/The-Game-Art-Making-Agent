@@ -41,6 +41,9 @@ bullet, never another one: parallel PRs then change different lines and do not c
   file or an unknown kind.
 - `asset_data.py` (`setup`): writes the data file of a character, a building with a
   footprint and a strip, byte-identical on re-run, and writes nothing on an error.
+- `scene.py` (`setup`): gives a picture of the map's size times the scale, byte-identical on
+  re-run; places bottom-centre, centre, data-file and strip anchors on their cell; draws the
+  lower object in front; writes nothing on an error.
 - `contact_sheet.py`: lays out a grid of equal cells on the ground colour, skips previews
   and intermediate outputs, gives the same bytes for the same folder, fails on an empty one,
   and prints size, opaque colours and palette share.

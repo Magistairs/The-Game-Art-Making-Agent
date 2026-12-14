@@ -111,6 +111,45 @@ The outline and palette checks compare the assets with each other: a kind with o
 cannot fail `outline`, and a fault shared by most of the kit does not show. Run
 `check_asset.py` on each asset too.
 
+## Mock-up of a game screen
+
+```
+python3 processes/setup/scripts/scene.py <contract.json> <scene.json> <output.png> [--scale N]
+```
+
+It places the project's tiles and objects on an orthogonal grid at their real size, to judge
+them as the player sees them. `--scale` enlarges the picture with nearest-neighbour (whole
+number, 1 by default). The scene file is one JSON object with these three fields and no other,
+its paths relative to it:
+
+```json
+{
+  "tiles": { "g": "tiles/grass.png", "s": "tiles/sand.png" },
+  "map": ["gggg", "ggss", "ssss"],
+  "objects": [{ "file": "house.png", "kind": "building", "cell": [1, 1] }]
+}
+```
+
+| Field | Definition |
+|---|---|
+| `tiles` | One character to the PNG of a tile, `unit` x `unit` pixels (the contract's `unit`). |
+| `map` | Rows of the ground, top first: strings of those characters, all of the same length. |
+| `objects` | `file` (a PNG), `kind` (a kind name of the contract) and `cell` (`[column, row]`, from 0 at the top left), and no other field. |
+
+An object's anchor goes on its cell: the middle of the cell's lowest row for a
+`bottom-centre` kind, the middle of the cell for a `centre` one. The anchor is the one of the
+[asset data file](#asset-data-for-a-game) next to the PNG when there is one, else it is
+measured as `asset_data.py` does. Of a strip (a data file with `frames`), the first frame is
+drawn. Objects are drawn after the ground, from the smallest anchor `y` to the largest (then
+by `x`, then in list order), so that what is lower on the screen is in front; what leaves the
+picture is cut off.
+
+It prints one line per object, in list order: file, kind, drawn height (that of its opaque
+box) in pixels and in game units (height / `unit`), such as `house.png building: 53 px,
+3.31 units`. The same inputs give the same bytes. An unknown tile character, rows of
+different lengths, a missing or unreadable file, a tile of another size, an unknown kind or a
+cell outside the map gives one error line and exit 2, and nothing is written.
+
 ## Fields
 
 | Field | Type | Definition |
