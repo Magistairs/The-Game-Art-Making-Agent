@@ -148,6 +148,111 @@ class TestCodeDrawn(unittest.TestCase):
         ])
         self.assertFalse((self.folder / "out").exists())
 
+    def animation(self, frames, settings=""):
+        """A script whose frame i is a (width, height) image holding one "ink" box, or nothing."""
+        self.write_file("palette.json", '{"ink": "#112233"}')
+        return self.write_file(
+            "anim.py",
+            "from PIL import Image\n"
+            f"FRAMES = {len(frames)}\n{settings}"
+            "def draw(palette, frame):\n"
+            f"    size, box = {frames!r}[frame]\n"
+            "    image = Image.new('RGBA', size)\n"
+            "    if box:\n"
+            "        image.paste(palette['ink'], box)\n"
+            "    return image\n",
+        )
+
+    # Three 4x3 frames standing on the bottom row.
+    WALK = [((4, 3), (0, 1, 1, 3)), ((4, 3), (1, 0, 2, 3)), ((4, 3), (2, 2, 3, 3))]
+
+    def test_animation_writes_strip_frame_data_and_looping_gif(self):
+        script = self.animation(self.WALK, "FRAME_MS = 80\nGROUNDED = True\n")
+        for run in ("first", "second"):
+            out = self.folder / run
+            result = run_draw(script, self.folder / "palette.json", out / "walk.png",
+                              "--preview", str(out / "walk.gif"), "--scale", "2",
+                              "--ground", "#5a8a46")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual([line.split(":")[0] for line in result.stdout.splitlines()[:-1]],
+                         ["ok   size", "ok   visible", "ok   grounded"])
+        for name in ("walk.png", "walk.json"):
+            self.assertEqual((self.folder / "first" / name).read_bytes(),
+                             (self.folder / "second" / name).read_bytes())
+        self.assertEqual(json.loads((out / "walk.json").read_text(encoding="utf-8")),
+                         {"image": "walk.png", "frames": 3, "frameWidth": 4, "frameHeight": 3,
+                          "frameMs": 80})
+        ink, ground = (0x11, 0x22, 0x33), (0x5a, 0x8a, 0x46)
+        with Image.open(out / "walk.png") as strip, Image.open(out / "walk.gif") as gif:
+            self.assertEqual(strip.size, (12, 3))
+            self.assertEqual((gif.n_frames, gif.size, gif.info["loop"]), (3, (8, 6), 0))
+            for i, (_, (left, top, _, _)) in enumerate(self.WALK):
+                self.assertEqual(strip.getpixel((i * 4 + left, top)), (*ink, 255))
+                gif.seek(i)
+                self.assertEqual(gif.info["duration"], 80)
+                shown = gif.convert("RGB")
+                # Nearest-neighbour: the whole 2x2 block of the pixel, nothing blended.
+                for dx, dy in ((0, 0), (1, 1)):
+                    self.assertEqual(shown.getpixel((left * 2 + dx, top * 2 + dy)), ink)
+                self.assertEqual(shown.getpixel((7, 0)), ground)
+
+        # Without FRAME_MS a frame lasts 100 ms, and a .png preview enlarges the strip.
+        script = self.animation(self.WALK)
+        result = run_draw(script, self.folder / "palette.json", self.folder / "plain.png",
+                          "--preview", str(self.folder / "big.png"), "--scale", "2")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads((self.folder / "plain.json").read_text(encoding="utf-8"))
+        self.assertEqual(data["frameMs"], 100)
+        with Image.open(self.folder / "big.png") as preview:
+            self.assertEqual((preview.format, preview.size), ("PNG", (24, 6)))
+
+    def test_each_failing_frame_check_writes_nothing(self):
+        first = self.WALK[0]
+        cases = [
+            ("size", [first, ((5, 3), (0, 1, 1, 3))], ""),
+            ("visible", [first, ((4, 3), None)], ""),
+            ("grounded", [first, ((4, 3), (0, 0, 1, 2))], "GROUNDED = True\n"),
+        ]
+        for check, frames, settings in cases:
+            with self.subTest(check=check):
+                script = self.animation(frames, settings)
+                result = run_draw(script, self.folder / "palette.json",
+                                  self.folder / "out" / "anim.png",
+                                  "--preview", str(self.folder / "out" / "anim.gif"),
+                                  "--ground", "#000000")
+                self.assertEqual(result.returncode, 1, result.stderr)
+                failed = [line.split(":")[0] for line in result.stdout.splitlines()
+                          if not line.startswith("ok")]
+                self.assertEqual(failed, [f"FAIL {check}"], result.stdout)
+                self.assertFalse((self.folder / "out").exists())
+
+    def test_palette_only_checks_the_whole_strip(self):
+        self.write_file("palette.json", '{"ink": "#112233"}')
+        script = self.write_file(
+            "anim.py",
+            "from PIL import Image\n"
+            "FRAMES = 2\n"
+            "def draw(palette, frame):\n"
+            "    return Image.new('RGBA', (2, 1), ['#112233', '#010203'][frame])\n",
+        )
+        result = run_draw(script, self.folder / "palette.json", self.folder / "out" / "anim.png",
+                          "--palette-only")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("#010203: 2 pixels, e.g. at (2, 0)", result.stdout.splitlines())
+        self.assertFalse((self.folder / "out").exists())
+
+    def test_bad_animation_settings_report_one_line(self):
+        palette = self.write_file("palette.json", '{"ink": "#112233"}')
+        for name, settings in (("FRAMES", "FRAMES = 1\n"), ("FRAME_MS", "FRAMES = 2\nFRAME_MS = 0\n")):
+            with self.subTest(name=name):
+                script = self.write_file("bad.py", settings + "def draw(palette, frame):\n    pass\n")
+                self.assert_draw_error(script, palette, str(script), name)
+        result = run_draw(self.animation(self.WALK), palette, self.folder / "out" / "anim.png",
+                          "--preview", str(self.folder / "out" / "anim.gif"))
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--ground", result.stderr)
+        self.assertFalse((self.folder / "out").exists())
+
     def draw_in_process(self, script, palette):
         with contextlib.redirect_stdout(io.StringIO()):
             runner.main(str(script), str(palette), str(self.folder / "out.png"))

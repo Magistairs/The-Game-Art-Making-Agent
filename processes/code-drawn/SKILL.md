@@ -162,6 +162,30 @@ lists the off-palette colours if a pixel is not a palette colour.
 
 Check that a ground tile repeats: `python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-tiles/scripts/tiles.py" check <tile.png> --preview-folder <temporary folder>`
 
+## Animation
+
+A script that defines `FRAMES` (2 or more) and `draw(palette, frame)`, with `frame` from 0,
+is an animation. Without `FRAMES`, a script draws one image.
+
+```python
+FRAMES = 4
+FRAME_MS = 120   # duration of one frame, 100 when absent
+GROUNDED = True  # for a walking character: the lowest opaque row must not move
+
+def draw(palette, frame):
+    ...
+```
+
+`draw.py` writes the frames side by side in `<output.png>` and their frame data in
+`<output>.json` (`image`, `frames`, `frameWidth`, `frameHeight`, `frameMs`): commit both. It
+writes nothing, and exits 1, unless every frame has the size of frame 0, no frame is fully
+transparent and, with `GROUNDED`, the lowest opaque row is the same in every frame.
+A looping GIF to watch, on the ground colour of the style document (do not commit it):
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/code-drawn/scripts/draw.py" <script.py> <palette.json> <output.png> --preview <temporary>.gif --ground "#rrggbb"
+```
+
 ## Run and re-run
 
 On Windows, use `python` instead of `python3`.

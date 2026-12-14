@@ -13,7 +13,7 @@ import random
 from PIL import Image, ImageDraw, ImageFilter
 
 FRAME = 64
-FRAMES = 8
+COUNT = 8  # not FRAMES, which would make this a draw.py animation
 SCALE = 4
 
 
@@ -29,7 +29,7 @@ def frame(palette, i, blobs, puffs, sparks):
     size = FRAME * SCALE
     c = size / 2
     u = SCALE  # one final pixel
-    t = i / (FRAMES - 1)
+    t = i / (COUNT - 1)
     out = Image.new("RGBA", (size, size))
 
     # Halo: soft glow of the fire colour, strongest early.
@@ -81,7 +81,7 @@ def draw(palette):
     puffs = [(n * math.tau / 7 + rng.uniform(-0.3, 0.3), rng.uniform(12, 20), rng.uniform(6, 9))
              for n in range(7)]
     sparks = [(rng.uniform(0, math.tau), rng.uniform(22, 30)) for _ in range(12)]
-    strip = Image.new("RGBA", (FRAME * FRAMES, FRAME))
-    for i in range(FRAMES):
+    strip = Image.new("RGBA", (FRAME * COUNT, FRAME))
+    for i in range(COUNT):
         strip.paste(frame(palette, i, blobs, puffs, sparks), (i * FRAME, 0))
     return strip

@@ -140,7 +140,11 @@ under First use):
   character per pixel. For pixel art the skill adds `--palette-only`: `draw.py` then writes
   nothing when a pixel that is not fully transparent has no palette colour (the RGB of a
   `#rrggbb` entry or the RGBA of a `#rrggbbaa` one), lists the off-palette colours (most
-  pixels first, at most five) and exits 1.
+  pixels first, at most five) and exits 1. A script that defines `FRAMES` and
+  `draw(palette, frame)` is an animation: `draw.py` writes the strip, its frame data
+  (`<output>.json`, the keys of `agy-sprite`'s) and on request a looping GIF on a `--ground`
+  colour, and writes nothing when a frame has another size, is empty or, with `GROUNDED`,
+  moves its lowest opaque row.
 - Examples in `examples/` (shown in the README), drawn by `code-drawn`: a potion icon, an
   8-frame explosion sprite strip with a script that builds its enlarged GIF preview, and a
   16x16 pixel-art potion with its 8x preview.

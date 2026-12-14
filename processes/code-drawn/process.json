@@ -9,6 +9,6 @@
   "cost": "free",
   "keys": [],
   "outputLicence": "Belongs to the project: drawn by its own script, no third-party material.",
-  "verification": "Re-run scripts/draw.py with the committed drawing script and palette: with the same Pillow version the pixels are identical. Then look at it and compare it with the project's style document.",
-  "replay": "The drawing script next to its PNG (seed included if it uses randomness), the palette file it reads and the Pillow version."
+  "verification": "Re-run scripts/draw.py with the committed drawing script and palette: with the same Pillow version the pixels are identical. For an animation it also checks the frames (same size, none empty, feet on one row when asked). Then look at it and compare it with the project's style document.",
+  "replay": "The drawing script next to its PNG (seed included if it uses randomness), the palette file it reads and the Pillow version. An animation script writes a strip and its frame data as a .json file of the same name (image, frames, frameWidth, frameHeight, frameMs)."
 }
