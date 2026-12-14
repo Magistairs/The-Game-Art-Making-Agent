@@ -7,6 +7,7 @@ The catalogue of art processes, one folder per process:
 - [`code-drawn`](code-drawn/SKILL.md): art drawn by a committed Pillow script.
 - [`setup`](setup/SKILL.md): writes the project's style document and palette file, checks
   the prerequisites, plans the asset kit and has its process make the first asset.
+- [`transition-tiles`](transition-tiles/SKILL.md): the transition tiles between two ground tiles, built by script.
 
 ## Folder layout
 

@@ -11,7 +11,7 @@ def manifest(name):
 
 
 def markdown_files():
-    files = sorted(ROOT.glob("*.md"))
+    files = sorted(ROOT.glob("*.md")) + [ROOT / ".claude" / "CLAUDE.md"]
     for folder in ("docs", "processes", "examples"):
         files += sorted((ROOT / folder).rglob("*.md"))
     return files
@@ -22,6 +22,17 @@ class TestPlugin(unittest.TestCase):
         names = [entry["name"] for entry in manifest("marketplace.json")["plugins"]]
         self.assertEqual(manifest("plugin.json")["name"], "tgma-art")
         self.assertEqual(names, ["tgma-art"])
+
+    def test_manifests_have_author_and_description(self):
+        author = {"name": "Magistairs"}
+        marketplace = manifest("marketplace.json")
+        self.assertEqual(manifest("plugin.json")["author"], author)
+        self.assertEqual(marketplace["plugins"][0]["author"], author)
+        self.assertTrue(marketplace["description"])
+
+    def test_project_rules_are_not_at_the_plugin_root(self):
+        # The repository root is the plugin root: a CLAUDE.md there ships with the plugin.
+        self.assertFalse((ROOT / "CLAUDE.md").exists())
 
     def test_processes_are_loaded_as_skills(self):
         self.assertIn("./processes/", manifest("plugin.json")["skills"])
@@ -76,7 +87,7 @@ class TestPlugin(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertEqual(readme.count("](https://github.com/Magistairs/The-Game-Making-Agent)"), 1)
 
-    def test_no_external_tool_selects_the_code_drawn_process(self):
+    def test_no_external_tool_selects_the_processes_without_backend(self):
         # The README example: the declarations alone must lead to this choice.
         declarations = [
             json.loads(path.read_text(encoding="utf-8"))
@@ -84,7 +95,7 @@ class TestPlugin(unittest.TestCase):
         ]
         # assetKinds is empty for setup, which makes no asset.
         selected = [d["id"] for d in declarations if d["assetKinds"] and d["backend"] == "none"]
-        self.assertEqual(selected, ["code-drawn"])
+        self.assertEqual(sorted(selected), ["code-drawn", "transition-tiles"])
 
     def test_changelog_version_matches_plugin_version(self):
         # The newest version section in CHANGELOG.md (ignoring Unreleased) must match

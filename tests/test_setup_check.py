@@ -23,7 +23,7 @@ class TestSetupCheck(unittest.TestCase):
             report((3, 12, 3), "12.1.1", found, windows=False),
             (["python: ok (3.12.3)", "pillow: ok (12.1.1)", "agy: ok",
               "agy-sprite: can run", "agy-tiles: can run", "code-drawn: can run",
-              "setup: can run"], 0))
+              "setup: can run", "transition-tiles: can run"], 0))
 
     def test_pillow_missing(self):
         lines, code = report((3, 12, 3), None, found, windows=False)
@@ -56,7 +56,7 @@ class TestSetupCheck(unittest.TestCase):
             lines[2:],
             ["agy: missing (optional)", "  install: see https://antigravity.google",
              "agy-sprite: cannot run (agy)", "agy-tiles: cannot run (agy)",
-             "code-drawn: can run", "setup: can run"])
+             "code-drawn: can run", "setup: can run", "transition-tiles: can run"])
 
     def test_runs_without_site_packages(self):
         # -S leaves Pillow out of the path: the script must still run and say so.
