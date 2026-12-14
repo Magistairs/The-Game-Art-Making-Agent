@@ -6,6 +6,9 @@ come from random.Random(7), so the strip is the same on every run.
 Re-run from this folder:
     python ../../processes/code-drawn/scripts/draw.py explosion.py palette.json explosion.png
     python preview.py
+
+Batch re-run, paths relative to examples/ (explosion.gif still needs preview.py):
+draw: palette=explosion/palette.json output=explosion/explosion.png
 """
 import math
 import random
