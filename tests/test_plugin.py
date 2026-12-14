@@ -63,6 +63,14 @@ class TestPlugin(unittest.TestCase):
         self.assertIn("#ff00ff", template)
         self.assertNotIn("Not verified yet", skill)
 
+    def test_drawing_skills_check_each_asset(self):
+        # A failed check blocks the commit of a drawn asset, not of a sprite that cost agy quota.
+        for process, rule in (("code-drawn", "commit only once the check exits 0"),
+                              ("agy-sprite", "commit the sprite whatever the result")):
+            skill = (ROOT / "processes" / process / "SKILL.md").read_text(encoding="utf-8")
+            self.assertIn('"${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check_asset.py"', skill, process)
+            self.assertIn(rule, " ".join(skill.split()), process)
+
     def test_install_commands_match_the_manifests(self):
         # Every doc, not only the README: PR #79 added an install line with the old name.
         readme = (ROOT / "README.md").read_text(encoding="utf-8")

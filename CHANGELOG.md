@@ -4,6 +4,11 @@ All notable changes to this plugin are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+- With a style contract, `code-drawn` and `agy-sprite` run `check_asset.py` on each new still asset: `code-drawn` commits it only when the check passes, `agy-sprite` reports the result and commits it anyway; animation strips are not checked yet
+
 ## v0.2.1 (2026-12-14)
 
 The plugin is still a work in progress: expect missing features and changes between releases.
