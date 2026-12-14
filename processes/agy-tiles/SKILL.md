@@ -8,7 +8,7 @@ description: Make seamless ground tile textures (grass, sand, water...) from one
 One agy image holds several materials, which saves quota. A script cuts it, makes each
 square wrap and checks its seam. A crop of a painted scene does not work: its light and its
 features show in the repeat. Transitions between materials (sand to water) are not made
-here: draw them in code from these tiles.
+here: [transition-tiles](../transition-tiles/SKILL.md) builds them from two tiles, without agy.
 
 The [agy-sprite](../agy-sprite/SKILL.md) skill applies for what agy needs, for keys and for
 the project's style document and palette file (its step 1): read it first. The script needs

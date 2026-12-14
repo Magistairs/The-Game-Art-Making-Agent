@@ -14,21 +14,26 @@ One bullet per script or doc. To add coverage, add a bullet or extend that scrip
 bullet, never another one: parallel PRs then change different lines and do not conflict.
 
 - Declarations: lint; the `setup` skill and declaration are found; the declarations alone,
-  skipping those with an empty `assetKinds`, select `code-drawn` for "no external tool".
+  skipping those with an empty `assetKinds`, select `code-drawn` and `transition-tiles` for
+  "no external tool".
 - Code-drawn fixtures: coin and shaded character are re-drawn and compared to their
   reference pixel hashes.
 - Pixel-art example (`examples/pixel-potion/`): re-draws byte-identical and uses only
   palette colours or full transparency.
 - `draw.py`: `--preview` enlarges every pixel and leaves the PNG unchanged; `--version`
   names Python and Pillow; output folders are created; a bad palette, a missing colour, a
-  missing `draw()` or a non-image result each give one line and exit code 2.
+  missing `draw()` or a non-image result each give one line and exit code 2. An animation
+  writes its strip, frame data (byte-identical on re-run) and looping GIF; each failing frame
+  check and the palette check of the strip write nothing; a bad `FRAMES`, `FRAME_MS` or a GIF
+  without `--ground` gives one line.
 - `draw.py --palette-only`: accepts palette colours and full transparency, and writes
   nothing on an off-palette pixel.
 - Docs: the `plugin install` lines of every doc match the plugin manifests; every local
   link and image exists.
 - `redraw.py`: reports changed, unchanged, failed and skipped assets on a temporary project;
-  writes nothing with `--check` or for a `palette-only` asset with an off-palette pixel; the
-  committed `examples/` PNGs match their scripts.
+  writes nothing with `--check` or for a `palette-only` asset with an off-palette pixel;
+  writes an animation's strip and frame data (failing a failed frame check or a GIF preview);
+  the committed `examples/` PNGs and frame data match their scripts.
 - `kit_check.py` (`setup`): passes a coherent kit; fails a building at half scale, an asset
   without the outline of its kind and one off the palette; gives one error line for a missing
   file or an unknown kind.
@@ -63,6 +68,10 @@ bullet, never another one: parallel PRs then change different lines and do not c
   before anything is written; a too-small cell fails. `tiles.py check` passes a
   checkerboard tile, fails a hard edge, writes sharp 3x3 previews without changing the tiles,
   and refuses a tile that is not square or not readable with exit 2 and nothing written.
+- `transitions.py` (`transition-tiles`): puts the upper ground in the corners of each tile's
+  bits, keeps the two inputs as tiles 0 and 15, matches every pair of edges, repeats byte for
+  byte from its seed, adds no colour with `--pixel-art`, and refuses tiles of different sizes
+  or not square.
 - `contract.py`: accepts the fixture contract with one line per kind, and reports a missing
   field (every one but `heightUnits`), a wrong value, an unknown field, a palette not in the
   setup form and a file that is not a JSON object, each as one line starting with its field

@@ -134,6 +134,25 @@ def verdict(value, limit):
     return f"FAIL, above {limit}" if value > limit else "ok"
 
 
+def square_tile(path, mode):
+    """The tile of a file in this mode, or a ValueError that says why it cannot be used."""
+    try:
+        with Image.open(path) as opened:
+            tile = opened.convert(mode)
+    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError):
+        raise ValueError(f"not a readable image: {path!r}") from None
+    width, height = tile.size
+    if width != height or width < 2:  # one pixel has no neighbour to compare with
+        raise ValueError(f"not square, or under 2 pixels: {path!r} is {width}x{height}")
+    return tile
+
+
+def enlarge(image, side):
+    """An image of tiles of this side, sharp and large enough to look at."""
+    scale = math.ceil(PREVIEW_SIDE / side)  # 1 from PREVIEW_SIDE up
+    return image.resize((image.width * scale, image.height * scale), Image.Resampling.NEAREST)
+
+
 def check(arguments):
     parser = argparse.ArgumentParser(prog="tiles.py check")
     parser.add_argument("tiles", nargs="+", metavar="tile")
@@ -142,27 +161,23 @@ def check(arguments):
     loaded = []  # all of them first: a refused tile means nothing is printed or written
     for path in options.tiles:
         try:
-            with Image.open(path) as opened:
-                tile = opened.convert("RGB")
-        except (OSError, SyntaxError, ValueError, Image.DecompressionBombError):
-            parser.exit(2, f"{parser.prog}: error: not a readable image: {path!r}\n")
-        width, height = tile.size
-        if width != height or width < 2:  # one pixel has no neighbour to compare with
-            parser.exit(2, f"{parser.prog}: error: not square, or under 2 pixels: "
-                           f"{path!r} is {width}x{height}\n")
-        loaded.append((path, tile))
+            loaded.append((path, square_tile(path, "RGB")))
+        except ValueError as error:
+            parser.exit(2, f"{parser.prog}: error: {error}\n")
     if options.preview_folder:
         options.preview_folder.mkdir(parents=True, exist_ok=True)
     failed = False
     for path, tile in loaded:
         if options.preview_folder:
-            repeated = repeat(tile)
-            scale = math.ceil(PREVIEW_SIDE / tile.width)  # 1 from PREVIEW_SIDE up
-            repeated = repeated.resize((repeated.width * scale, repeated.height * scale),
-                                       Image.Resampling.NEAREST)
-            repeated.save(options.preview_folder / f"{Path(path).stem}-3x3.png")
+            preview = enlarge(repeat(tile), tile.width)
+            preview.save(options.preview_folder / f"{Path(path).stem}-3x3.png")
         failed = report(path, tile) or failed
     return 1 if failed else 0
+
+
+def plain_name(name):
+    """True for a file name that cannot leave the output folder."""
+    return name not in (".", "..") and "/" not in name and "\\" not in name
 
 
 def positive(text):
@@ -187,6 +202,6 @@ if __name__ == "__main__":
     if len(arguments.names) > cells:
         parser.exit(2, f"{parser.prog}: error: {len(arguments.names)} names for {cells} cells\n")
     for name in arguments.names:
-        if name in (".", "..") or "/" in name or "\\" in name:
+        if not plain_name(name):
             parser.exit(2, f"{parser.prog}: error: not a plain file name: {name!r}\n")
     sys.exit(main(**vars(arguments)))

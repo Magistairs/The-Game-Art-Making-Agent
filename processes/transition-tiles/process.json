@@ -1,0 +1,14 @@
+{
+  "formatVersion": 1,
+  "id": "transition-tiles",
+  "name": "Transition tiles built from two ground tiles",
+  "assetKinds": ["backgrounds"],
+  "styles": ["the 16 transition tiles between two existing seamless ground tiles, in their style, code-drawn pixel-art ones included; it makes no ground tile itself"],
+  "mode": "unattended",
+  "backend": "none",
+  "cost": "free",
+  "keys": [],
+  "outputLicence": "Built only from your two tiles: their licence and terms apply.",
+  "verification": "Tiles 0 and 15 are the two inputs, and the border lines up on every pair of matching edges. The human or the playtester looks at the preview map next to the style document.",
+  "replay": "The two tiles and the script: run on the same tiles with the same seed, it gives the same bytes with the same Pillow version."
+}

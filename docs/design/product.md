@@ -140,12 +140,17 @@ under First use):
   character per pixel. For pixel art the skill adds `--palette-only`: `draw.py` then writes
   nothing when a pixel that is not fully transparent has no palette colour (the RGB of a
   `#rrggbb` entry or the RGBA of a `#rrggbbaa` one), lists the off-palette colours (most
-  pixels first, at most five) and exits 1. `scripts/redraw.py <project folder> [--check]`
+  pixels first, at most five) and exits 1. A script that defines `FRAMES` and
+  `draw(palette, frame)` is an animation: `draw.py` writes the strip, its frame data
+  (`<output>.json`, the keys of `agy-sprite`'s) and on request a looping GIF on a `--ground`
+  colour, and writes nothing when a frame has another size, is empty (the last one may be) or,
+  with `GROUNDED`, moves its lowest opaque row. `scripts/redraw.py <project folder> [--check]`
   redraws in one batch every script whose docstring holds a `draw:` line, and reports which
   assets changed; `palette-only` on that line gives the same check, and the asset is reported
-  `failed` and not written.
+  `failed` and not written. For an animation the batch writes the strip and its frame data,
+  not its GIF preview.
 - Examples in `examples/` (shown in the README), drawn by `code-drawn`: a potion icon, an
-  8-frame explosion sprite strip with a script that builds its enlarged GIF preview, and a
+  8-frame explosion animation (sprite strip, frame data and enlarged GIF preview), and a
   16x16 pixel-art potion with its 8x preview.
 - Examples in `examples/agy/` (shown in the README), made with agy for two games and
   committed with their prompts: an illustrated mercenary, an island title-screen candidate,
@@ -187,8 +192,14 @@ under First use):
   `--preview-folder` writes its 3x3 repeat as `<name>-3x3.png` (a tile under 64 pixels
   enlarged nearest-neighbour); it exits 1 when a tile fails, 2 when one is unreadable, not
   square or under 2 pixels, and then prints and writes nothing. The `code-drawn` skill gives
-  this command for ground tiles. Transitions between materials are not built yet: #155 adds them as a script of this process
-  that also accepts code-drawn tiles.
+  this command for ground tiles. Transitions between materials are built by `transition-tiles`.
+- `transition-tiles`: from two square ground tiles of one size (code-drawn pixel-art ones
+  included), `scripts/transitions.py` builds the 16 tiles of a corner-based set in a 4x4 image,
+  a JSON file that says which corners each tile has and a preview map. It calls no backend
+  (not agy), so it runs without it. The border is irregular, drawn from a seed, the same
+  on any edge with the same two corners, and blended over a few pixels unless `--pixel-art`,
+  which takes every pixel from one of the two tiles. Free, and the same bytes on re-run.
+  It reuses the tile helpers of `agy-tiles/scripts/tiles.py`.
 - Style contract (#147, M3): [docs/style-contract.md](../style-contract.md) defines one JSON
   file per project holding the checkable facts of its style document (palette path, view
   among `side`, `top-down` and `three-quarter`, pixel art or not, pixels per game unit,
@@ -223,9 +234,10 @@ under First use):
   virtual environment of the game project, then `claude plugin marketplace add` and
   `claude plugin install tgma-art@the-game-making-agent-art`; what each
   process needs (agy optional); a table summing up the declarations and the "no external
-  tool" example (only `backend: none` remains, so `code-drawn`). `pwsh` is needed only to run
-  this repository's tests. Unit tests check that the README install commands match the
-  manifests and that the declarations alone select `code-drawn` in that example.
+  tool" example (only `backend: none` remains, so `code-drawn` and `transition-tiles`). `pwsh`
+  is needed only to run this repository's tests. Unit tests check that the README install
+  commands match the manifests and that the declarations alone select those two in that
+  example.
 - Repository files for users and contributors: `CHANGELOG.md` (Keep a Changelog, an
   `Unreleased` section, then one section per version; a test checks that its newest version
   matches `.claude-plugin/plugin.json`), `CONTRIBUTING.md` (linked from the README: report a

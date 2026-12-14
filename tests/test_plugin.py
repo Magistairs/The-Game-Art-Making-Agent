@@ -87,7 +87,7 @@ class TestPlugin(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertEqual(readme.count("](https://github.com/Magistairs/The-Game-Making-Agent)"), 1)
 
-    def test_no_external_tool_selects_the_code_drawn_process(self):
+    def test_no_external_tool_selects_the_processes_without_backend(self):
         # The README example: the declarations alone must lead to this choice.
         declarations = [
             json.loads(path.read_text(encoding="utf-8"))
@@ -95,7 +95,7 @@ class TestPlugin(unittest.TestCase):
         ]
         # assetKinds is empty for setup, which makes no asset.
         selected = [d["id"] for d in declarations if d["assetKinds"] and d["backend"] == "none"]
-        self.assertEqual(selected, ["code-drawn"])
+        self.assertEqual(sorted(selected), ["code-drawn", "transition-tiles"])
 
     def test_changelog_version_matches_plugin_version(self):
         # The newest version section in CHANGELOG.md (ignoring Unreleased) must match
