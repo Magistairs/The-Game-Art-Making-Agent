@@ -177,7 +177,8 @@ class TestRedraw(unittest.TestCase):
             return found
 
         # Its PNG files, the scene included, come from running the script: the committed ones
-        # must be what it draws. None is there before its first run.
+        # must be what it draws, all three (a partial set fails). None is there before its
+        # first run.
         committed = pictures()
         subprocess.run([sys.executable, str(meadow / "meadow.py")], check=True)
         if committed:
