@@ -12,7 +12,7 @@ here: [transition-tiles](../transition-tiles/SKILL.md) builds them from two tile
 
 The [agy-sprite](../agy-sprite/SKILL.md) skill applies for what agy needs, for keys and for
 the project's style document and palette file (its step 1): read it first. The script needs
-Python 3.10+ and Pillow.
+Python 3.11+ and Pillow.
 
 ## 1. Write the prompt
 

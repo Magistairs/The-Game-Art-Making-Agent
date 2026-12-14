@@ -253,7 +253,7 @@ under First use):
 - Plugin icon: `.claude-plugin/icon.png`, drawn by `tools/icon.py` with the code-drawn
   runner and `tools/icon-palette.json`; a unit test re-draws it and compares its pixels. The
   manifests also name the author, and the marketplace has a description.
-- Install instructions in the README, for Linux and Windows: Python 3.10+ and Pillow in a
+- Install instructions in the README, for Linux and Windows: Python 3.11+ and Pillow in a
   virtual environment of the game project, then `claude plugin marketplace add` and
   `claude plugin install tgma-art@the-game-making-agent-art`; what each
   process needs (agy optional); a table summing up the declarations and the "no external
@@ -288,7 +288,7 @@ object of colour names to hex strings; the user's own style, no preset) and styl
 pixel art or not, the size of a game unit, and per kind of asset its size, anchor and height
 in game units, all asked in open questions and checked by `contract.py` before going on), checks which backends are available (agy installed or not)
 and says what each process needs (`setup/scripts/check.py`: standard library only, it prints
-whether Python 3.10+, Pillow and agy are present, how to install what is missing on Linux or
+whether Python 3.11+, Pillow and agy are present, how to install what is missing on Linux or
 Windows, and which processes can run; exit 1 when Python or Pillow is missing, agy being
 optional), plans a coherent asset kit from the game design (each asset with its process), then
 produces a first asset. Cost: longer than a

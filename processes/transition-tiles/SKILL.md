@@ -6,7 +6,7 @@ description: Build by script the 16 transition tiles of a corner-based set (gras
 # Transition tiles
 
 A script builds the tiles where two grounds meet from the two tiles themselves: same pixels,
-so they match by construction. It needs Python 3.10+ and Pillow, and no other tool.
+so they match by construction. It needs Python 3.11+ and Pillow, and no other tool.
 
 It takes two seamless square tiles of one size: drawn by code
 ([code-drawn](../code-drawn/SKILL.md)) or cut by [agy-tiles](../agy-tiles/SKILL.md).

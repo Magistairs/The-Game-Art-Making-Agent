@@ -119,7 +119,7 @@ empty, and for each process say whether it can run now and what is missing:
 - every one of them needs the style document and the palette file, in the form of step 3
   (the style contract is not needed to run, but a project without one cannot check its assets),
   except `transition-tiles`, which needs two ground tiles instead (plan its asset after them);
-- a process folder with `scripts/` needs Python 3.10+ and Pillow;
+- a process folder with `scripts/` needs Python 3.11+ and Pillow;
 - a `backend` other than `none` needs the command of that name on PATH (`agy`). Finding it
   does not show that it is signed in: say so;
 - `keys` are names of environment variables the user must set: list them, do not read them.

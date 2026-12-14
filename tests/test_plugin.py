@@ -109,7 +109,7 @@ class TestPlugin(unittest.TestCase):
         plugin_version = manifest("plugin.json")["version"]
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
         # Find all ## <version> sections, skip Unreleased
-        versions = re.findall(r"^##\s+([0-9]+\.[0-9]+\.[0-9]+)", changelog, re.MULTILINE)
+        versions = re.findall(r"^##\s+v?([0-9]+\.[0-9]+\.[0-9]+)", changelog, re.MULTILINE)
         self.assertTrue(versions, "CHANGELOG.md has no version sections")
         self.assertEqual(versions[0], plugin_version,
             f"CHANGELOG.md newest version ({versions[0]}) does not match plugin.json ({plugin_version})")

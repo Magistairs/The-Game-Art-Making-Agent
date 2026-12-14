@@ -24,7 +24,7 @@ reduction of generated images) are out of scope.
 ## Prerequisites
 
 - [Claude Code](https://claude.com/claude-code).
-- Python 3.10 or newer, with `venv`.
+- Python 3.11 or newer, with `venv`.
 - Pillow, the Python imaging library.
 - PowerShell 7 (`pwsh`) is optional: only contributors need it, to run this repository's
   tests.
@@ -99,13 +99,13 @@ default style.
 
 ## What each process needs
 
-**`code-drawn`**: Python 3.10+ and Pillow (see [Prerequisites](#prerequisites)). Nothing else: it
+**`code-drawn`**: Python 3.11+ and Pillow (see [Prerequisites](#prerequisites)). Nothing else: it
 is free and uses no external tool.
 
 **`transition-tiles`**: the same, plus two seamless square ground tiles of one size.
 
 **`agy-sprite`** and **`agy-tiles`** (optional): `agy`, the Antigravity CLI, on your PATH, and
-Python 3.10+ (for their scripts). They use agy's own quota. Pillow is also needed for `agy-tiles`
+Python 3.11+ (for their scripts). They use agy's own quota. Pillow is also needed for `agy-tiles`
 and for an `agy-sprite` sprite sheet, to cut and check its frames. To add agy:
 
 1. Install agy and sign in, as [antigravity.google](https://antigravity.google) explains.
