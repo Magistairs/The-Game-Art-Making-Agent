@@ -188,8 +188,11 @@ under First use):
   height in game units). Every field but `heightUnits` is required (no default, no preset)
   and unknown fields are refused. `processes/setup/scripts/contract.py` checks a contract:
   exit 0 with one summary line per kind, or exit 1 with one line per problem, each starting
-  with its field name. The `setup` skill does not write a contract yet, and no check script
-  reads one yet (#148, #149, #150).
+  with its field name. `processes/setup/scripts/check_asset.py` (#149) checks one PNG against
+  the contract (size, alpha for pixel art, anchor, margin, contrast, outline, and a palette
+  share that is only reported) and exits 1 when a check fails, 2 on a usage error. The
+  `setup` skill does not write a contract yet, and the kit-wide check is not built (#148,
+  #150).
 - Install instructions in the README, for Linux and Windows: Python 3.10+ and Pillow in a
   virtual environment of the game project, then `claude plugin marketplace add` and
   `claude plugin install tgma-art@the-game-making-agent-art`; what each
