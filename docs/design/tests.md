@@ -58,7 +58,9 @@ bullet, never another one: parallel PRs then change different lines and do not c
 - `ramp.py` (`setup`): builds known colours, adds them to a palette without replacing any,
   and checks that each set of shades rises in relative luminance with enough contrast.
 - `plan.py` (`setup`): reports each fault of a kit plan (a name that is not a plain file
-  name included) and prints its next entry.
+  name included) and prints its next entry; with a `Contract:` line it accepts the contract's
+  kinds, reports a kind or size the contract does not give, and exits 2 on an unreadable or
+  invalid contract.
 - `check_asset.py` (`setup`): passes and fails each of its checks on small images drawn in
   the test, and exits 2 on a usage error.
 - `agy-sprite` skill: asks agy for one image and no shell command; gives the pose guide to
