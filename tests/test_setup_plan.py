@@ -1,10 +1,13 @@
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / "processes" / "setup" / "scripts" / "plan.py"
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "processes" / "setup" / "scripts" / "plan.py"
+CONTRACT = ROOT / "tests" / "fixtures" / "contract"
 
 HERO = "| yes | hero | sprite | 32x32 | code-drawn | skin, ink | The hero, side view. |"
 COIN = "| no | coin | icon | 16x16 | none | gold | A coin. |"
@@ -18,10 +21,10 @@ class TestSetupPlan(unittest.TestCase):
         (self.folder / "palette.json").write_text(
             '{"skin": "#ffccaa", "ink": "#000000", "gold": "#ffcc00"}', encoding="utf-8")
 
-    def run_script(self, command, *rows):
+    def run_script(self, command, *rows, header=""):
         self.text = "\n".join([
             "# Asset kit plan", "",
-            "Style document: style.md. Palette: palette.json.", "",
+            "Style document: style.md. Palette: palette.json.", header, "",
             "| Done | Name | Kind | Size | Process | Colours | Description |",
             "|---|---|---|---|---|---|---|",
             *rows, "",
@@ -95,6 +98,42 @@ class TestSetupPlan(unittest.TestCase):
         missing = subprocess.run([sys.executable, str(SCRIPT), "next", str(self.folder / "no.md")],
                                  capture_output=True, text=True)
         self.assertEqual(missing.returncode, 2, missing.stderr)
+
+    def check_with_contract(self, *rows):
+        """check on a plan that names a copy of the fixture contract."""
+        for name in ("contract.json", "palette.json"):
+            shutil.copy(CONTRACT / name, self.folder)
+        return self.run_script("check", *rows, header="Contract: contract.json")
+
+    def test_contract_kinds_are_accepted(self):
+        # agy-tiles does not make characters: with a contract only the process's name is checked.
+        result = self.check_with_contract(
+            "| no | hero | character | 16x24 | agy-tiles | ink | The hero. |",
+            "| no | inn | building | 48x64 | none | stone | An inn. |")
+        self.assertEqual((result.returncode, result.stdout), (0, ""), result.stderr)
+
+    def test_kind_not_in_the_contract(self):
+        result = self.check_with_contract("| no | gem | sprite | 16x16 | none | ink | A gem. |")
+        self.assertEqual((result.returncode, result.stdout), (
+            1, "gem: kind 'sprite' is not a kind of the contract (character, building, icon)\n"),
+            result.stderr)
+
+    def test_size_other_than_the_contract_one(self):
+        result = self.check_with_contract("| no | inn | building | 48x48 | none | ink | An inn. |")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        [line] = result.stdout.splitlines()
+        self.assertTrue(line.startswith("inn: "), line)
+        self.assertIn("48x48", line)
+        self.assertIn("48x64", line)
+
+    def test_bad_contract_exits_2(self):
+        for text in (None, "{not json", '{"kinds": {}}'):
+            with self.subTest(contract=text):
+                if text is not None:
+                    (self.folder / "contract.json").write_text(text, encoding="utf-8")
+                result = self.run_script("check", HERO, header="Contract: contract.json")
+                self.assertEqual(result.returncode, 2, result.stdout)
+                self.assertEqual(len(result.stderr.splitlines()), 1, result.stderr)
 
     def test_next_prints_the_first_row_not_done(self):
         # The blank line a hand edit left between two rows does not end the table.
