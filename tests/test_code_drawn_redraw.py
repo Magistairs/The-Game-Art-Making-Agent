@@ -153,7 +153,14 @@ class TestRedraw(unittest.TestCase):
 
         # A failed frame check and a GIF preview each fail the asset on one line.
         script = (self.art / "dot.py").read_text(encoding="utf-8")
+        pixel_apart = script.replace(
+            'return Image.new("RGBA", (2, 2), palette["ink"])',
+            'image = Image.new("RGBA", (9, 9))\n'
+            '    image.paste(palette["ink"], (0, 0, 3, 3))\n'
+            '    image.paste(palette["ink"], (8, 8, 9, 9))\n'
+            '    return image')
         for broken, reason in (
+                (pixel_apart, "frame check failed, integrity: frame 0: detached island of 1 pixel"),
                 (script.replace('palette["ink"]', "(0, 0, 0, 0)"), "frame check failed, visible: "),
                 (script.replace('dot.png"', 'dot.png" preview=art/dot.gif'), "a GIF preview is written by")):
             (self.art / "dot.py").write_text(broken, encoding="utf-8")

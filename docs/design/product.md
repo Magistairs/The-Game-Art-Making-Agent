@@ -144,7 +144,9 @@ under First use):
   `draw(palette, frame)` is an animation: `draw.py` writes the strip, its frame data
   (`<output>.json`, the keys of `agy-sprite`'s) and on request a looping GIF on a `--ground`
   colour, and writes nothing when a frame has another size, is empty (the last one may be) or,
-  with `GROUNDED`, moves its lowest opaque row. A script that defines `VARIANTS` (axis names to
+  with `GROUNDED`, moves its lowest opaque row, or when `setup`'s `scripts/check_frames.py`
+  finds a hole, a detached island or a size jump (that script also checks any other strip,
+  off-palette colours included). A script that defines `VARIANTS` (axis names to
   lists of values) is drawn once per combination into one sheet, one row each, with `rows`
   (variant and `y`) in the data file; `--only <axis>=<value>` limits the preview to some rows.
   `scripts/redraw.py <project folder> [--check]`

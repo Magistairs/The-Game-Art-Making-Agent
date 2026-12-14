@@ -39,6 +39,9 @@ bullet, never another one: parallel PRs then change different lines and do not c
 - `kit_check.py` (`setup`): passes a coherent kit; fails a building at half scale, an asset
   without the outline of its kind and one off the palette; gives one error line for a missing
   file or an unknown kind.
+- `check_frames.py` (`setup`): reports each defect of a strip drawn in the test with its frame
+  and position, passes a clean one, follows the limits of the data file and `--island-size`,
+  and gives JSON or a usage error.
 - `asset_data.py` (`setup`): writes the data file of a character, a building with a
   footprint and a strip, byte-identical on re-run, and writes nothing on an error.
 - `scene.py` (`setup`): gives a picture of the map's size times the scale, byte-identical on
