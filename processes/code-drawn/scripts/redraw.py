@@ -73,6 +73,7 @@ def update(image, path, check):
     except (OSError, SyntaxError):  # missing or unreadable: Pillow raises both
         same = False
     if not same and not check:
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(encoded.getvalue())
     return not same
 
@@ -104,7 +105,9 @@ def main(project, check=False):
             else:
                 status, text = redraw(project, script, lines[0], check)
         except (Exception, SystemExit) as error:  # one broken script must not stop the batch
-            reason = " ".join("{}: {}".format(type(error).__name__, error).split())
+            # A DrawError already reads as draw.py's own one-line message.
+            reason = str(error) if isinstance(error, draw.DrawError) else "{}: {}".format(type(error).__name__, error)
+            reason = " ".join(reason.split())
             status, text = "failed", "{}: {}".format(name, reason)
         count[status] += 1
         print(status, text, flush=True)

@@ -72,9 +72,12 @@ class TestRedraw(unittest.TestCase):
     def test_failed_asset_does_not_stop_the_batch(self):
         (self.art / "bad.py").write_text(SCRIPT.format(name="bad").replace('"ink"', '"gold"'),
                                          encoding="utf-8")
+        # Like draw.py, the batch creates a missing output folder.
+        (self.art / "new.py").write_text(SCRIPT.format(name="out/new"), encoding="utf-8")
         self.assert_run(redraw(self.project), 1,
-                        "failed art/bad.py: KeyError: 'gold'", "changed art/dot.png",
-                        "1 changed, 0 unchanged, 1 failed, 0 skipped")
+                        "failed art/bad.py: {}: missing colour 'gold'".format(self.art / "palette.json"),
+                        "changed art/dot.png", "changed art/out/new.png",
+                        "2 changed, 0 unchanged, 1 failed, 0 skipped")
 
     def test_script_without_the_line_is_skipped_and_never_run(self):
         (self.art / "old.py").write_text(UNMARKED, encoding="utf-8")
