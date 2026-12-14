@@ -86,6 +86,17 @@ class TestPlugin(unittest.TestCase):
         selected = [d["id"] for d in declarations if d["assetKinds"] and d["backend"] == "none"]
         self.assertEqual(selected, ["code-drawn"])
 
+    def test_changelog_version_matches_plugin_version(self):
+        # The newest version section in CHANGELOG.md (ignoring Unreleased) must match
+        # the version in .claude-plugin/plugin.json.
+        plugin_version = manifest("plugin.json")["version"]
+        changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        # Find all ## <version> sections, skip Unreleased
+        versions = re.findall(r"^##\s+([0-9]+\.[0-9]+\.[0-9]+)", changelog, re.MULTILINE)
+        self.assertTrue(versions, "CHANGELOG.md has no version sections")
+        self.assertEqual(versions[0], plugin_version,
+            f"CHANGELOG.md newest version ({versions[0]}) does not match plugin.json ({plugin_version})")
+
 
 if __name__ == "__main__":
     unittest.main()
