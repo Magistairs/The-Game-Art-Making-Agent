@@ -17,7 +17,10 @@ image, frames, frameWidth, frameHeight, frameMs (the script's FRAME_MS, 100 when
 --preview <file.gif> writes a looping GIF on the --ground colour; a .png preview shows the strip.
 Nothing is written unless every frame has the size of frame 0, no frame but the last one is
 fully transparent and, when the script sets GROUNDED = True, the lowest row holding a fully
-opaque pixel (alpha 255) is the same in every frame.
+opaque pixel (alpha 255) is the same in every frame. Nor when processes/setup/scripts/
+check_frames.py finds a hole, a detached island or a size jump (colours are left to
+--palette-only). HOLE_PIXELS, ISLAND_SIZE and MAX_JUMP of the script change its limits, and go
+to the .json file as holePixels, islandSize and maxJump.
 
 A script that defines VARIANTS, a dict of axis name to a list of values, draws every version of
 an object: draw is called once per combination with the values as keyword arguments (and
@@ -30,8 +33,8 @@ Exit codes:
   0  image written
   1  unhandled error inside the drawing script (with traceback), or a frame or size check or
      --palette-only failed (listed on stdout)
-  2  bad arguments, bad palette, missing colour, missing draw(), bad FRAMES, FRAME_MS or
-     VARIANTS, or non-Image return
+  2  bad arguments, bad palette, missing colour, missing draw(), bad FRAMES, FRAME_MS,
+     HOLE_PIXELS, ISLAND_SIZE, MAX_JUMP or VARIANTS, or non-Image return
 """
 import argparse
 import itertools
@@ -48,6 +51,8 @@ from PIL import Image
 HEX_COLOUR = re.compile(r"#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})")
 FRAME_MS = 100
 OPAQUE = 255  # alpha from which a pixel counts for the lowest row of a GROUNDED animation
+# Script names that change a limit of check_frames.py, and their keys in the frame data.
+LIMIT_KEYS = {"HOLE_PIXELS": "holePixels", "ISLAND_SIZE": "islandSize", "MAX_JUMP": "maxJump"}
 
 
 class DrawError(Exception):
@@ -150,7 +155,28 @@ def lowest_opaque_row(frame):
     return box[3] - 1 if box else None
 
 
-def check_frames(frames, grounded):
+def frame_checker():
+    """The check_frames.py module of the setup process."""
+    # Imported late: it imports this module.
+    folder = str(Path(__file__).resolve().parents[2] / "setup" / "scripts")
+    if folder not in sys.path:
+        sys.path.append(folder)
+    import check_frames as module
+    return module
+
+
+def check_limits(script, namespace):
+    """The frame data keys of the limits the script sets."""
+    limits = {}
+    for name, key in LIMIT_KEYS.items():
+        if name in namespace:
+            if not frame_checker().LIMITS[key][1](namespace[name]):
+                raise DrawError(f"{script}: {name} is not a valid limit, got {namespace[name]!r}")
+            limits[key] = namespace[name]
+    return limits
+
+
+def check_frames(frames, grounded, limits):
     """(name, passed, detail) for each check on the RGBA frames of an animation."""
     width, height = frames[0].size
     sizes = [f"{i} is {frame.width}x{frame.height}" for i, frame in enumerate(frames)
@@ -166,6 +192,10 @@ def check_frames(frames, grounded):
         rows = [lowest_opaque_row(frame) for frame in frames]
         results.append(("grounded", None not in rows and len(set(rows)) == 1,
                         f"lowest opaque row of each frame {rows}"))
+    if not sizes:  # frames of several sizes cannot be compared
+        found = frame_checker().frame_defects(frames, limits)
+        results += [("integrity", False, defect["message"]) for defect in found] or [
+            ("integrity", True, "no hole, detached island or size jump")]
     return results
 
 
@@ -187,11 +217,11 @@ def label(variant):
     return ", ".join(f"{axis}={value}" for axis, value in variant.items())
 
 
-def check_rows(rows, grounded):
+def check_rows(rows, grounded, limits):
     """(name, passed, detail) for each check of the rows: (variant or None, frames)."""
     animated = len(rows[0][1]) > 1
     if rows[0][0] is None:
-        return check_frames(rows[0][1], grounded) if animated else []
+        return check_frames(rows[0][1], grounded, limits) if animated else []
     width, height = rows[0][1][0].size
     results = [
         ("size", False,
@@ -201,8 +231,10 @@ def check_rows(rows, grounded):
         if frame.size != (width, height)
     ] or [("size", True, f"every image is {width}x{height}")]
     if animated:
-        checked = [(label(variant), check_frames(frames, grounded)) for variant, frames in rows]
-        for name in [name for name, _, _ in checked[0][1] if name != "size"]:
+        checked = [(label(variant), check_frames(frames, grounded, limits))
+                   for variant, frames in rows]
+        # A check has one line per defect: each name once.
+        for name in dict.fromkeys(name for name, _, _ in checked[0][1] if name != "size"):
             results += [
                 (name, False, f"{row}: {detail}") for row, checks in checked
                 for check, passed, detail in checks if check == name and not passed
@@ -211,7 +243,7 @@ def check_rows(rows, grounded):
 
 
 def render(script, palette):
-    """(image, rows, frame_ms, checks) of the drawing script with the palette file.
+    """(image, rows, frame_ms, checks, limits) of the drawing script with the palette file.
 
     rows is a list of (variant, frames): one row without VARIANTS, its variant None. image is the
     sheet of the rows, frames side by side, or None when a check fails. A still image without
@@ -226,7 +258,8 @@ def render(script, palette):
     animated = "FRAMES" in namespace
     if not animated and "VARIANTS" not in namespace:
         image = call_draw(script, draw, "draw(palette)", colours)
-        return image, [(None, [image])], None, []
+        return image, [(None, [image])], None, [], {}
+    limits = check_limits(script, namespace)
     frame_ms = whole_number(script, "FRAME_MS", namespace.get("FRAME_MS", FRAME_MS), 1)
     count = whole_number(script, "FRAMES", namespace["FRAMES"], 2) if animated else 1
     if "VARIANTS" in namespace:
@@ -239,7 +272,7 @@ def render(script, palette):
     else:
         rows = [(None, [call_draw(script, draw, "draw(palette, frame)", colours, i).convert("RGBA")
                         for i in range(count)])]
-    checks = check_rows(rows, namespace.get("GROUNDED") is True)
+    checks = check_rows(rows, namespace.get("GROUNDED") is True, limits)
     sheet = None
     if all(passed for _, passed, _ in checks):
         width, height = rows[0][1][0].size
@@ -247,10 +280,10 @@ def render(script, palette):
         for row, (_, frames) in enumerate(rows):
             for i, frame in enumerate(frames):
                 sheet.paste(frame, (i * width, row * height))
-    return sheet, rows, frame_ms, checks
+    return sheet, rows, frame_ms, checks, limits
 
 
-def frame_data(output_path, rows, frame_ms):
+def frame_data(output_path, rows, frame_ms, limits):
     """The text of the .json file written next to a strip or a sheet of variants.
 
     The other keys of an existing strip data file, such as asset_data.py's, are kept.
@@ -263,7 +296,9 @@ def frame_data(output_path, rows, frame_ms):
     frames = rows[0][1]
     data.update(image=output_path.name, frames=len(frames), frameWidth=frames[0].width,
                 frameHeight=frames[0].height, frameMs=frame_ms)
-    data.pop("rows", None)  # a script that lost its VARIANTS
+    for key in ("rows", *LIMIT_KEYS.values()):  # the script may have lost what set them
+        data.pop(key, None)
+    data.update(limits)
     if rows[0][0] is not None:
         data["rows"] = [{"variant": variant, "y": row * frames[0].height}
                         for row, (variant, _) in enumerate(rows)]
@@ -307,7 +342,7 @@ def write_gif(frames, path, scale, ground, frame_ms):
 def main(script, palette, output, preview=None, scale=8, palette_only=False, ground=None, only=()):
     if only and not preview:
         raise DrawError("--only chooses the rows of the preview: give --preview too")
-    image, rows, frame_ms, checks = render(script, palette)
+    image, rows, frame_ms, checks, limits = render(script, palette)
     count = len(rows[0][1])
     gif = count > 1 and preview is not None and Path(preview).suffix.lower() == ".gif"
     if gif and ground is None:
@@ -328,7 +363,7 @@ def main(script, palette, output, preview=None, scale=8, palette_only=False, gro
     if frame_ms is not None:
         # "\n" on every system, so that the same script gives the same bytes.
         output_path.with_suffix(".json").write_text(
-            frame_data(output_path, rows, frame_ms), encoding="utf-8", newline="\n")
+            frame_data(output_path, rows, frame_ms, limits), encoding="utf-8", newline="\n")
     if preview:
         preview_path = Path(preview)
         preview_path.parent.mkdir(parents=True, exist_ok=True)
