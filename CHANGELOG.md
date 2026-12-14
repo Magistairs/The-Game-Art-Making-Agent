@@ -10,6 +10,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `/tgma-art:setup` writes your project's style document and palette file, says which processes can run, plans your asset kit and makes its first asset
 - `agy-tiles` process: seamless ground textures from one agy image of materials, with a check for visible seams and uneven brightness; it needs agy and Pillow
 - `agy-sprite` sprite sheets: the frames of an animation are cut, aligned on their feet, checked and shown in previews; this needs Pillow
+- `agy-sprite` sheet script: sheets of several rows, one per facing direction, with a mirrored row, one frame size and checks across rows
 - `agy-sprite` gives agy a free pose guide for a 4-frame side-view walk facing right; the guide script can also draw front and back walks, and arms in the side view
 - `draw.py --palette-only` refuses to write an image that has a colour outside your palette
 - `tiles.py check` tells whether any finished square tile, pixel art included, repeats without a visible seam or uneven brightness, and writes its 3x3 preview

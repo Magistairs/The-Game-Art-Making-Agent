@@ -1,13 +1,18 @@
 """Cuts a sprite sheet into aligned frames and previews, and checks them for free.
 
 Usage: python sheet.py <sheet> <output folder> --frames N --height H --ground "#rrggbb" [--walk]
+       [--rows NAME [NAME ...]] [--mirror NEW=ROW]
 
-The sheet holds the frames in one row, on a transparent or a flat magenta background. The
+The sheet holds the frames in one row, on a transparent or a flat magenta background. With
+--rows it holds one row per name (a facing direction), from top to bottom, and each row is
+written under <name>-<row> in place of <name>; --mirror adds a row that is the horizontal flip
+of another one. All rows share one frame size, each is checked and compared with the first one,
+and --walk checks the feet of the rows named left or right only. The
 folder gets <name>-frame1.png..., <name>-strip.png (the frames at the sheet's scale),
 <name>-strip.json (the data to play the strip) and, on the ground colour with a character H
 pixels high, <name>-x1.gif, <name>-x1.png, <name>-x2.gif and <name>-x2.png. The files of an earlier run for <name> are removed first. --walk (4 frames)
-also checks the rhythm of the feet. The exit code is 1 when a check fails; when the frame count
-is wrong, nothing is written.
+also checks the rhythm of the feet. The exit code is 1 when a check fails; when the row or frame
+count is wrong, nothing is written.
 """
 import argparse
 import json
@@ -76,6 +81,12 @@ def split(image):
     return frames
 
 
+def split_rows(image):
+    """One cropped image per run of non-empty lines, from top to bottom."""
+    swap = Image.Transpose.TRANSPOSE
+    return [row.transpose(swap) for row in split(image.transpose(swap))]
+
+
 def align(frames):
     """The frames on canvases of one size: feet at the bottom, upper bodies at the same x.
 
@@ -113,6 +124,18 @@ def third_colours(frame):
     return colours
 
 
+def colour_drift(reference, frame):
+    """The distance between the colours of each third of two frames."""
+    return [0 if a is None and b is None else
+            255 if a is None or b is None else
+            round(sum((x - y) ** 2 for x, y in zip(a, b)) ** 0.5)
+            for a, b in zip(third_colours(reference), third_colours(frame))]
+
+
+def height_spread(heights):
+    return (max(heights) - min(heights)) / max(heights)
+
+
 def foot_spread(frame):
     band = solid(frame).crop((0, frame.height - max(1, round(frame.height * FEET)), frame.width, frame.height))
     left, _, right, _ = band.getbbox()
@@ -122,17 +145,10 @@ def foot_spread(frame):
 def check(frames, walk):
     """(name, passed, detail) for each check on the cropped frames."""
     heights = [frame.height for frame in frames]
-    spread = (max(heights) - min(heights)) / max(heights)
+    spread = height_spread(heights)
     results = [("height", spread <= HEIGHT_LIMIT,
                 "spread {:.1%} (limit {:.0%}), heights {}".format(spread, HEIGHT_LIMIT, heights))]
-    first = third_colours(frames[0])
-    drifts = []
-    for frame in frames[1:]:
-        drifts.append([
-            0 if a is None and b is None else
-            255 if a is None or b is None else
-            round(sum((x - y) ** 2 for x, y in zip(a, b)) ** 0.5)
-            for a, b in zip(first, third_colours(frame))])
+    drifts = [colour_drift(frames[0], frame) for frame in frames[1:]]
     worst = max((max(drift) for drift in drifts), default=0)
     results.append(("colour", worst <= COLOUR_LIMIT,
                     "drift {} (limit {}), top/middle/bottom of frames 2 on: {}".format(
@@ -141,6 +157,35 @@ def check(frames, walk):
         widths = [foot_spread(frame) for frame in frames]
         results.append(("feet", min(widths[0::2]) > max(widths[1::2]),
                         "frames 1 and 3 must be wider than 2 and 4, widths {}".format(widths)))
+    return results
+
+
+def check_rows(rows, walk):
+    """check() on each row of a {name: cropped frames} dict, and each row against the first one.
+
+    Across rows, the tallest frames are compared for the height, and every frame with frame 1
+    of the first row for the colour.
+    """
+    first_name, first = next(iter(rows.items()))
+    results = []
+    for row, frames in rows.items():
+        feet = walk and row in ("left", "right")
+        results += [("{} {}".format(title, row), passed, detail)
+                    for title, passed, detail in check(frames, feet)]
+        if walk and not feet:
+            results.append(("feet " + row, True, "skipped"))
+        if row == first_name:
+            continue
+        heights = [max(frame.height for frame in first), max(frame.height for frame in frames)]
+        spread = height_spread(heights)
+        results.append(("height {} vs {}".format(row, first_name), spread <= HEIGHT_LIMIT,
+                        "spread {:.1%} (limit {:.0%}), tallest frames {}".format(
+                            spread, HEIGHT_LIMIT, heights)))
+        drifts = [colour_drift(first[0], frame) for frame in frames]
+        worst = max(max(drift) for drift in drifts)
+        results.append(("colour {} vs {}".format(row, first_name), worst <= COLOUR_LIMIT,
+                        "drift {} (limit {}), top/middle/bottom of each frame: {}".format(
+                            worst, COLOUR_LIMIT, drifts)))
     return results
 
 
@@ -183,21 +228,39 @@ def write(canvases, folder, name, height, ground):
                       append_images=shown[1:], duration=FRAME_MS, loop=0)
 
 
-def main(sheet, folder, count, height, ground, walk=False):
+def main(sheet, folder, count, height, ground, walk=False, rows=(), mirrors=()):
     with Image.open(sheet) as image:
-        frames = split(cut_out(image))
+        keyed = cut_out(image)
     folder, name = Path(folder), Path(sheet).stem
-    remove_earlier(folder, name)
-    if len(frames) != count:
-        print("FAIL frames: found {}, asked {}".format(len(frames), count))
+    for prefix in [name] + ["{}-{}".format(name, row) for row in [*rows, *(new for new, _ in mirrors)]]:
+        remove_earlier(folder, prefix)
+    pieces = split_rows(keyed) if rows else [keyed]
+    if rows and len(pieces) != len(rows):
+        print("FAIL rows: found {}, asked {}".format(len(pieces), len(rows)))
         return 1
-    for i, frame in enumerate(frames, 1):
-        if not solid(frame).getbbox():
-            print("FAIL frames: frame {} has no solid pixel".format(i))
+    drawn = {}  # row name, or None without --rows: cropped frames
+    for row, piece in zip(rows or [None], pieces):
+        frames = drawn[row] = split(piece)
+        where = "row {}: ".format(row) if row else ""
+        if len(frames) != count:
+            print("FAIL frames: {}found {}, asked {}".format(where, len(frames), count))
             return 1
+        for i, frame in enumerate(frames, 1):
+            if not solid(frame).getbbox():
+                print("FAIL frames: {}frame {} has no solid pixel".format(where, i))
+                return 1
+    if rows:
+        print("ok   rows: {}".format(len(rows)))
     print("ok   frames: {}".format(count))
-    write(align(frames), folder, name, height, ground)
-    results = check(frames, walk)
+    # Flipped before align(), so that a mirrored row has its head where the other rows have it.
+    mirrored = {new: [frame.transpose(Image.Transpose.FLIP_LEFT_RIGHT) for frame in drawn[source]]
+                for new, source in mirrors}
+    written = {**drawn, **mirrored}
+    canvases = align([frame for frames in written.values() for frame in frames])
+    for i, row in enumerate(written):
+        write(canvases[i * count:(i + 1) * count], folder,
+              "{}-{}".format(name, row) if row else name, height, ground)
+    results = check_rows(drawn, walk) if rows else check(drawn[None], walk)
     for title, passed, detail in results:
         print("{} {}: {}".format("ok  " if passed else "FAIL", title, detail))
     return 0 if all(passed for _, passed, _ in results) else 1
@@ -210,6 +273,13 @@ def positive(text):
     return value
 
 
+def mirror(text):
+    new, _, row = text.partition("=")
+    if not new or not row:
+        raise argparse.ArgumentTypeError("must be <new>=<row>")
+    return new, row
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("sheet")
@@ -220,8 +290,21 @@ if __name__ == "__main__":
     parser.add_argument("--ground", type=ImageColor.getrgb, required=True,
                         help="ground colour of the previews, #rrggbb")
     parser.add_argument("--walk", action="store_true", help="check the foot rhythm of a 4-frame walk")
+    parser.add_argument("--rows", nargs="+", default=[], metavar="NAME",
+                        help="names of the rows of the sheet, from top to bottom")
+    parser.add_argument("--mirror", type=mirror, action="append", default=[], metavar="NEW=ROW",
+                        help="also write the row NEW, the horizontal flip of ROW")
     arguments = parser.parse_args()
     if arguments.walk and arguments.frames != 4:
         parser.error("--walk needs --frames 4")
+    for _, source in arguments.mirror:
+        if source not in arguments.rows:
+            parser.error("--mirror: {!r} is not one of --rows".format(source))
+    names = arguments.rows + [new for new, _ in arguments.mirror]
+    if len(set(names)) != len(names):
+        parser.error("two rows have the same name")
+    for name in names:
+        if "/" in name or "\\" in name:
+            parser.error("not a plain file name: {!r}".format(name))
     sys.exit(main(arguments.sheet, arguments.folder, arguments.frames, arguments.height,
-                  arguments.ground, arguments.walk))
+                  arguments.ground, arguments.walk, arguments.rows, arguments.mirror))
