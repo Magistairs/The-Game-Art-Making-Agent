@@ -59,13 +59,13 @@ The same commands on Linux and Windows:
 
 ```sh
 claude plugin marketplace add Magistairs/The-Game-Making-Agent-Art
-claude plugin install the-game-making-agent-art@the-game-making-agent-art
+claude plugin install tgma-art@the-game-making-agent-art
 ```
 
 ## Set up your project
 
 In a new project, or when a process fails on a missing style document, palette or tool, call
-`/the-game-making-agent-art:setup`. It asks about your style, writes your own style document
+`/tgma-art:setup`. It asks about your style, writes your own style document
 and palette file at paths you confirm, and says which processes can run and what is missing.
 It then plans your asset kit from your game design (or from your own list) in a file you can
 edit, and makes the first asset with its planned process. It installs nothing.
@@ -88,8 +88,8 @@ only `code-drawn` remains. The mode would not decide, since all these processes 
 choices.)
 
 Then ask Claude to use the chosen process, or call its skill:
-`/the-game-making-agent-art:code-drawn`, `/the-game-making-agent-art:agy-sprite` or
-`/the-game-making-agent-art:agy-tiles`. All need your project's own style document and palette
+`/tgma-art:code-drawn`, `/tgma-art:agy-sprite` or
+`/tgma-art:agy-tiles`. All need your project's own style document and palette
 file, which `setup` helps you write: the plugin has no default style.
 
 ## What each process needs
