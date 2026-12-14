@@ -19,6 +19,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `check_asset.py` checks a finished PNG against your style contract: size, placement, contrast with the ground, outline and palette share
 - `kit_check.py` measures every asset of a list and reports those that disagree with your style contract's scale or with the other assets' outline and palette
 - `asset_data.py` writes, next to a PNG, the data file a game loads to place it, sort it and block the right tiles
+- A kit plan can name your style contract on a `Contract:` line: `plan.py check` then accepts the contract's kinds and checks each size against it
 
 ### Changed
 - The plugin is named `tgma-art` again, and its skills are `/tgma-art:<process>`: if you installed it as `the-game-making-agent-art`, uninstall it, then run the README's install commands

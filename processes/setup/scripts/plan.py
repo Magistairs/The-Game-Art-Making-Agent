@@ -5,7 +5,11 @@ Usage: python plan.py check <plan.md>
 
 check prints one line per fault and exits 1 when there is one. next prints the first entry
 whose Done is "no", or "all done"; it exits 1 on a row it cannot trust before that entry.
-Both exit 2 when the plan or (check) its palette cannot be read.
+Both exit 2 when the plan or (check) its palette or contract cannot be read.
+
+A plan may name its style contract (docs/style-contract.md) on a line of its own,
+"Contract: <path>", relative to the plan. check then takes the kinds and their sizes from it,
+and only requires the process to be "none" or a known one.
 """
 import argparse
 import json
@@ -69,19 +73,25 @@ def shape_faults(row):
     return faults
 
 
-def row_faults(row, palette, processes):
+def row_faults(row, palette, processes, sizes):
+    """sizes is {kind: "<width>x<height>"} of the plan's contract, None without one."""
     faults = shape_faults(row)
     if len(row) != len(HEADER):
         return faults
     _, _, kind, size, process, colours, _ = row
-    if kind not in KINDS:
-        faults.append(f"kind '{kind}' is not one of {', '.join(KINDS)}")
+    if sizes is None:
+        if kind not in KINDS:
+            faults.append(f"kind '{kind}' is not one of {', '.join(KINDS)}")
+    elif kind not in sizes:
+        faults.append(f"kind '{kind}' is not a kind of the contract ({', '.join(sizes)})")
     if not re.fullmatch(r"[1-9][0-9]*x[1-9][0-9]*", size):
         faults.append(f"size '{size}' is not <width>x<height> with two positive integers")
+    elif sizes and kind in sizes and size != sizes[kind]:
+        faults.append(f"size '{size}' is not the contract's {sizes[kind]} for kind '{kind}'")
     if process != "none":
         if process not in processes:
             faults.append(f"unknown process '{process}'")
-        elif kind in KINDS and KINDS[kind] not in processes[process]:
+        elif sizes is None and kind in KINDS and KINDS[kind] not in processes[process]:
             faults.append(f"process '{process}' does not make {KINDS[kind]}")
     for colour in filter(None, (name.strip() for name in colours.split(","))):
         if colour not in palette:
@@ -89,14 +99,34 @@ def row_faults(row, palette, processes):
     return faults
 
 
+def named_path(plan, found):
+    """The file that a "Palette:" or "Contract:" line of the plan names."""
+    return plan.parent / found[1].strip().rstrip(".").strip("`")
+
+
+def contract_sizes(path):
+    """{kind: "<width>x<height>"} of a contract that contract.py accepts."""
+    # Imported here: a plan without a contract does not need Pillow.
+    sys.dont_write_bytecode = True  # this script only reads
+    from check_asset import UsageError, read_contract
+    try:
+        contract, _ = read_contract(path)
+    except UsageError as error:
+        raise ValueError(error) from None
+    return {name: "{}x{}".format(*kind["size"]) for name, kind in contract["kinds"].items()}
+
+
 def check(plan, text):
     found = re.search(r"Palette:[ \t]*(.+)", text)
     if not found:
         raise ValueError("no 'Palette: <path>' line")
-    path = plan.parent / found[1].strip().rstrip(".").strip("`")
+    path = named_path(plan, found)
     palette = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(palette, dict):
         raise ValueError(f"{path}: not a JSON object of colour names")
+    # At the start of a line only: a description may hold the word.
+    found = re.search(r"^[ \t]*Contract:[ \t]*(.+)", text, re.MULTILINE)
+    sizes = contract_sizes(named_path(plan, found)) if found else None
     processes = {}
     for declaration in PROCESSES.glob("*/process.json"):
         data = json.loads(declaration.read_text(encoding="utf-8"))
@@ -104,7 +134,7 @@ def check(plan, text):
     names, status = set(), 0
     for number, row in enumerate(table(text), 1):
         name = row_name(row, number)
-        faults = row_faults(row, palette, processes)
+        faults = row_faults(row, palette, processes, sizes)
         if name in names:
             faults.append("two rows have the same name")
         names.add(name)
