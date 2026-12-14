@@ -83,8 +83,10 @@ class TestCodeDrawn(unittest.TestCase):
 
     def test_pixel_example_is_replayable_with_palette_colours_only(self):
         example = ROOT / "examples" / "pixel-potion"
-        for name in ("first.png", "second.png"):
-            draw_example(self.folder / name, "pixel-potion.py", example)
+        draw_example(self.folder / "first.png", "pixel-potion.py", example)
+        checked = run_draw(example / "pixel-potion.py", example / "palette.json",
+                           self.folder / "second.png", "--palette-only")
+        self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
         self.assertEqual((self.folder / "first.png").read_bytes(),
                          (self.folder / "second.png").read_bytes())
         palette = json.loads((example / "palette.json").read_text(encoding="utf-8"))
@@ -97,6 +99,54 @@ class TestCodeDrawn(unittest.TestCase):
         path = self.folder / name
         path.write_text(content, encoding="utf-8")
         return path
+
+    def draw_pixels(self, pixels):
+        """Runs --palette-only on an image of one row holding the given RGBA pixels."""
+        palette = self.write_file("palette.json", '{"ink": "#112233", "glow": "#44556680"}')
+        script = self.write_file(
+            "row.py",
+            "from PIL import Image\n"
+            "def draw(palette):\n"
+            f"    pixels = {pixels!r}\n"
+            "    image = Image.new('RGBA', (len(pixels), 1))\n"
+            "    for x, pixel in enumerate(pixels):\n"
+            "        image.putpixel((x, 0), pixel)\n"
+            "    return image\n",
+        )
+        return run_draw(script, palette, self.folder / "out" / "row.png", "--palette-only",
+                        "--preview", str(self.folder / "out" / "preview.png"))
+
+    def test_palette_only_passes_palette_colours_and_fully_transparent_pixels(self):
+        result = self.draw_pixels([
+            (0x11, 0x22, 0x33, 255), (0x11, 0x22, 0x33, 7),  # alpha ignored for "#rrggbb"
+            (0x44, 0x55, 0x66, 0x80),
+            (250, 1, 99, 0),
+        ])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(result.stdout.splitlines(), ["row.png written (4x1), palette check passed"])
+        self.assertTrue((self.folder / "out" / "row.png").is_file())
+        self.assertTrue((self.folder / "out" / "preview.png").is_file())
+
+    def test_palette_only_fails_on_off_palette_pixels_and_writes_nothing(self):
+        result = self.draw_pixels([(0x11, 0x22, 0x33, 255), (1, 2, 3, 255)])
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(result.stdout.splitlines(),
+                         ["#010203: 1 pixel, e.g. at (1, 0)", "1 off-palette pixel, nothing written"])
+        self.assertFalse((self.folder / "out").exists())
+
+        # A wrong alpha of an "#rrggbbaa" entry, then more colours than are listed.
+        result = self.draw_pixels(
+            [(0x44, 0x55, 0x66, 255)] + [(n, 0, 0, 255) for n in range(1, 6)] + [(5, 0, 0, 9)])
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), [
+            "#050000: 2 pixels, e.g. at (5, 0)",
+            "#445566: 1 pixel, e.g. at (0, 0)",
+            "#010000: 1 pixel, e.g. at (1, 0)",
+            "#020000: 1 pixel, e.g. at (2, 0)",
+            "#030000: 1 pixel, e.g. at (3, 0)",
+            "7 off-palette pixels, nothing written",
+        ])
+        self.assertFalse((self.folder / "out").exists())
 
     def draw_in_process(self, script, palette):
         with contextlib.redirect_stdout(io.StringIO()):
