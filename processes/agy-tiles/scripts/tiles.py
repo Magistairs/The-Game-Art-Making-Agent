@@ -7,7 +7,8 @@ cell, trimmed of a margin, is squared, cross-faded so that it wraps, scaled to <
 and written as <folder>/<name>.png, with a 3x3 repeat in <folder>/<name>.preview.png. A cell
 whose square is smaller than 1.5 times <size> is not written. Exits 1 then, or when the seam
 score of a tile is above 1.5: the colour jump across its edges over the jump between
-neighbouring pixels inside it.
+neighbouring pixels inside it. Also exits 1 when the evenness of a tile is above 16: the
+brightest minus the darkest mean luminance (0-255) of its 4 x 4 parts.
 """
 import argparse
 import math
@@ -19,6 +20,7 @@ from PIL import Image, ImageChops, ImageStat
 MARGIN = 0.05  # of the cell, cut from each side against cell borders
 FADE = 0.25  # of the square, the band cross-faded with the opposite edge
 MAX_SCORE = 1.5
+MAX_UNEVEN = 16  # levels of 255; a starting value, to tune on real tiles
 MIN_CROP = 1.5  # times the tile size: a smaller square of the sheet gives a blurry tile
 
 
@@ -38,6 +40,13 @@ def seam_score(image):
         inner = jump(side.crop((1, 0, width, height)), side.crop((0, 0, width - 1, height)))
         scores.append(edge / max(inner, 1))  # under one level, a step cannot be seen
     return max(scores)
+
+
+def evenness(tile):
+    """The brightest minus the darkest mean luminance of a 4 x 4 grid, in levels. 0 is even."""
+    grid = tile.convert("L").convert("F").resize((4, 4), Image.Resampling.BOX)
+    darkest, brightest = grid.getextrema()
+    return brightest - darkest
 
 
 def fade_sides(square):
@@ -101,11 +110,15 @@ def main(sheet, rows, columns, size, folder, names):
         tile = seamless(cell, size)
         tile.save(Path(folder) / f"{name}.png")
         repeat(tile).save(Path(folder) / f"{name}.preview.png")
-        score = seam_score(tile)
-        failed = failed or score > MAX_SCORE
-        verdict = f"FAIL, above {MAX_SCORE}" if score > MAX_SCORE else "ok"
-        print(f"{name}: seam score {score:.2f}, {verdict}")
+        score, uneven = seam_score(tile), evenness(tile)
+        failed = failed or score > MAX_SCORE or uneven > MAX_UNEVEN
+        print(f"{name}: seam score {score:.2f}, {verdict(score, MAX_SCORE)}; "
+              f"evenness {uneven:.1f}, {verdict(uneven, MAX_UNEVEN)}")
     return 1 if failed else 0
+
+
+def verdict(value, limit):
+    return f"FAIL, above {limit}" if value > limit else "ok"
 
 
 def positive(text):
