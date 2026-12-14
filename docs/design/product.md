@@ -116,7 +116,8 @@ After M1: `setup` (see First use), a skill in the same folder layout, with a dec
 `assetKinds` is empty, since it makes no asset of its own (the first one is made by the
 planned process).
 
-Built so far (M1, then M2 work and `agy-tiles`; `setup` is described under First use):
+Built so far (M1, then M2 work, `agy-tiles` and the first M3 work; `setup` is described
+under First use):
 - `code-drawn`: the agent writes a drawing script `draw(palette)` committed next to its
   PNG; `scripts/draw.py` runs it with the project's palette file. Unattended, free,
   pixel-identical on re-run with the same Pillow version. Its skill teaches drawing each
@@ -136,7 +137,10 @@ Built so far (M1, then M2 work and `agy-tiles`; `setup` is described under First
   the script draws at the grid size the style document gives (it stops and reports when none
   is given and no human can answer), never downscales or resizes, uses no anti-aliasing or
   blending, and places palette colours pixel by pixel, typically from a text grid of one
-  character per pixel.
+  character per pixel. For pixel art the skill adds `--palette-only`: `draw.py` then writes
+  nothing when a pixel that is not fully transparent has no palette colour (the RGB of a
+  `#rrggbb` entry or the RGBA of a `#rrggbbaa` one), lists the off-palette colours (most
+  pixels first, at most five) and exits 1.
 - Examples in `examples/` (shown in the README), drawn by `code-drawn`: a potion icon, an
   8-frame explosion sprite strip with a script that builds its enlarged GIF preview, and a
   16x16 pixel-art potion with its 8x preview.
@@ -174,6 +178,15 @@ Built so far (M1, then M2 work and `agy-tiles`; `setup` is described under First
   and fails a cell whose square is under 1.5 times the tile size, writing no file for it.
   Transitions between materials are not built yet: #155 adds them as a script of this process
   that also accepts code-drawn tiles.
+- Style contract (#147, M3): [docs/style-contract.md](../style-contract.md) defines one JSON
+  file per project holding the checkable facts of its style document (palette path, view
+  among `side`, `top-down` and `three-quarter`, pixel art or not, pixels per game unit,
+  ground colour, outline colour and width, and per asset kind its size, anchor and optional
+  height in game units). Every field but `heightUnits` is required (no default, no preset)
+  and unknown fields are refused. `processes/setup/scripts/contract.py` checks a contract:
+  exit 0 with one summary line per kind, or exit 1 with one line per problem, each starting
+  with its field name. The `setup` skill does not write a contract yet, and no check script
+  reads one yet (#148, #149, #150).
 - Install instructions in the README, for Linux and Windows: Python 3.10+ and Pillow in a
   virtual environment of the game project, then `claude plugin marketplace add` and
   `claude plugin install tgma-art@the-game-making-agent-art`; what each
@@ -181,6 +194,12 @@ Built so far (M1, then M2 work and `agy-tiles`; `setup` is described under First
   tool" example (only `backend: none` remains, so `code-drawn`). `pwsh` is needed only to run
   this repository's tests. Unit tests check that the README install commands match the
   manifests and that the declarations alone select `code-drawn` in that example.
+- Repository files for users and contributors: `CHANGELOG.md` (Keep a Changelog, an
+  `Unreleased` section, then one section per version; a test checks that its newest version
+  matches `.claude-plugin/plugin.json`), `CONTRIBUTING.md` (linked from the README: report a
+  bug, run the tests, pull request terms quoted from `LICENSE`, automated maintenance),
+  `SECURITY.md` (private vulnerability reports) and a bug report form in
+  `.github/ISSUE_TEMPLATE/`.
 
 ## Main features and trade-off
 
