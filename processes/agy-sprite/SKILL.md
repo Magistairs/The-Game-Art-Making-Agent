@@ -139,9 +139,6 @@ Windows):
 python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/sheet.py" <asset folder>/<name>.<png or jpg> <asset folder>/<name> --frames <N> --height <pixels> --ground "#rrggbb" --walk
 ```
 
-On a redo, delete the `<asset folder>/<name>/` folder first: the script does not remove the
-files of an earlier run.
-
 `--height` is the character's height in the game and `--ground` a ground colour of the
 project's palette. Keep `--walk` for a 4-frame walk cycle only. The script keeps the alpha
 of a transparent PNG or keys out flat magenta, cuts the frames on empty columns, aligns them

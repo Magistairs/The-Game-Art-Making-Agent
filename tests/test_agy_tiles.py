@@ -23,11 +23,11 @@ class TestAgyTiles(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.folder = Path(folder.name)
 
-    def run_script(self, sheet, rows, columns, size, *names):
+    def run_script(self, sheet, rows, columns, size, *names, folder=None):
         sheet.save(self.folder / "sheet.png")
         return subprocess.run(
             [sys.executable, str(SCRIPT), str(self.folder / "sheet.png"), str(rows), str(columns),
-             str(size), str(self.folder), *names],
+             str(size), str(folder or self.folder), *names],
             capture_output=True, text=True)
 
     def test_prompt_asks_for_a_grid_of_flat_lit_materials(self):
@@ -63,9 +63,55 @@ class TestAgyTiles(unittest.TestCase):
         # A hard edge just where the cross-fade cuts the square stays on the seam.
         step = Image.new("RGB", (200, 200), (0, 0, 0))
         ImageDraw.Draw(step).rectangle((145, 0, 199, 199), fill=(255, 255, 255))
-        failed = self.run_script(step, 1, 1, 135, "step")
+        failed = self.run_script(step, 1, 1, 64, "step")
         self.assertEqual(failed.returncode, 1, failed.stdout + failed.stderr)
         self.assertRegex(failed.stdout, r"step: seam score \d+\.\d\d, FAIL")
+
+    def assert_refused(self, result, *wanted):
+        """Exit code 2, one error line holding every wanted text, and nothing written."""
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertEqual(len(result.stderr.splitlines()), 1, result.stderr)
+        for text in wanted:
+            self.assertIn(text, result.stderr)
+        self.assertEqual([path.name for path in self.folder.iterdir()], ["sheet.png"])
+
+    def test_rows_columns_and_size_below_1_are_refused(self):
+        sheet = Image.new("RGB", (200, 200))
+        for numbers, argument in (((0, 1, 64), "rows"), ((1, -1, 64), "columns"),
+                                  ((1, 1, 0), "size")):
+            result = self.run_script(sheet, *numbers, "a")
+            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self.assertIn("usage:", result.stderr)
+            self.assertIn(f"argument {argument}: must be 1 or more", result.stderr)
+
+    def test_more_names_than_cells_are_refused(self):
+        result = self.run_script(Image.new("RGB", (400, 200)), 1, 2, 64, "a", "b", "c")
+        self.assert_refused(result, "3 names", "2 cells")
+
+    def test_names_that_are_not_plain_file_names_are_refused(self):
+        for name in ("sub/b", "sub\\b", ".", ".."):
+            result = self.run_script(Image.new("RGB", (400, 200)), 1, 2, 64, "a", name)
+            self.assert_refused(result, repr(name))
+
+    def test_output_folder_and_parents_are_created(self):
+        output = self.folder / "assets" / "ground"
+        result = self.run_script(Image.new("RGB", (200, 200)), 1, 1, 64, "a", folder=output)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue((output / "a.png").is_file())
+
+    def test_cell_too_small_fails_and_the_others_are_cut(self):
+        # 199 pixels in 2 columns: cells 99 and 100 wide, crops of 89 and 90 (1.5 x 60).
+        result = self.run_script(Image.new("RGB", (199, 100)), 1, 2, 60, "small", "large")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("small: FAIL, crop of 89 pixels, below the minimum of 90", result.stdout)
+        self.assertRegex(result.stdout, r"large: seam score \d+\.\d\d, ok")
+        self.assertFalse((self.folder / "small.png").exists())
+        self.assertTrue((self.folder / "large.png").is_file())
+
+    def test_fewer_names_than_cells_still_works(self):
+        result = self.run_script(Image.new("RGB", (400, 200)), 1, 2, 64, "a")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue((self.folder / "a.png").is_file())
 
     def test_declaration_says_textures_not_pixel_art_nor_transitions(self):
         declaration = json.loads((FOLDER / "process.json").read_text(encoding="utf-8"))
