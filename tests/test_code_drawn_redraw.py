@@ -170,11 +170,14 @@ class TestRedraw(unittest.TestCase):
             self.assertFalse((self.art / "dot.gif").exists())
 
     def test_examples_match_their_scripts(self):
+        # rig-walk/base.py has no draw: line while its PNG is not committed.
         self.assert_run(redraw(ROOT / "examples", "--check"), 0,
                         "unchanged explosion/explosion.png",
                         "unchanged pixel-potion/pixel-potion.png",
                         "unchanged potion/potion.png",
-                        "0 changed, 3 unchanged, 0 failed, 0 skipped")
+                        "skipped rig-walk/base.py: no draw: line, add to its docstring: "
+                        "draw: palette=<path> output=<path> [preview=<path>] [scale=N] [palette-only]",
+                        "0 changed, 3 unchanged, 0 failed, 1 skipped")
 
 
 if __name__ == "__main__":

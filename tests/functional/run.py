@@ -21,6 +21,8 @@ POSE = PROCESSES / "agy-sprite" / "scripts" / "pose.py"
 SHEET = PROCESSES / "agy-sprite" / "scripts" / "sheet.py"
 TILES = PROCESSES / "agy-tiles" / "scripts" / "tiles.py"
 TRANSITIONS = PROCESSES / "transition-tiles" / "scripts" / "transitions.py"
+RIG = PROCESSES / "rig" / "scripts" / "rig.py"
+RIG_WALK = PROCESSES.parent / "examples" / "rig-walk"
 
 # (script, arguments, outputs to compare), in order, run from the project's folder.
 RUNS = (
@@ -41,6 +43,9 @@ RUNS = (
      ("art/grass.png", "art/grass.preview.png", "art/sand.png", "art/sand.preview.png")),
     # No reference images yet: only the exit code is checked.
     (TRANSITIONS, ("art/sand.png", "art/grass.png", "art", "--name", "sand-grass"), ()),
+    (DRAW, (str(RIG_WALK / "base.py"), str(RIG_WALK / "palette.json"), "art/rig-base.png"), ()),
+    (RIG, ("art/rig-base.png", str(RIG_WALK / "rig.json"), str(RIG_WALK / "poses.json"),
+           str(RIG_WALK / "palette.json"), "art/rig-walk.png"), ()),
 )
 
 

@@ -1,0 +1,16 @@
+{
+  "size": [32, 38],
+  "outline": { "colour": "ink", "width": 1 },
+  "parts": [
+    { "name": "torso", "rect": [10, 0, 8, 11], "pivot": [13.5, 9], "at": [15.5, 23], "parent": null, "order": 6 },
+    { "name": "head", "rect": [0, 0, 9, 8], "pivot": [4, 7], "at": [16, 14], "parent": "torso", "order": 7 },
+    { "name": "upper_arm", "rect": [19, 0, 4, 6], "pivot": [20.5, 1], "at": [15.5, 16], "parent": "torso", "order": 8 },
+    { "name": "forearm", "rect": [24, 0, 4, 7], "pivot": [25.5, 1], "at": [15.5, 19], "parent": "upper_arm", "order": 9 },
+    { "name": "upper_arm_far", "rect": [29, 0, 4, 6], "pivot": [30.5, 1], "at": [15.5, 16], "parent": "torso", "order": 0 },
+    { "name": "forearm_far", "rect": [34, 0, 4, 7], "pivot": [35.5, 1], "at": [15.5, 19], "parent": "upper_arm_far", "order": 1 },
+    { "name": "thigh", "rect": [0, 12, 4, 8], "pivot": [1.5, 13], "at": [15.5, 23], "parent": "torso", "order": 4 },
+    { "name": "shin", "rect": [5, 12, 5, 8], "pivot": [6.5, 13], "at": [15.5, 28], "parent": "thigh", "order": 5, "end": [7, 19], "bend": 1 },
+    { "name": "thigh_far", "rect": [12, 12, 4, 8], "pivot": [13.5, 13], "at": [15.5, 23], "parent": "torso", "order": 2 },
+    { "name": "shin_far", "rect": [17, 12, 5, 8], "pivot": [18.5, 13], "at": [15.5, 28], "parent": "thigh_far", "order": 3, "end": [19, 19], "bend": 1 }
+  ]
+}

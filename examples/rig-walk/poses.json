@@ -1,0 +1,31 @@
+{
+  "frameMs": 120,
+  "frames": [
+    {
+      "offset": [0, 1],
+      "angles": { "upper_arm": 30, "forearm": -10, "upper_arm_far": -30, "forearm_far": -40 },
+      "targets": { "shin": [19.5, 34], "shin_far": [11.5, 33] }
+    },
+    {
+      "angles": { "upper_arm": 12, "forearm": -15, "upper_arm_far": -12, "forearm_far": -30 },
+      "targets": { "shin": [17, 34], "shin_far": [13.5, 31] }
+    },
+    {
+      "angles": { "upper_arm": -12, "forearm": -30, "upper_arm_far": 12, "forearm_far": -20 },
+      "targets": { "shin": [14, 34], "shin_far": [17.5, 32] }
+    },
+    {
+      "offset": [0, 1],
+      "angles": { "upper_arm": -30, "forearm": -40, "upper_arm_far": 30, "forearm_far": -10 },
+      "targets": { "shin": [11.5, 33], "shin_far": [19.5, 34] }
+    },
+    {
+      "angles": { "upper_arm": -12, "forearm": -30, "upper_arm_far": 12, "forearm_far": -15 },
+      "targets": { "shin": [13.5, 31], "shin_far": [17, 34] }
+    },
+    {
+      "angles": { "upper_arm": 12, "forearm": -20, "upper_arm_far": -12, "forearm_far": -30 },
+      "targets": { "shin": [17.5, 32], "shin_far": [14, 34] }
+    }
+  ]
+}

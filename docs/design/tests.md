@@ -14,8 +14,12 @@ One bullet per script or doc. To add coverage, add a bullet or extend that scrip
 bullet, never another one: parallel PRs then change different lines and do not conflict.
 
 - Declarations: lint; the `setup` skill and declaration are found; the declarations alone,
-  skipping those with an empty `assetKinds`, select `code-drawn` and `transition-tiles` for
-  "no external tool".
+  skipping those with an empty `assetKinds`, select `code-drawn`, `rig` and `transition-tiles`
+  for "no external tool".
+- `rig.py`: a part rotates around its pivot; a two-bone limb reaches its target and an
+  unreachable one stops the run; parts are drawn in their order; a joint gap takes the parent's
+  edge colour, the outline is added and the strip and data file are byte-identical on re-run; a
+  bad rig writes nothing; `examples/rig-walk/` renders and passes the frame checks.
 - Code-drawn fixtures: coin and shaded character are re-drawn and compared to their
   reference pixel hashes.
 - Pixel-art example (`examples/pixel-potion/`): re-draws byte-identical and uses only

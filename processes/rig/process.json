@@ -1,0 +1,14 @@
+{
+  "formatVersion": 1,
+  "id": "rig",
+  "name": "Rigged animation of one drawn character (Pillow)",
+  "assetKinds": ["sprites"],
+  "styles": ["pixel art and flat shapes without anti-aliasing, for a character seen from one side whose sprite is made of small parts; its parts must be drawn first"],
+  "mode": "unattended",
+  "backend": "none",
+  "cost": "free",
+  "keys": [],
+  "outputLicence": "Built only from your own drawing of the parts: its licence and terms apply.",
+  "verification": "Re-run scripts/rig.py with the same base drawing, rig, poses and palette: with the same Pillow version the pixels are identical. It writes nothing unless the frame checks pass (no hole, detached island or size jump). Then review the strip with the motion sheet and checklist.",
+  "replay": "The base drawing of the parts, the rig file, the pose file, the palette file and the Pillow version. It writes the strip and its frame data as a .json file of the same name (image, frames, frameWidth, frameHeight, frameMs)."
+}
