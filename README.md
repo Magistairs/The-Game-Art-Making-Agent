@@ -157,4 +157,8 @@ one-off Pillow step; the agy-sprite process now does it with
 [`sheet.py`](processes/agy-sprite/scripts/sheet.py), which keys out the magenta, cuts the
 frames, aligns them on their feet and checks them.
 
+## Licence
+
+The plugin is under [Apache 2.0 with the Commons Clause](LICENSE): you may use, modify and share it, not sell it or a modified version, as a product or as a hosted or paid service. It is not open source. The assets you make with it are yours, and you may sell them.
+
 Made with [The Game Making Agent](https://github.com/Magistairs/The-Game-Making-Agent)
