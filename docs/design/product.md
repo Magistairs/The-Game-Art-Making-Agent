@@ -143,10 +143,10 @@ under First use):
   pixels first, at most five) and exits 1. A script that defines `FRAMES` and
   `draw(palette, frame)` is an animation: `draw.py` writes the strip, its frame data
   (`<output>.json`, the keys of `agy-sprite`'s) and on request a looping GIF on a `--ground`
-  colour, and writes nothing when a frame has another size, is empty or, with `GROUNDED`,
-  moves its lowest opaque row.
+  colour, and writes nothing when a frame has another size, is empty (the last one may be) or,
+  with `GROUNDED`, moves its lowest opaque row.
 - Examples in `examples/` (shown in the README), drawn by `code-drawn`: a potion icon, an
-  8-frame explosion sprite strip with a script that builds its enlarged GIF preview, and a
+  8-frame explosion animation (sprite strip, frame data and enlarged GIF preview), and a
   16x16 pixel-art potion with its 8x preview.
 - Examples in `examples/agy/` (shown in the README), made with agy for two games and
   committed with their prompts: an illustrated mercenary, an island title-screen candidate,

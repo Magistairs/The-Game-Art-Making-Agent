@@ -15,8 +15,9 @@ A script that defines FRAMES (2 or more) is an animation: it defines draw(palett
 frame from 0. The output is the strip of the frames side by side, with <output>.json next to it:
 image, frames, frameWidth, frameHeight, frameMs (the script's FRAME_MS, 100 when absent).
 --preview <file.gif> writes a looping GIF on the --ground colour; a .png preview shows the strip.
-Nothing is written unless every frame has the size of frame 0, no frame is fully transparent
-and, when the script sets GROUNDED = True, the lowest opaque row is the same in every frame.
+Nothing is written unless every frame has the size of frame 0, no frame but the last one is
+fully transparent and, when the script sets GROUNDED = True, the lowest opaque row is the same
+in every frame.
 
 Exit codes:
   0  image written
@@ -146,10 +147,12 @@ def check_frames(frames, grounded):
     width, height = frames[0].size
     sizes = [f"{i} is {frame.width}x{frame.height}" for i, frame in enumerate(frames)
              if frame.size != (width, height)]
-    empty = [i for i, frame in enumerate(frames) if not frame.getchannel("A").getbbox()]
+    # The last frame may be empty: an effect that disappears.
+    empty = [i for i, frame in enumerate(frames[:-1]) if not frame.getchannel("A").getbbox()]
     results = [
         ("size", not sizes, f"frame 0 is {width}x{height}" + "".join(f", frame {s}" for s in sizes)),
-        ("visible", not empty, f"fully transparent frames {empty}" if empty else "no empty frame"),
+        ("visible", not empty,
+         f"fully transparent frames {empty}" if empty else "no empty frame before the last one"),
     ]
     if grounded:
         rows = [lowest_opaque_row(frame) for frame in frames]

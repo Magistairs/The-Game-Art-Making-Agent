@@ -178,8 +178,9 @@ def draw(palette, frame):
 
 `draw.py` writes the frames side by side in `<output.png>` and their frame data in
 `<output>.json` (`image`, `frames`, `frameWidth`, `frameHeight`, `frameMs`): commit both. It
-writes nothing, and exits 1, unless every frame has the size of frame 0, no frame is fully
-transparent and, with `GROUNDED`, the lowest opaque row is the same in every frame.
+writes nothing, and exits 1, unless every frame has the size of frame 0, no frame but the last
+one (an effect that disappears) is fully transparent and, with `GROUNDED`, the lowest opaque
+row is the same in every frame.
 A looping GIF to watch, on the ground colour of the style document (do not commit it):
 
 ```

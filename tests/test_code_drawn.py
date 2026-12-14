@@ -17,6 +17,7 @@ EXAMPLE = ROOT / "tests" / "fixtures" / "code-drawn"
 # The references of the examples: update one only when its script, palette.json or Pillow changes.
 COIN_PIXELS_SHA256 = "0ba8f7deaac124a00ef197071e1a49e11459df8d19c816865c01ba28d3b289f6"
 CHARACTER_PIXELS_SHA256 = "42c9e53b79112e81c48fad66824dbb945723492d6d1716c19adba24c9a531a03"
+EXPLOSION_PIXELS_SHA256 = "149a0a205de1bd99a0f9b4057e547e6b252c3a2de50cb85f5d291a74bdf3b154"
 
 # Error cases call main() in-process: only the command line contract needs a new interpreter.
 spec = importlib.util.spec_from_file_location("draw_runner", RUNNER)
@@ -94,6 +95,15 @@ class TestCodeDrawn(unittest.TestCase):
         with Image.open(self.folder / "first.png") as drawn:
             used = {colour for _, colour in drawn.convert("RGBA").getcolors()}
         self.assertLessEqual(used, allowed | {(0, 0, 0, 0)})
+
+    def test_explosion_example_matches_the_reference(self):
+        draw_example(self.folder / "explosion.png", "explosion.py", ROOT / "examples" / "explosion")
+        with Image.open(self.folder / "explosion.png") as drawn:
+            self.assertEqual((drawn.size, hashlib.sha256(drawn.tobytes()).hexdigest()),
+                             ((512, 64), EXPLOSION_PIXELS_SHA256))
+        committed = ROOT / "examples" / "explosion" / "explosion.json"
+        self.assertEqual((self.folder / "explosion.json").read_text(encoding="utf-8"),
+                         committed.read_text(encoding="utf-8"))
 
     def write_file(self, name, content):
         path = self.folder / name
@@ -196,21 +206,22 @@ class TestCodeDrawn(unittest.TestCase):
                     self.assertEqual(shown.getpixel((left * 2 + dx, top * 2 + dy)), ink)
                 self.assertEqual(shown.getpixel((7, 0)), ground)
 
-        # Without FRAME_MS a frame lasts 100 ms, and a .png preview enlarges the strip.
-        script = self.animation(self.WALK)
+        # Without FRAME_MS a frame lasts 100 ms, and a .png preview enlarges the strip. The last
+        # frame may be empty: an effect that disappears.
+        script = self.animation(self.WALK + [((4, 3), None)])
         result = run_draw(script, self.folder / "palette.json", self.folder / "plain.png",
                           "--preview", str(self.folder / "big.png"), "--scale", "2")
         self.assertEqual(result.returncode, 0, result.stderr)
         data = json.loads((self.folder / "plain.json").read_text(encoding="utf-8"))
         self.assertEqual(data["frameMs"], 100)
         with Image.open(self.folder / "big.png") as preview:
-            self.assertEqual((preview.format, preview.size), ("PNG", (24, 6)))
+            self.assertEqual((preview.format, preview.size), ("PNG", (32, 6)))
 
     def test_each_failing_frame_check_writes_nothing(self):
         first = self.WALK[0]
         cases = [
             ("size", [first, ((5, 3), (0, 1, 1, 3))], ""),
-            ("visible", [first, ((4, 3), None)], ""),
+            ("visible", [first, ((4, 3), None), first], ""),
             ("grounded", [first, ((4, 3), (0, 0, 1, 2))], "GROUNDED = True\n"),
         ]
         for check, frames, settings in cases:

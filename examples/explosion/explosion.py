@@ -1,20 +1,20 @@
-"""An 8-frame explosion, 64x64 per frame, as one 512x64 sprite strip. Drawn with Pillow 12.3.0.
+"""An 8-frame explosion, 64x64 per frame: a draw.py animation. Drawn with Pillow 12.3.0.
 
 The fireball is a cluster of blobs; glow is a blurred halo under it; sparks and blob offsets
 come from random.Random(7), so the strip is the same on every run.
 
-Re-run from this folder:
-    python ../../processes/code-drawn/scripts/draw.py explosion.py palette.json explosion.png
-    python preview.py
+Re-run from this folder (the strip explosion.png, explosion.json and the GIF):
+    python ../../processes/code-drawn/scripts/draw.py explosion.py palette.json explosion.png --preview explosion.gif --scale 4 --ground "#282c3c"
 """
 import math
 import random
 
 from PIL import Image, ImageDraw, ImageFilter
 
-FRAME = 64
-COUNT = 8  # not FRAMES, which would make this a draw.py animation
-SCALE = 4
+SIZE = 64
+FRAMES = 8
+FRAME_MS = 80
+SCALE = 4  # drawn this many times larger, then reduced
 
 
 def rgba(hex_colour, alpha):
@@ -25,11 +25,19 @@ def disc(pen, x, y, r, colour):
     pen.ellipse((x - r, y - r, x + r, y + r), fill=colour)
 
 
-def frame(palette, i, blobs, puffs, sparks):
-    size = FRAME * SCALE
+def draw(palette, frame):
+    # The same seed for every frame: blobs, puffs and sparks keep their place along the animation.
+    rng = random.Random(7)
+    blobs = [(0, 0, 1.0)] + [(rng.uniform(-9, 9), rng.uniform(-9, 9), rng.uniform(0.5, 0.8))
+                             for _ in range(6)]
+    puffs = [(n * math.tau / 7 + rng.uniform(-0.3, 0.3), rng.uniform(12, 20), rng.uniform(6, 9))
+             for n in range(7)]
+    sparks = [(rng.uniform(0, math.tau), rng.uniform(22, 30)) for _ in range(12)]
+
+    size = SIZE * SCALE
     c = size / 2
     u = SCALE  # one final pixel
-    t = i / (COUNT - 1)
+    t = frame / (FRAMES - 1)
     out = Image.new("RGBA", (size, size))
 
     # Halo: soft glow of the fire colour, strongest early.
@@ -72,16 +80,3 @@ def frame(palette, i, blobs, puffs, sparks):
             pen.line((x, y, x - math.cos(angle) * tail, y - math.sin(angle) * tail),
                      fill=rgba(palette["spark"], alpha), width=int(1.5 * u))
     return out.reduce(SCALE)
-
-
-def draw(palette):
-    rng = random.Random(7)
-    blobs = [(0, 0, 1.0)] + [(rng.uniform(-9, 9), rng.uniform(-9, 9), rng.uniform(0.5, 0.8))
-                             for _ in range(6)]
-    puffs = [(n * math.tau / 7 + rng.uniform(-0.3, 0.3), rng.uniform(12, 20), rng.uniform(6, 9))
-             for n in range(7)]
-    sparks = [(rng.uniform(0, math.tau), rng.uniform(22, 30)) for _ in range(12)]
-    strip = Image.new("RGBA", (FRAME * COUNT, FRAME))
-    for i in range(COUNT):
-        strip.paste(frame(palette, i, blobs, puffs, sparks), (i * FRAME, 0))
-    return strip
