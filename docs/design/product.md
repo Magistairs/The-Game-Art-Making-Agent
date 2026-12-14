@@ -144,7 +144,10 @@ under First use):
   `draw(palette, frame)` is an animation: `draw.py` writes the strip, its frame data
   (`<output>.json`, the keys of `agy-sprite`'s) and on request a looping GIF on a `--ground`
   colour, and writes nothing when a frame has another size, is empty (the last one may be) or,
-  with `GROUNDED`, moves its lowest opaque row. `scripts/redraw.py <project folder> [--check]`
+  with `GROUNDED`, moves its lowest opaque row. A script that defines `VARIANTS` (axis names to
+  lists of values) is drawn once per combination into one sheet, one row each, with `rows`
+  (variant and `y`) in the data file; `--only <axis>=<value>` limits the preview to some rows.
+  `scripts/redraw.py <project folder> [--check]`
   redraws in one batch every script whose docstring holds a `draw:` line, and reports which
   assets changed; `palette-only` on that line gives the same check, and the asset is reported
   `failed` and not written. For an animation the batch writes the strip and its frame data,

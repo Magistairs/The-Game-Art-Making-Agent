@@ -13,6 +13,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `agy-sprite` gives agy a free pose guide for a 4-frame side-view walk facing right; the guide script can also draw front and back walks, and arms in the side view
 - `draw.py --palette-only` refuses to write an image that has a colour outside your palette
 - `code-drawn` animations: a script with `FRAMES` and `draw(palette, frame)` gives a sprite strip, its frame data as JSON, an animated GIF preview and frame checks
+- `code-drawn` variants: one script with `VARIANTS` draws every version of an object (directions, states) as one sheet, with the row of each version in its JSON; `--only` previews some of them
 - `tiles.py check` tells whether any finished square tile, pixel art included, repeats without a visible seam or uneven brightness, and writes its 3x3 preview
 - `transition-tiles`, a new process: builds the 16 transition tiles between two ground tiles, pixel art included, with a JSON file for your game and a preview map; free, without agy
 - `redraw.py` redraws every `code-drawn` asset of your project at once and says which ones changed; `--check` only reports. A drawing script needs a `draw:` line in its docstring, where `palette-only` keeps off-palette pixel art from being written
