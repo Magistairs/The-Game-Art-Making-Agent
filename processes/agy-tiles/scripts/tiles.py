@@ -9,6 +9,13 @@ whose square is smaller than 1.5 times <size> is not written. Exits 1 then, or w
 score of a tile is above 1.5: the colour jump across its edges over the jump between
 neighbouring pixels inside it. Also exits 1 when the evenness of a tile is above 16: the
 brightest minus the darkest mean luminance (0-255) of its 4 x 4 parts.
+
+       python tiles.py check <tile.png> [<tile.png> ...] [--preview-folder <folder>]
+
+Measures finished square tiles, whatever made them, against the same two limits, without
+changing them; a tile under 2 pixels is not accepted. With a preview folder, writes the 3x3
+repeat of each as <name>-3x3.png, a tile under 64 pixels enlarged with nearest-neighbour.
+Exits 1 when a tile fails, 2 when one cannot be read or is not square.
 """
 import argparse
 import math
@@ -22,6 +29,7 @@ FADE = 0.25  # of the square, the band cross-faded with the opposite edge
 MAX_SCORE = 1.5
 MAX_UNEVEN = 16  # levels of 255; a starting value, to tune on real tiles
 MIN_CROP = 1.5  # times the tile size: a smaller square of the sheet gives a blurry tile
+PREVIEW_SIDE = 64  # a smaller tile is enlarged by a whole factor in its check preview
 
 
 def jump(first, second):
@@ -110,15 +118,51 @@ def main(sheet, rows, columns, size, folder, names):
         tile = seamless(cell, size)
         tile.save(Path(folder) / f"{name}.png")
         repeat(tile).save(Path(folder) / f"{name}.preview.png")
-        score, uneven = seam_score(tile), evenness(tile)
-        failed = failed or score > MAX_SCORE or uneven > MAX_UNEVEN
-        print(f"{name}: seam score {score:.2f}, {verdict(score, MAX_SCORE)}; "
-              f"evenness {uneven:.1f}, {verdict(uneven, MAX_UNEVEN)}")
+        failed = report(name, tile) or failed
     return 1 if failed else 0
+
+
+def report(name, tile):
+    """Prints both measures of a tile; true when one is above its limit."""
+    score, uneven = seam_score(tile), evenness(tile)
+    print(f"{name}: seam score {score:.2f}, {verdict(score, MAX_SCORE)}; "
+          f"evenness {uneven:.1f}, {verdict(uneven, MAX_UNEVEN)}")
+    return score > MAX_SCORE or uneven > MAX_UNEVEN
 
 
 def verdict(value, limit):
     return f"FAIL, above {limit}" if value > limit else "ok"
+
+
+def check(arguments):
+    parser = argparse.ArgumentParser(prog="tiles.py check")
+    parser.add_argument("tiles", nargs="+", metavar="tile")
+    parser.add_argument("--preview-folder", type=Path)
+    options = parser.parse_args(arguments)
+    loaded = []  # all of them first: a refused tile means nothing is printed or written
+    for path in options.tiles:
+        try:
+            with Image.open(path) as opened:
+                tile = opened.convert("RGB")
+        except (OSError, SyntaxError, ValueError, Image.DecompressionBombError):
+            parser.exit(2, f"{parser.prog}: error: not a readable image: {path!r}\n")
+        width, height = tile.size
+        if width != height or width < 2:  # one pixel has no neighbour to compare with
+            parser.exit(2, f"{parser.prog}: error: not square, or under 2 pixels: "
+                           f"{path!r} is {width}x{height}\n")
+        loaded.append((path, tile))
+    if options.preview_folder:
+        options.preview_folder.mkdir(parents=True, exist_ok=True)
+    failed = False
+    for path, tile in loaded:
+        if options.preview_folder:
+            repeated = repeat(tile)
+            scale = math.ceil(PREVIEW_SIDE / tile.width)  # 1 from PREVIEW_SIDE up
+            repeated = repeated.resize((repeated.width * scale, repeated.height * scale),
+                                       Image.Resampling.NEAREST)
+            repeated.save(options.preview_folder / f"{Path(path).stem}-3x3.png")
+        failed = report(path, tile) or failed
+    return 1 if failed else 0
 
 
 def positive(text):
@@ -129,6 +173,8 @@ def positive(text):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["check"]:
+        sys.exit(check(sys.argv[2:]))
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("sheet")
     parser.add_argument("rows", type=positive)

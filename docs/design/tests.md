@@ -26,6 +26,11 @@ bullet, never another one: parallel PRs then change different lines and do not c
   nothing on an off-palette pixel.
 - Docs: the `plugin install` lines of every doc match the plugin manifests; every local
   link and image exists.
+- `check.py` (`setup`): reports present, missing and too old prerequisites and which
+  processes can run, from faked lookups, and runs without Pillow.
+- `ramp.py` (`setup`): builds known colours, adds them to a palette without replacing any,
+  and checks that each set of shades rises in relative luminance with enough contrast.
+- `plan.py` (`setup`): reports each fault of a kit plan and prints its next entry.
 - `agy-sprite` skill: asks agy for one image and no shell command; gives the pose guide to
   agy for layout and poses only.
 - `fetch_image.py`: copies the one image written since a given time from a fake agy folder
@@ -61,10 +66,13 @@ test or CI job calls agy.
 
 ## Image outputs in unit tests
 
-No test compares against a committed PNG. A test renders its fixture into a temporary
+No unit test compares against a committed PNG (one exception below). A test renders its fixture into a temporary
 folder and compares the SHA-256 of the raw pixels (`image.tobytes()`, plus size and mode)
 with a hash kept as text in the repository. A missing reference fails the test: a test never
 skips. Every script takes an explicit seed when it uses randomness.
+
+The exception is `tests/test_icon.py`: the plugin icon (`.claude-plugin/icon.png`) is the
+file under test, so its pixels are compared with what `tools/icon.py` draws.
 
 The functional run is not a unit test: it compares pixels with the images committed in
 `tests/functional/project/`.
