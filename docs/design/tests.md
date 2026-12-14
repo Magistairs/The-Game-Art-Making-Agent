@@ -25,7 +25,9 @@ bullet, never another one: parallel PRs then change different lines and do not c
   missing `draw()` or a non-image result each give one line and exit code 2. An animation
   writes its strip, frame data (byte-identical on re-run) and looping GIF; each failing frame
   check and the palette check of the strip write nothing; a bad `FRAMES`, `FRAME_MS` or a GIF
-  without `--ground` gives one line.
+  without `--ground` gives one line. A script with `VARIANTS` writes one row per combination
+  and its `rows` data (byte-identical on re-run); a failing row is named and writes nothing;
+  `--only` limits the preview.
 - `draw.py --palette-only`: accepts palette colours and full transparency, and writes
   nothing on an off-palette pixel.
 - Docs: the `plugin install` lines of every doc match the plugin manifests; every local
