@@ -59,8 +59,10 @@ bullet, never another one: parallel PRs then change different lines and do not c
 - `check_asset.py` (`setup`): passes and fails each of its checks on small images drawn in
   the test, and exits 2 on a usage error.
 - `agy-sprite` skill: asks agy for one image and no shell command; gives the pose guide to
-  agy for layout and poses only; runs `check_asset.py` without blocking the commit, while the
-  `code-drawn` skill commits only once it passes.
+  agy for layout and poses only; commits a still sprite only once `check_asset.py` passes, as
+  the `code-drawn` skill does.
+- `still.py` (`agy-sprite`): turns an agy-like JPEG into a PNG that `check_asset.py` passes,
+  and writes nothing when the background cannot be cut out.
 - `fetch_image.py`: copies the one image written since a given time from a fake agy folder
   and fails on none or several.
 - `sheet.py`: cuts, aligns and checks sheets drawn in the test, removes an earlier run's

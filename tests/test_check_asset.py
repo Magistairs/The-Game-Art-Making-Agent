@@ -14,6 +14,7 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "processes" / "setup" / "scripts" / "check_asset.py"
 FIXTURE = ROOT / "tests" / "fixtures" / "contract"
+STILL = ROOT / "processes" / "agy-sprite" / "scripts" / "still.py"
 
 # Cases call main() in-process: only the command line contract needs a new interpreter.
 spec = importlib.util.spec_from_file_location("check_asset", SCRIPT)
@@ -90,6 +91,33 @@ class TestCheckAsset(unittest.TestCase):
                 with contextlib.redirect_stderr(errors):
                     self.assertEqual(checker.main(wrong), 2)
                 self.assertEqual(len(errors.getvalue().splitlines()), 1, errors.getvalue())
+
+    def test_agy_jpeg_scaled_by_still_passes(self):
+        source, asset = self.folder / "hero.agy.jpg", self.folder / "asset.png"
+        arguments = self.arguments(sprite(), "character")  # writes the contract
+        self.contract["pixelArt"] = False  # agy makes no pixel art: scaling smooths the edges
+        self.contract["kinds"]["character"]["heightUnits"] = 1  # 16 pixels, under the size
+        (self.folder / "contract.json").write_text(json.dumps(self.contract), encoding="utf-8")
+        command = [sys.executable, str(STILL), str(source), str(asset), arguments[0], "--kind", "character"]
+
+        # A background that cannot be cut out would pass the check as part of the sprite.
+        Image.new("RGB", (1024, 1024), "white").save(source)
+        asset.unlink()
+        result = subprocess.run(command, capture_output=True, text=True)
+        self.assertEqual((result.returncode, asset.exists()), (1, False), result.stdout + result.stderr)
+
+        image = Image.new("RGB", (1024, 1024), "#ff00ff")
+        ImageDraw.Draw(image).rectangle((262, 100, 761, 899), fill=LIGHT, outline=INK, width=60)
+        image.save(source)
+        result = subprocess.run(command, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = checker.main(arguments)
+        self.assertEqual(code, 0, output.getvalue())  # "size" included: 16x24
+        with Image.open(asset) as scaled:
+            _, top, _, bottom = checker.opaque_box(checker.opaque_pixels(scaled.convert("RGBA")))
+        self.assertEqual(bottom - top, 16)
 
     def test_size(self):
         self.assert_verdict(sprite(), "size", "ok")
