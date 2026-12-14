@@ -67,7 +67,8 @@ def read_object(path, anchor_rule):
     """(frame to draw, its anchor, height of its opaque box) of an asset or a strip."""
     image = check_asset.read_asset(path)
     data_path = path.with_suffix(".json")
-    data = asset_data.read_json(data_path) if data_path.exists() else None
+    data = (check_asset.read_json(data_path, "the existing data file")
+            if data_path.exists() else None)
     if not (isinstance(data, dict) and "image" in data):  # none, or another file such as a palette
         data = {}
     strip = asset_data.strip_of(data_path, data, image)
