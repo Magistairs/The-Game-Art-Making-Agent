@@ -97,9 +97,9 @@ file, which `setup` helps you write: the plugin has no default style.
 **`code-drawn`**: Python 3.10+ and Pillow (see [Prerequisites](#prerequisites)). Nothing else: it
 is free and uses no external tool.
 
-**`agy-sprite`** and **`agy-tiles`** (optional): `agy`, the Antigravity CLI, on your PATH. They
-use agy's own quota. `agy-tiles` also needs Python 3.10+ and Pillow for its script, and so does
-an `agy-sprite` sprite sheet, to cut and check its frames. To add agy:
+**`agy-sprite`** and **`agy-tiles`** (optional): `agy`, the Antigravity CLI, on your PATH, and
+Python 3.10+ (for their scripts). They use agy's own quota. Pillow is also needed for `agy-tiles`
+and for an `agy-sprite` sprite sheet, to cut and check its frames. To add agy:
 
 1. Install agy and sign in, as [antigravity.google](https://antigravity.google) explains.
 2. In a new terminal, check that it is found: `command -v agy` on Linux, `Get-Command agy` on
