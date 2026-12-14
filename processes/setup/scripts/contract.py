@@ -15,7 +15,7 @@ from pathlib import Path
 
 # draw.py holds the one reader of the palette form (setup step 3).
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "code-drawn" / "scripts"))
-from draw import DrawError, load_palette  # noqa: E402
+from draw import DrawError, load_palette
 
 FIELDS = ("palette", "view", "pixelArt", "unit", "ground", "outline", "kinds")
 VIEWS = ("side", "top-down", "three-quarter")
