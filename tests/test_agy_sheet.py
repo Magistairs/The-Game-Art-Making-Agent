@@ -1,8 +1,11 @@
+import importlib.util
+import io
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from PIL import Image, ImageDraw
 
@@ -11,6 +14,13 @@ SCRIPT = ROOT / "processes" / "agy-sprite" / "scripts" / "sheet.py"
 MAGENTA = (255, 0, 255)
 SKIN, SHIRT, BOOT = (224, 170, 130), (60, 90, 60), (40, 30, 30)
 GROUND = (90, 110, 70)
+
+
+def load_script():
+    spec = importlib.util.spec_from_file_location("sheet_script", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def walker(pen, x, spread, scale=1.0, shirt=SHIRT, top=40):
@@ -107,6 +117,41 @@ class TestAgySheet(unittest.TestCase):
     def test_three_frames_fail(self):
         self.assert_fails(self.run_sheet(GOOD[:3]), "frames: found 3, asked 4")
         self.assertFalse(self.out.exists())
+
+    def test_a_redo_leaves_only_its_own_files_even_when_it_fails(self):
+        self.out.mkdir()
+        others = {"notes.txt", "walk-frame1.png.bak", "walk-big-frame1.png", "run-strip.png"}
+        for name in others:
+            (self.out / name).touch()
+        sheet(self.folder / "walk.png", [GOOD[0]] * 6)
+        self.run_script(self.folder / "walk.png", "--frames", "6")
+        self.run_sheet(GOOD)
+        own = {"walk-" + end for end in ("strip.png", "x1.png", "x2.png", "x1.gif", "x2.gif")}
+        own |= {"walk-frame{}.png".format(i) for i in range(1, 5)}
+        self.assertEqual({path.name for path in self.out.iterdir()}, own | others)
+        self.assert_fails(self.run_sheet(GOOD[:3]), "frames: found 3, asked 4")
+        self.assertEqual({path.name for path in self.out.iterdir()}, others)
+
+    def test_frame_with_an_empty_top_third_is_anchored_on_its_whole_mass(self):
+        frames = []
+        for x in (0, 20):
+            frame = Image.new("RGBA", (30, 90))
+            ImageDraw.Draw(frame).rectangle((0, 0, 29, 29), fill=SKIN + (20,))  # faint glow
+            ImageDraw.Draw(frame).rectangle((x, 40, x + 9, 89), fill=SKIN + (255,))
+            frames.append(frame)
+        first, second = load_script().align(frames)
+        self.assertEqual(*(canvas.crop((0, 40, canvas.width, 90)).getbbox() for canvas in (first, second)))
+
+    def test_frame_without_a_solid_pixel_fails(self):
+        # split() never returns such a frame, so it is handed to main() in its place.
+        script = load_script()
+        full, empty = Image.new("RGBA", (10, 10), SKIN + (255,)), Image.new("RGBA", (10, 10))
+        sheet(self.folder / "walk.png", GOOD[:2])
+        with mock.patch.object(script, "split", return_value=[full, empty]), \
+                mock.patch("sys.stdout", new_callable=io.StringIO) as output:
+            code = script.main(self.folder / "walk.png", self.out, 2, 50, GROUND)
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL frames: frame 2 has no solid pixel", output.getvalue())
 
     def test_rescaled_frame_fails(self):
         self.assert_fails(self.run_sheet(GOOD[:2] + [{"spread": 24, "scale": 0.85}] + GOOD[3:]), "height")
