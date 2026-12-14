@@ -23,3 +23,45 @@
 - **Why:** a future game of the user needs pixel art, and it is the style most indie developers ask for. Free pixel-art tools for Claude Code already exist (Pixelbolt, pixel-art-gen, codeart2d), so pixel art is not the difference: the declaration and the committed recipe are.
 - **Replaces:** "Simple 2D only ... Pixel art is out" (product.md Final scope, Non-goals) and "Scope: simple 2D, not pixel art" (market.md Decisions).
 - **Refused:** keeping pixel art out of scope; full pixel-art support (agy pixel sprites and a pixel post-processing process). Not now: a declared process that drives a third-party pixel-art plugin (Node and an outside plugin as dependencies); to reconsider when a game needs it.
+
+## 2026-12-14 Goal: game assets that work together in play
+- **Decision:** the plugin makes **game assets that work together in play**: pixel art first, coherent kits (characters, buildings, tiles), 2D animation, top-down and 3/4 views. Flat shapes and simple illustration stay covered, after pixel art.
+- **Human's answer:** yes, in the human's words (triage of #163). The human, 2026-12-14: "video game assets: pixel art, coherence between different characters and buildings, 2D animation, cameras from above or at 3/4. The goal is not to redo what Nano Banana already does (very beautiful renders with no link to gameplay)."
+- **Why:** on real projects on 2026-12-13 the human dropped plugin-made splash screens ("they do not reflect the games' style at all") and an agy side-view walk for a 3/4 game, and moved to pixel-art tiles and drawings by code.
+- **Replaces:** "the simple 2D art of a game" (product.md Pitch, Final scope; market.md Target audience, What this tool brings).
+- **Refused:** keeping simple non-pixel 2D as the main target.
+
+## 2026-12-14 No picture that is not a game asset
+- **Decision:** standalone illustrations (splash screens, key art) are out of scope, as an anti-pillar: every process makes assets used in play.
+- **Human's answer:** yes, out of scope as an anti-pillar (triage of #163).
+- **Why:** the verdict of 2026-12-13 on plugin-made splash screens; image models already make such pictures.
+- **Replaces:** nothing (the scope did not name them).
+- **Refused:** illustrations as a secondary asset kind.
+
+## 2026-12-14 Pixel art is drawn by code
+- **Decision:** the refusal of 2026-12-13 stands: no pixel art through agy or by converting an image (downscaling, palette reduction). Pixel art is drawn by code, by whichever model writes the drawing script.
+- **Human's answer:** yes, the refusal stands (triage of #163).
+- **Why:** a drawing script keeps the grid, the palette and the replay exact; a converted image does not.
+- **Replaces:** nothing; it confirms "Pixel art as a declared style of code-drawn" (2026-12-13).
+- **Refused:** agy pixel sprites; a process that converts generated images to pixel art.
+
+## 2026-12-14 Animation: #43 replaced by three tickets
+- **Decision:** the icebox animation process (#43) is closed and replaced by animations drawn by code (#151), every version of one object drawn by one script (#158) and agy sheets of several rows, one per facing direction (#152).
+- **Human's answer:** yes, #43 is closed (triage of #163).
+- **Why:** an animation must follow the project's view and grid; one agy strip seen from the side did not.
+- **Replaces:** "#43 (animation process)" in the Out list of M2 (product.md).
+- **Refused:** keeping #43 as one process for all animation.
+
+## 2026-12-14 Transition tiles in the plugin
+- **Decision:** transition tiles between two grounds move into the plugin (#155), as a script of `agy-tiles` that also accepts code-drawn tiles.
+- **Human's answer:** yes, as a script of `agy-tiles` that also accepts code-drawn tiles (triage of #163).
+- **Why:** a top-down map needs them, and every project would otherwise write the same code.
+- **Replaces:** "Transitions between materials are left to code" (product.md, `agy-tiles`). The `agy-tiles` declaration ("not transition tiles") changes with #155.
+- **Refused:** leaving transitions to each game's code; a separate process for them.
+
+## 2026-12-14 M3: a coherent top-down pixel-art kit
+- **Decision:** the next milestone is M3, "a coherent top-down pixel-art kit, checked by script and shown as one scene", with the example kit (#161) as its exit proof.
+- **Human's answer:** yes (triage of #163).
+- **Why:** one kit of one game, checked and shown together, proves the new goal; single assets do not.
+- **Replaces:** M2 as the current milestone (product.md).
+- **Refused:** a milestone per ticket group (contract, checks, animation, tiles) with no shared proof.
