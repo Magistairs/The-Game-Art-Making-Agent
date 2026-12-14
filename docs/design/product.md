@@ -149,8 +149,9 @@ Built so far (M1, then M2 work and `agy-tiles`; `setup` is described under First
   and runs `agy -p` headless, asking for one image and no shell command; agy writes it in
   its own folder (a transparent PNG or an opaque JPEG), and `scripts/fetch_image.py`
   (standard library only) copies the one image written since the run started to the asset
-  folder with its real extension; it fails when there is none or more than one, listing the
-  candidates, unless the user states no other run was active (`--newest`). Unattended, subscription quota, optional (see
+  folder with its real extension; it fails when there is none; with several it lists them,
+  and the agent keeps the one that matches the prompt or stops (`--newest` only when the user
+  states no other run was active). Unattended, subscription quota, optional (see
   [decisions.md](decisions.md)); same style on re-run, not the same pixels. It stops with
   no fallback when agy is missing, fails or writes no image. For a sprite sheet,
   `scripts/sheet.py` removes the background, cuts and aligns the frames, writes previews and
@@ -160,6 +161,9 @@ Built so far (M1, then M2 work and `agy-tiles`; `setup` is described under First
   on its whole mass, and an empty frame fails. For a side-view walk, `scripts/pose.py` first
   draws a free pose guide (one stick figure per frame, proportions in heads) that agy gets as
   a second reference, for layout and poses only; it does not reliably set which leg leads.
+  `pose.py` also draws front and back walk guides (`--view`, 4 frames, arms included) and
+  side-view arms (`--arms`); the skill's own rule still uses a guide only for a 4-frame
+  side-view walk facing right.
 - `agy-tiles`: seamless ground textures for tiles (not pixel art, not transition tiles). The
   agent asks agy, in one image to save quota, for a grid of flat-lit materials made to
   repeat; `scripts/tiles.py` cuts the grid, cross-fades each square's edges so that it
