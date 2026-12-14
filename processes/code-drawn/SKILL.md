@@ -310,6 +310,20 @@ style document), fix the script and run again. Do at least two such rounds, and 
 it matches, before committing the script and the PNG together. Do not commit the enlarged
 copy.
 
+When the project has a style contract, check the asset after the last fix round, before
+committing (`python` on Windows):
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check_asset.py" <contract.json> <asset.png> --kind <kind>
+```
+
+`<kind>` is the kind of the kit plan entry being made; without one, ask the user. With no user
+to ask, skip the check and say so in your report: do not guess a kind.
+On exit 1, fix the script, run it again and check again: commit only once the check exits 0.
+On exit 2 (usage error), commit nothing and report the message. Animation strips and
+`VARIANTS` sheets are not checked by `check_asset.py` yet: say so in your report. Without a
+contract, there is no check.
+
 To redo an asset (palette or script changed), run the command of its docstring again, with
 `<plugin>` replaced by the plugin's folder. The same Pillow version and unchanged inputs
 give the same file; another version or OS may encode it differently.
