@@ -101,6 +101,14 @@ class TestAgySheet(unittest.TestCase):
         with Image.open(self.out / "glow-frame1.png") as frame:
             self.assertEqual(frame.getpixel((3, 3)), (255, 0, 255, 90))
 
+    def test_sheet_that_is_neither_png_nor_jpeg_is_not_opened(self):
+        # The content picks the parser, not the name.
+        Image.new("RGB", (40, 40)).save(self.folder / "walk.png", "TIFF")
+        result = self.run_script(self.folder / "walk.png")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("UnidentifiedImageError", result.stderr)
+        self.assertFalse(self.out.exists())
+
     def test_good_sheet_passes_and_is_aligned(self):
         result = self.run_sheet(GOOD)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
