@@ -2,9 +2,9 @@
 
 | Kind | Used | Why | Command |
 |---|---|---|---|
-| Unit | yes | declaration lint; the code-drawn fixtures (coin, shaded character) are re-drawn and compared to their reference pixel hashes; the pixel-art example (`examples/pixel-potion/`) re-draws byte-identical and uses only palette colours or full transparency; `draw.py --preview` enlarges every pixel and leaves the PNG unchanged, and `--version` names Python and Pillow; the `plugin install` lines of every doc match the plugin manifests; every local link and image of the docs exists; the `setup` skill and declaration are found; the `agy-sprite` skill asks agy for one image and no shell command; the declarations alone, skipping those with an empty `assetKinds`, select `code-drawn` for "no external tool"; the sprite sheet script cuts, aligns and checks sheets drawn in the test; the pose guide script draws one walking figure per cell on a shared baseline, in proportions that follow its height in heads, byte-identical on re-run, and the skill gives the guide to agy for layout and poses only; and `agy-tiles`' script cuts a generated grid into tiles, and a gradient square fails its seam score before and passes after (no agy call) | `./tools/test.ps1` (the only form agents may run) |
+| Unit | yes | declaration lint; the code-drawn fixtures (coin, shaded character) are re-drawn and compared to their reference pixel hashes; the pixel-art example (`examples/pixel-potion/`) re-draws byte-identical and uses only palette colours or full transparency; `draw.py --preview` enlarges every pixel and leaves the PNG unchanged, and `--version` names Python and Pillow; `draw.py --palette-only` accepts palette colours and full transparency, and writes nothing on an off-palette pixel; the `plugin install` lines of every doc match the plugin manifests; every local link and image of the docs exists; the `setup` skill and declaration are found; the `agy-sprite` skill asks agy for one image and no shell command; the declarations alone, skipping those with an empty `assetKinds`, select `code-drawn` for "no external tool"; the sprite sheet script cuts, aligns and checks sheets drawn in the test; the pose guide script draws one walking figure per cell on a shared baseline, in proportions that follow its height in heads, byte-identical on re-run, and the skill gives the guide to agy for layout and poses only; and `agy-tiles`' script cuts a generated grid into tiles, and a gradient square fails its seam score before and passes after (no agy call); the functional run compares outputs by pixel content and reports a missing or damaged one | `./tools/test.ps1` (the only form agents may run) |
 | Integration | no | the processes are independent scripts; nothing to integrate yet | |
-| Real play tests | yes, as functional tests | a test project re-runs each unattended process with `backend: none` (never one that calls agy) and compares the output to a reference | playtester only |
+| Real play tests | yes, as functional tests | a test project re-runs each unattended process with `backend: none` (never one that calls agy) and compares the output to a reference | `.venv/bin/python tests/functional/run.py` (`.venv/Scripts/python.exe` on Windows), playtester only |
 | Screenshots or captures | no | outputs are images already, compared directly | |
 | UI tests | no | no UI | |
 
@@ -20,13 +20,16 @@ test or CI job calls agy.
 
 ## Image outputs in unit tests
 
-No test compares against a committed PNG (one exception below). A test renders its fixture into a temporary
+No unit test compares against a committed PNG (one exception below). A test renders its fixture into a temporary
 folder and compares the SHA-256 of the raw pixels (`image.tobytes()`, plus size and mode)
 with a hash kept as text in the repository. A missing reference fails the test: a test never
 skips. Every script takes an explicit seed when it uses randomness.
 
 The exception is `tests/test_icon.py`: the plugin icon (`.claude-plugin/icon.png`) is the
 file under test, so its pixels are compared with what `tools/icon.py` draws.
+
+The functional run is not a unit test: it compares pixels with the images committed in
+`tests/functional/project/`.
 
 An image a doc shows (the README examples) is committed with its script and palette, or,
 for an agy example, with its prompt file:
