@@ -54,7 +54,11 @@ def compare(output, reference):
         return "no reference"
     if not output.is_file():
         return "not written"
-    return None if pixels(output) == pixels(reference) else "pixels differ"
+    try:
+        same = pixels(output) == pixels(reference)
+    except OSError:  # a damaged file must not stop the other comparisons
+        return "unreadable"
+    return None if same else "pixels differ"
 
 
 def main():

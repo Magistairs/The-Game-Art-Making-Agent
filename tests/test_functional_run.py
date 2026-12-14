@@ -27,6 +27,9 @@ class TestFunctionalRun(unittest.TestCase):
             self.assertEqual(run.compare(folder / "none.png", folder / "reference.png"),
                              "not written")
             self.assertEqual(run.compare(folder / "same.png", folder / "none.png"), "no reference")
+            (folder / "broken.png").write_bytes((folder / "same.png").read_bytes()[:40])
+            self.assertEqual(run.compare(folder / "broken.png", folder / "reference.png"),
+                             "unreadable")
 
 
 if __name__ == "__main__":
