@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import random
 import subprocess
 import sys
 import tempfile
@@ -56,8 +57,11 @@ class TestAgyTiles(unittest.TestCase):
     def test_gradient_square_fails_before_and_passes_after(self):
         gradient = Image.linear_gradient("L").transpose(Image.Transpose.ROTATE_90).convert("RGB")
         self.assertGreater(tiles.seam_score(gradient), tiles.MAX_SCORE)
-        passed = self.run_script(gradient, 1, 1, 64, "gradient")
-        self.assertEqual(passed.returncode, 0, passed.stdout + passed.stderr)
+        # The cross-fade mends the seam, not the light: the tile still fails, on evenness.
+        faded = self.run_script(gradient, 1, 1, 64, "gradient")
+        self.assertEqual(faded.returncode, 1, faded.stdout + faded.stderr)
+        self.assertRegex(faded.stdout,
+                         r"gradient: seam score \d+\.\d\d, ok; evenness \d+\.\d, FAIL, above 24")
         with Image.open(self.folder / "gradient.png") as tile:
             self.assertLessEqual(tiles.seam_score(tile), tiles.MAX_SCORE)
         # A hard edge just where the cross-fade cuts the square stays on the seam.
@@ -66,6 +70,22 @@ class TestAgyTiles(unittest.TestCase):
         failed = self.run_script(step, 1, 1, 64, "step")
         self.assertEqual(failed.returncode, 1, failed.stdout + failed.stderr)
         self.assertRegex(failed.stdout, r"step: seam score \d+\.\d\d, FAIL")
+
+    def test_brightness_ramp_fails_on_evenness_not_on_the_seam(self):
+        rng = random.Random(127)
+        noise = Image.frombytes("L", (200, 200), bytes(rng.randrange(20, 181)
+                                                       for _ in range(200 * 200)))
+        ramped = noise.copy()
+        pixels = ramped.load()
+        for x in range(200):
+            for y in range(200):
+                pixels[x, y] += round(60 * x / 199)
+        self.assertLessEqual(tiles.evenness(noise), tiles.MAX_UNEVEN)
+        self.assertGreater(tiles.evenness(ramped), tiles.MAX_UNEVEN)
+        self.assertLessEqual(tiles.seam_score(ramped), tiles.MAX_SCORE)
+        result = self.run_script(noise, 1, 1, 64, "noise")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertRegex(result.stdout, r"noise: seam score \d+\.\d\d, ok; evenness \d+\.\d, ok")
 
     def assert_refused(self, result, *wanted):
         """Exit code 2, one error line holding every wanted text, and nothing written."""

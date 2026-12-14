@@ -145,7 +145,8 @@ Built so far (M1, then M2 work and `agy-tiles`; `setup` is described under First
 - `agy-tiles`: seamless ground textures for tiles (not pixel art, not transition tiles). The
   agent asks agy, in one image to save quota, for a grid of flat-lit materials made to
   repeat; `scripts/tiles.py` cuts the grid, cross-fades each square's edges so that it
-  wraps, scales it to the tile size, writes a 3x3 preview and fails a seam score above 1.5.
+  wraps, scales it to the tile size, writes a 3x3 preview and fails a seam score above 1.5 or
+  an evenness (brightness gap between the parts of a 4 x 4 grid) above 24, a value to tune.
   Transitions between materials are left to code.
 - Install instructions in the README, for Linux and Windows: Python 3.10+ and Pillow in a
   virtual environment of the game project, then `claude plugin marketplace add` and
@@ -250,7 +251,8 @@ See [tests.md](tests.md).
 - **Ground textures**: open choice for the human. `agy-tiles` and `code-drawn` both declare
   `backgrounds`, so a project may choose between them for ground tiles; whether this is a
   second option set, and its metric and tolerance, is not settled. Placeholder: not covered
-  by this section; `agy-tiles`' own seam score (fails above 1.5) is its only measured check.
+  by this section; `agy-tiles`' own seam score (fails above 1.5) and evenness (fails above 24)
+  are its only measured checks.
 
 ## Invariants
 
