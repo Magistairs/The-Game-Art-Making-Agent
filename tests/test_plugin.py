@@ -23,6 +23,13 @@ class TestPlugin(unittest.TestCase):
         self.assertEqual(manifest("plugin.json")["name"], "tgma-art")
         self.assertEqual(names, ["tgma-art"])
 
+    def test_manifests_have_author_and_description(self):
+        author = {"name": "Magistairs"}
+        marketplace = manifest("marketplace.json")
+        self.assertEqual(manifest("plugin.json")["author"], author)
+        self.assertEqual(marketplace["plugins"][0]["author"], author)
+        self.assertTrue(marketplace["description"])
+
     def test_processes_are_loaded_as_skills(self):
         self.assertIn("./processes/", manifest("plugin.json")["skills"])
 

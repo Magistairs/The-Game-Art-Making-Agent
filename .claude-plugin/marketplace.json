@@ -1,5 +1,6 @@
 {
   "name": "the-game-making-agent-art",
+  "description": "Replayable processes to make simple 2D game art, each with a declaration that says how it can be used.",
   "owner": {
     "name": "Magistairs"
   },
@@ -7,6 +8,7 @@
     {
       "name": "tgma-art",
       "source": "./",
+      "author": {"name": "Magistairs"},
       "description": "Replayable processes to make simple 2D game art, each with a declaration that says how it can be used."
     }
   ]
