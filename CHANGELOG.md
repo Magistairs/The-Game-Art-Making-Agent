@@ -13,6 +13,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `agy-sprite` gives agy a free pose guide for a 4-frame side-view walk facing right; the guide script can also draw front and back walks, and arms in the side view
 - `draw.py --palette-only` refuses to write an image that has a colour outside your palette
 - `tiles.py check` tells whether any finished square tile, pixel art included, repeats without a visible seam or uneven brightness, and writes its 3x3 preview
+- `redraw.py` redraws every `code-drawn` asset of your project at once and says which ones changed; `--check` only reports. A drawing script needs a `draw:` line in its docstring, where `palette-only` keeps off-palette pixel art from being written
 - `check_asset.py` checks a finished PNG against your style contract: size, placement, contrast with the ground, outline and palette share
 
 ### Changed
