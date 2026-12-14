@@ -1,0 +1,183 @@
+"""Checks one PNG asset against a style contract (docs/style-contract.md).
+
+Usage: python check_asset.py <contract.json> <asset.png> --kind <name>
+
+Reads the contract, its palette and the asset; writes nothing.
+
+Exit codes:
+  0  no check failed: one "ok" or "fail" line per check
+  1  at least one check failed
+  2  usage error: bad arguments, invalid contract, unknown kind or unreadable file
+"""
+import argparse
+import json
+import math
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True  # the imports below would otherwise write __pycache__
+
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import contract as style  # also makes draw.py importable
+from draw import load_palette
+
+# Lowest alpha of a pixel that counts as part of the subject.
+OPAQUE_ALPHA = 128
+# bottom-centre: largest number of empty rows under the subject. Pixel art is drawn at its
+# grid size, so one image pixel is one grid pixel.
+BOTTOM_GAP = 1
+# Largest distance between the middle of the opaque box and that of the image, as a share of
+# the width (horizontally) or of the height (vertically).
+OFF_CENTRE = 0.10
+# Lowest WCAG contrast ratio between the mean colour of the subject and the ground.
+MIN_CONTRAST = 1.5
+# Largest RGB (Euclidean) distance at which a pixel still has a given colour.
+COLOUR_DISTANCE = 32
+# Lowest share of the silhouette edge pixels that have the outline colour.
+MIN_OUTLINE_SHARE = 0.5
+
+
+class UsageError(Exception):
+    """Reported as one line with exit code 2."""
+
+
+def rgb(value):
+    return tuple(bytes.fromhex(value[1:7]))
+
+
+def luminance(colour):
+    """Relative luminance of an sRGB colour, as WCAG 2 defines it."""
+    linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+              for c in (channel / 255 for channel in colour)]
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+
+def contrast_ratio(first, second):
+    darker, lighter = sorted((luminance(first), luminance(second)))
+    return (lighter + 0.05) / (darker + 0.05)
+
+
+def share_near(colours, targets):
+    """The share of the colours that are within COLOUR_DISTANCE of one of the targets."""
+    near = sum(any(math.dist(colour, target) <= COLOUR_DISTANCE for target in targets)
+               for colour in colours)
+    return near / len(colours)
+
+
+def check(contract, palette, kind, image):
+    """One (passed, check name, detail) per check that applies to this contract and kind."""
+    image = image.convert("RGBA")
+    width, height = image.size
+    pixels = image.load()
+    opaque = {}  # position: RGB
+    partial = 0
+    for y in range(height):
+        for x in range(width):
+            *colour, alpha = pixels[x, y]
+            partial += 0 < alpha < 255
+            if alpha >= OPAQUE_ALPHA:
+                opaque[x, y] = tuple(colour)
+    anchor = kind["anchor"]
+    results = []
+
+    def report(passed, name, detail):
+        results.append((passed, name, detail))
+
+    expected = tuple(kind["size"])
+    report(image.size == expected, "size",
+           f"{width}x{height}, expected {expected[0]}x{expected[1]}")
+    if contract["pixelArt"]:
+        report(not partial, "alpha", f"{partial} partly transparent pixels")
+
+    if opaque:
+        xs, ys = [x for x, _ in opaque], [y for _, y in opaque]
+        left, right, top, bottom = min(xs), max(xs) + 1, min(ys), max(ys) + 1
+        off_x = abs(left + right - width) / 2 / width
+        detail = f"{anchor}, {off_x:.1%} off centre horizontally"
+        if anchor == "bottom-centre":
+            placed = height - bottom <= BOTTOM_GAP
+            detail += f", {height - bottom} empty rows below"
+        else:
+            off_y = abs(top + bottom - height) / 2 / height
+            placed = off_y <= OFF_CENTRE
+            detail += f", {off_y:.1%} vertically"
+        report(placed and off_x <= OFF_CENTRE, "anchor", detail)
+    else:
+        report(False, "anchor", "no opaque pixel")
+
+    if anchor == "bottom-centre":
+        cut = sum(x in (0, width - 1) or y == 0 for x, y in opaque)
+        report(not cut, "margin", f"{cut} opaque pixels on the left, right or top edge")
+
+    if not opaque:
+        report(False, "contrast", "no opaque pixel")
+    else:
+        mean = [sum(channel) / len(opaque) for channel in zip(*opaque.values())]
+        ratio = contrast_ratio(mean, rgb(palette[contract["ground"]]))
+        report(ratio >= MIN_CONTRAST, "contrast",
+               f"{ratio:.2f}:1 with the ground (at least {MIN_CONTRAST}:1)")
+
+    share = share_near(opaque.values(), {rgb(value) for value in palette.values()}) if opaque else 0
+    report(True, "palette share", f"{share:.1%} of the opaque pixels (report only)")
+
+    outline = contract["outline"]["colour"]
+    if outline is not None:
+        edge = [colour for (x, y), colour in opaque.items()
+                if any(side not in opaque
+                       for side in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)))]
+        share = share_near(edge, [rgb(palette[outline])]) if edge else 0
+        report(share >= MIN_OUTLINE_SHARE, "outline",
+               f"{share:.1%} of the edge pixels (at least {MIN_OUTLINE_SHARE:.0%})")
+    return results
+
+
+def read_contract(path):
+    """The contract and its palette colours."""
+    try:
+        contract = json.loads(path.read_text(encoding="utf-8"))
+    except OSError as error:
+        raise UsageError(f"{path}: cannot read the contract ({error.strerror or error})") from None
+    except ValueError as error:  # invalid JSON or not UTF-8
+        raise UsageError(f"{path}: invalid JSON ({error})") from None
+    if not isinstance(contract, dict):
+        raise UsageError(f"{path}: the contract must be a JSON object")
+    problems = style.check(contract, path.parent)
+    if problems:
+        raise UsageError(f"{path}: invalid contract, {problems[0]} (see contract.py)")
+    return contract, load_palette(path.parent / contract["palette"])
+
+
+def read_asset(path):
+    try:
+        with Image.open(path, formats=["PNG"]) as image:
+            image.load()
+            return image
+    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
+        raise UsageError(f"{path}: cannot read the PNG ({error})") from None
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("contract", type=Path)
+    parser.add_argument("asset", type=Path)
+    parser.add_argument("--kind", required=True, help="a kind name of the contract")
+    arguments = parser.parse_args(argv)
+    try:
+        contract, palette = read_contract(arguments.contract)
+        if arguments.kind not in contract["kinds"]:
+            known = ", ".join(map(style.shown, contract["kinds"]))
+            raise UsageError(f"unknown kind {arguments.kind!a}, the contract has: {known}")
+        image = read_asset(arguments.asset)
+    except UsageError as error:
+        print(error, file=sys.stderr)
+        return 2
+    results = check(contract, palette, contract["kinds"][arguments.kind], image)
+    for passed, name, detail in results:
+        print(f"{'ok' if passed else 'fail'} {name}: {detail}")
+    return 0 if all(passed for passed, _, _ in results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
