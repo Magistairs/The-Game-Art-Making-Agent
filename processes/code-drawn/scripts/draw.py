@@ -1,7 +1,7 @@
 """Runs a drawing script with a palette and writes its image as a PNG.
 
 Usage: python draw.py <drawing-script.py> <palette.json> <output.png> [--preview <file.png|gif>]
-                      [--scale N] [--ground "#rrggbb"] [--palette-only]
+                      [--scale N] [--ground "#rrggbb"] [--palette-only] [--only <axis>=<value>]...
        python draw.py --version
 
 The drawing script defines draw(palette), which returns a PIL image. The palette file is a
@@ -19,14 +19,22 @@ Nothing is written unless every frame has the size of frame 0, no frame but the 
 fully transparent and, when the script sets GROUNDED = True, the lowest row holding a fully
 opaque pixel (alpha 255) is the same in every frame.
 
+A script that defines VARIANTS, a dict of axis name to a list of values, draws every version of
+an object: draw is called once per combination with the values as keyword arguments (and
+frame= with FRAMES). The output is a sheet of one row per combination, the last axis changing
+fastest, and <output>.json also gets rows: the variant and the y of each row. Every image must
+have the size of the first one; the frame checks run per row. --only <axis>=<value>
+(repeatable) keeps only the matching rows in the preview, not in the sheet.
+
 Exit codes:
   0  image written
-  1  unhandled error inside the drawing script (with traceback), or a frame check or
+  1  unhandled error inside the drawing script (with traceback), or a frame or size check or
      --palette-only failed (listed on stdout)
-  2  bad arguments, bad palette, missing colour, missing draw(), bad FRAMES or FRAME_MS, or
-     non-Image return
+  2  bad arguments, bad palette, missing colour, missing draw(), bad FRAMES, FRAME_MS or
+     VARIANTS, or non-Image return
 """
 import argparse
+import itertools
 import json
 import platform
 import re
@@ -118,9 +126,9 @@ def report_off_palette(found):
     print(f"{total} off-palette {'pixel' if total == 1 else 'pixels'}, nothing written")
 
 
-def call_draw(script, draw, signature, *arguments):
+def call_draw(script, draw, signature, /, *arguments, **keywords):  # axis names are free
     try:
-        image = draw(*arguments)
+        image = draw(*arguments, **keywords)
     except MissingColourError as error:
         raise DrawError(f"{error.palette_path}: missing colour {error.colour!r}") from None
     if not isinstance(image, Image.Image):
@@ -161,11 +169,53 @@ def check_frames(frames, grounded):
     return results
 
 
-def render(script, palette):
-    """(image, frames, frame_ms, checks) of the drawing script with the palette file.
+def variant_list(script, variants):
+    """The dict of each combination of VARIANTS, the last axis changing fastest."""
+    def valid(axis, values):
+        return (isinstance(axis, str) and axis not in ("palette", "frame")
+                and isinstance(values, (list, tuple)) and values
+                and all(isinstance(value, (str, int, float)) for value in values))
 
-    An animation gives its strip, its frames and the (name, passed, detail) of each frame check;
-    the strip is None when a check fails. A still image has no frames and no checks.
+    if not (isinstance(variants, dict) and variants and all(map(valid, variants, variants.values()))):
+        raise DrawError(
+            f"{script}: VARIANTS must map axis names (not palette or frame) to lists of "
+            f"strings or numbers, got {variants!r}")
+    return [dict(zip(variants, values)) for values in itertools.product(*variants.values())]
+
+
+def label(variant):
+    return ", ".join(f"{axis}={value}" for axis, value in variant.items())
+
+
+def check_rows(rows, grounded):
+    """(name, passed, detail) for each check of the rows: (variant or None, frames)."""
+    animated = len(rows[0][1]) > 1
+    if rows[0][0] is None:
+        return check_frames(rows[0][1], grounded) if animated else []
+    width, height = rows[0][1][0].size
+    results = [
+        ("size", False,
+         label(variant) + (f", frame {i}" if animated else "")
+         + f" is {frame.width}x{frame.height}, the first image is {width}x{height}")
+        for variant, frames in rows for i, frame in enumerate(frames)
+        if frame.size != (width, height)
+    ] or [("size", True, f"every image is {width}x{height}")]
+    if animated:
+        checked = [(label(variant), check_frames(frames, grounded)) for variant, frames in rows]
+        for name in [name for name, _, _ in checked[0][1] if name != "size"]:
+            results += [
+                (name, False, f"{row}: {detail}") for row, checks in checked
+                for check, passed, detail in checks if check == name and not passed
+            ] or [(name, True, f"every one of the {len(rows)} rows")]
+    return results
+
+
+def render(script, palette):
+    """(image, rows, frame_ms, checks) of the drawing script with the palette file.
+
+    rows is a list of (variant, frames): one row without VARIANTS, its variant None. image is the
+    sheet of the rows, frames side by side, or None when a check fails. A still image without
+    VARIANTS is returned as drawn, with frame_ms None and no checks: it has no data file.
     Raises DrawError.
     """
     colours = load_palette(palette)
@@ -173,24 +223,35 @@ def render(script, palette):
     draw = namespace.get("draw")
     if not callable(draw):
         raise DrawError(f"{script}: no draw(palette) function defined")
-    if "FRAMES" not in namespace:
-        return call_draw(script, draw, "draw(palette)", colours), None, None, []
+    animated = "FRAMES" in namespace
+    if not animated and "VARIANTS" not in namespace:
+        image = call_draw(script, draw, "draw(palette)", colours)
+        return image, [(None, [image])], None, []
     frame_ms = whole_number(script, "FRAME_MS", namespace.get("FRAME_MS", FRAME_MS), 1)
-    count = whole_number(script, "FRAMES", namespace["FRAMES"], 2)
-    frames = [call_draw(script, draw, "draw(palette, frame)", colours, i).convert("RGBA")
-              for i in range(count)]
-    checks = check_frames(frames, namespace.get("GROUNDED") is True)
-    strip = None
+    count = whole_number(script, "FRAMES", namespace["FRAMES"], 2) if animated else 1
+    if "VARIANTS" in namespace:
+        rows = []
+        for variant in variant_list(script, namespace["VARIANTS"]):
+            keywords = [dict(variant, frame=i) for i in range(count)] if animated else [variant]
+            signature = f"draw(palette, {label(variant)})"
+            rows.append((variant, [call_draw(script, draw, signature, colours, **each).convert("RGBA")
+                                   for each in keywords]))
+    else:
+        rows = [(None, [call_draw(script, draw, "draw(palette, frame)", colours, i).convert("RGBA")
+                        for i in range(count)])]
+    checks = check_rows(rows, namespace.get("GROUNDED") is True)
+    sheet = None
     if all(passed for _, passed, _ in checks):
-        width, height = frames[0].size
-        strip = Image.new("RGBA", (width * count, height))
-        for i, frame in enumerate(frames):
-            strip.paste(frame, (i * width, 0))
-    return strip, frames, frame_ms, checks
+        width, height = rows[0][1][0].size
+        sheet = Image.new("RGBA", (width * count, height * len(rows)))
+        for row, (_, frames) in enumerate(rows):
+            for i, frame in enumerate(frames):
+                sheet.paste(frame, (i * width, row * height))
+    return sheet, rows, frame_ms, checks
 
 
-def frame_data(output_path, frames, frame_ms):
-    """The text of the .json file written next to an animation's strip.
+def frame_data(output_path, rows, frame_ms):
+    """The text of the .json file written next to a strip or a sheet of variants.
 
     The other keys of an existing strip data file, such as asset_data.py's, are kept.
     """
@@ -199,9 +260,35 @@ def frame_data(output_path, frames, frame_ms):
     except (OSError, ValueError):
         old = {}
     data = dict(old) if isinstance(old, dict) and "frames" in old else {}
+    frames = rows[0][1]
     data.update(image=output_path.name, frames=len(frames), frameWidth=frames[0].width,
                 frameHeight=frames[0].height, frameMs=frame_ms)
+    data.pop("rows", None)  # a script that lost its VARIANTS
+    if rows[0][0] is not None:
+        data["rows"] = [{"variant": variant, "y": row * frames[0].height}
+                        for row, (variant, _) in enumerate(rows)]
     return json.dumps(data, indent=2) + "\n"
+
+
+def selected_rows(script, rows, only):
+    """The indexes of the rows that --only keeps: any value of an axis, every axis given."""
+    if rows[0][0] is None:
+        raise DrawError(f"{script}: --only needs a script with VARIANTS")
+    wanted = {}
+    for axis, value in only:
+        if not any(axis in variant and str(variant[axis]) == value for variant, _ in rows):
+            raise DrawError(f"{script}: --only {axis}={value} matches no row of VARIANTS")
+        wanted.setdefault(axis, set()).add(value)
+    return [row for row, (variant, _) in enumerate(rows)
+            if all(str(variant[axis]) in values for axis, values in wanted.items())]
+
+
+def keep_rows(sheet, indexes, height):
+    """The sheet with only these rows, one under the other."""
+    kept = Image.new("RGBA", (sheet.width, height * len(indexes)))
+    for place, row in enumerate(indexes):
+        kept.paste(sheet.crop((0, row * height, sheet.width, (row + 1) * height)), (0, place * height))
+    return kept
 
 
 def enlarge(image, scale):
@@ -217,11 +304,15 @@ def write_gif(frames, path, scale, ground, frame_ms):
     shown[0].save(path, "GIF", save_all=True, append_images=shown[1:], duration=frame_ms, loop=0)
 
 
-def main(script, palette, output, preview=None, scale=8, palette_only=False, ground=None):
-    image, frames, frame_ms, checks = render(script, palette)
-    gif = frames is not None and preview is not None and Path(preview).suffix.lower() == ".gif"
+def main(script, palette, output, preview=None, scale=8, palette_only=False, ground=None, only=()):
+    if only and not preview:
+        raise DrawError("--only chooses the rows of the preview: give --preview too")
+    image, rows, frame_ms, checks = render(script, palette)
+    count = len(rows[0][1])
+    gif = count > 1 and preview is not None and Path(preview).suffix.lower() == ".gif"
     if gif and ground is None:
         raise DrawError('--ground "#rrggbb" is required with a GIF preview')
+    kept = selected_rows(script, rows, only) if only else None
     for name, passed, detail in checks:
         print("{} {}: {}".format("ok  " if passed else "FAIL", name, detail))
     if image is None:
@@ -234,17 +325,20 @@ def main(script, palette, output, preview=None, scale=8, palette_only=False, gro
     output_path = Path(output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     image.save(output_path, "PNG")
-    if frames is not None:
+    if frame_ms is not None:
         # "\n" on every system, so that the same script gives the same bytes.
         output_path.with_suffix(".json").write_text(
-            frame_data(output_path, frames, frame_ms), encoding="utf-8", newline="\n")
+            frame_data(output_path, rows, frame_ms), encoding="utf-8", newline="\n")
     if preview:
         preview_path = Path(preview)
         preview_path.parent.mkdir(parents=True, exist_ok=True)
+        shown = image if kept is None else keep_rows(image, kept, rows[0][1][0].height)
         if gif:
-            write_gif(frames, preview_path, scale, ground, frame_ms)
+            width = shown.width // count
+            write_gif([shown.crop((i * width, 0, (i + 1) * width, shown.height)) for i in range(count)],
+                      preview_path, scale, ground, frame_ms)
         else:
-            enlarge(image, scale).save(preview_path, "PNG")
+            enlarge(shown, scale).save(preview_path, "PNG")
     checked = ", palette check passed" if palette_only else ""
     print(f"{output_path.name} written ({image.width}x{image.height}){checked}")
 
@@ -262,6 +356,13 @@ def ground_colour(text):
     return text
 
 
+def axis_value(text):
+    axis, separator, value = text.partition("=")
+    if not (axis and separator):
+        raise argparse.ArgumentTypeError("--only takes <axis>=<value>")
+    return axis, value
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--version", action="version",
@@ -276,10 +377,12 @@ if __name__ == "__main__":
                         help='background of a GIF preview, "#rrggbb"')
     parser.add_argument("--palette-only", action="store_true",
                         help="write nothing if a pixel is not a palette colour (pixel art)")
+    parser.add_argument("--only", action="append", type=axis_value, default=[], metavar="AXIS=VALUE",
+                        help="keep only these rows of VARIANTS in the preview (repeatable)")
     arguments = parser.parse_args()
     try:
         main(arguments.script, arguments.palette, arguments.output, arguments.preview, arguments.scale,
-             arguments.palette_only, arguments.ground)
+             arguments.palette_only, arguments.ground, arguments.only)
     except DrawError as error:
         print(error, file=sys.stderr)
         sys.exit(2)
