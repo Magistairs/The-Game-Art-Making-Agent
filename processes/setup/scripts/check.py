@@ -61,7 +61,7 @@ def report(python_version, pillow, which, windows):
         if (path.parent / "scripts").is_dir():
             if not python_ok:
                 missing.append("python {}+".format(needs))
-            if not pillow and declaration["assetKinds"]:  # setup's scripts run without it
+            if not pillow and declaration["assetKinds"]:  # setup is never blocked on Pillow
                 missing.append("pillow")
         backend = declaration["backend"]
         if backend != "none" and not which(backend):
