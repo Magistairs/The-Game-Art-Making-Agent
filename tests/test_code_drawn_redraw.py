@@ -100,6 +100,18 @@ class TestRedraw(unittest.TestCase):
         self.set_colour("#00ff00")
         self.assertEqual(redraw(self.project, "--check").returncode, 1)
         self.assertEqual(self.colour(), (255, 0, 0, 255))
+        # A preview alone makes the asset changed.
+        self.set_colour("#ff0000")
+        (self.art / "dot.py").write_text(
+            SCRIPT.format(name="dot").replace('dot.png"', 'dot.png" preview=art/big.png scale=3'),
+            encoding="utf-8")
+        self.assert_run(redraw(self.project, "--check"), 1,
+                        "changed art/dot.png", "1 changed, 0 unchanged, 0 failed, 0 skipped")
+        self.assertFalse((self.art / "big.png").exists())
+        self.assert_run(redraw(self.project), 0,
+                        "changed art/dot.png", "1 changed, 0 unchanged, 0 failed, 0 skipped")
+        with Image.open(self.art / "big.png") as preview:
+            self.assertEqual(preview.size, (6, 6))
 
     def test_examples_match_their_scripts(self):
         self.assert_run(redraw(ROOT / "examples", "--check"), 0,

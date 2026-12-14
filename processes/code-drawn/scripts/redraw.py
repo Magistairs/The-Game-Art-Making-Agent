@@ -84,9 +84,8 @@ def redraw(project, script, line, check):
     scale = draw.positive(values.get("scale", "8"))
     image = draw.render(script, project / values["palette"])
     changed = update(image, project / values["output"], check)
-    # The preview is a copy for the eye, often not committed: it never makes an asset changed.
-    if "preview" in values and not check:
-        update(draw.enlarge(image, scale), project / values["preview"], check)
+    if "preview" in values:
+        changed |= update(draw.enlarge(image, scale), project / values["preview"], check)
     return "changed" if changed else "unchanged", values["output"]
 
 

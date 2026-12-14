@@ -197,6 +197,6 @@ python3 "${CLAUDE_PLUGIN_ROOT}/processes/code-drawn/scripts/redraw.py" <project 
 
 It draws each script that has a `draw:` line, rewrites only the PNGs whose pixels differ, and
 prints `changed`, `unchanged` or `failed` for each, then a count. A drawing script without
-the line is listed as `skipped` and not run: add the line. `--check` writes nothing and exits
-with 1 when an asset would change (the preview is not compared), so a project can use it as a
-test that its committed assets match their scripts.
+the line is listed as `skipped` and not run: add the line. An asset is `changed` when its PNG
+or its `preview` differs. `--check` writes nothing and exits with 1 when an asset would change,
+so a project can use it as a test that its committed assets match their scripts.
