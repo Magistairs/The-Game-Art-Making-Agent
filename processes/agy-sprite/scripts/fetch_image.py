@@ -64,7 +64,7 @@ def main(since, destination, brain, newest):
         return 1
     if len(matches) > 1 and not newest:
         print(
-            f"Multiple images found since {format_time(since)}; pass --newest to take the most recent:",
+            f"Multiple images found since {format_time(since)}; pass --newest only when no other run was active:",
             file=sys.stderr,
         )
         for mtime, path in matches:
@@ -83,7 +83,11 @@ if __name__ == "__main__":
     parser.add_argument("destination", nargs="?", help="destination path without extension")
     parser.add_argument("--since", type=parse_since, help="ISO 8601 time or epoch seconds")
     parser.add_argument("--brain", type=Path, help="override the agy brain folder")
-    parser.add_argument("--newest", action="store_true", help="take the most recent image when several match")
+    parser.add_argument(
+        "--newest",
+        action="store_true",
+        help="take the most recent image when several match (use only when no other run was active)",
+    )
     parser.add_argument("--print-now", action="store_true", help="print the current UTC time for --since and exit")
     arguments = parser.parse_args()
     if arguments.print_now:

@@ -85,13 +85,19 @@ class TestAgyFetchImage(unittest.TestCase):
         self.assertEqual(expected.read_bytes(), b"second")
 
     def test_print_now_outputs_time_accepted_by_since(self):
+        self.make_file("conv-old/old.png", SINCE_EPOCH, b"old")
         now = self.run_script("--print-now")
         self.assertEqual(now.returncode, 0, now.stdout + now.stderr)
         stamp = now.stdout.strip()
         self.assertTrue(stamp)
-        # Verify --since accepts the printed timestamp without an argument error (exit 1 = no image, not 2).
-        check = self.run_script("--brain", str(self.brain), "--since", stamp, str(self.out))
-        self.assertEqual(check.returncode, 1, check.stdout + check.stderr)
+        fresh = self.brain / "conv-new" / "new.png"
+        fresh.parent.mkdir(parents=True, exist_ok=True)
+        fresh.write_bytes(b"fresh")
+        result = self.run_script("--brain", str(self.brain), "--since", stamp, str(self.out))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        expected = Path(f"{self.out}.png")
+        self.assertEqual(result.stdout.strip(), str(expected))
+        self.assertEqual(expected.read_bytes(), b"fresh")
 
     def test_skill_uses_fetch_image_before_and_after_agy(self):
         skill = (ROOT / "processes/agy-sprite/SKILL.md").read_text(encoding="utf-8")
