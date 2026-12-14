@@ -15,7 +15,7 @@ Exit criteria:
 - [ ] `examples/kit/` holds a top-down pixel-art project made only with the plugin: style document, palette, a style contract that `contract.py` accepts, and the drawing scripts of one character walking in at least three directions, two buildings of different sizes and two ground tiles with their transition set (#161).
 - [ ] Every asset of that kit passes `check_asset.py` and the kit passes `kit_check.py`, with the commands in `examples/kit/README.md`; `./tools/test.ps1` shows `kit_check.py` failing on a building drawn at half scale.
 - [ ] `examples/kit/scene.png` is built by `scene.py` from a committed scene file, a GIF shows the walk, and the human accepts both by eye (verdict quoted in the PR of #161).
-- [ ] A unit test re-draws the example's scripts and gets the committed PNG files byte for byte.
+- [ ] A unit test re-draws the example's scripts and gets the same pixels as the committed PNG files.
 - [ ] In the plugin's test project, a run of `setup` writes a style contract that `contract.py` accepts and a kit plan whose every entry names a kind of that contract (yes/no).
 - [ ] `./tools/test.ps1` passes on `main`, in GitHub Actions on Linux and Windows, and `tools/lint_declarations.py` accepts every declaration.
 
@@ -212,14 +212,14 @@ Linux and Windows in GitHub Actions.
 ## Final scope
 
 - Game assets that work together in play, pixel art first: coherent kits (characters,
-  buildings, props, tiles) at one scale, checked against the project's style contract; 2D
+  buildings, tiles) at one scale, checked against the project's style contract; 2D
   animation (strips and sheets drawn by code, agy sheets of several rows); ground tiles and
-  their transitions. Views: top-down and 3/4 first; the side view stays where a process
-  already covers it.
+  their transitions. Views: top-down and 3/4.
 - Pixel art is drawn by code (`code-drawn`, whichever model writes the script): the project's
   grid, no anti-aliasing, palette colours only (see [decisions.md](decisions.md)). Other 2D
   styles (flat shapes, simple illustration) stay covered, after pixel art.
-- 6 to 8 processes. Asset kinds: sprites, tiles, icons, UI, effects and particles, backgrounds.
+- 6 to 8 processes. Asset kinds: sprites, icons, UI, effects and particles, backgrounds
+  (ground tiles are declared as `backgrounds`).
 - Sources: code-drawn, agy backend, free tiers; post-processing; checks by script against the
   style contract; a scene mock-up.
 - **Beyond the scope**: standalone illustrations (splash screens, key art); pixel art through
@@ -292,7 +292,7 @@ See [tests.md](tests.md).
 
 See [market.md](market.md): most comparable tools target pixel art and hosted or per-use
 generation of single assets. The difference here is the declaration per process, replayable
-recipes, and kits checked by script to fit one game (view, scale, outline, palette).
+recipes, and (M3 goal) kits checked by script to fit one game (view, scale, outline, palette).
 
 ## Trade-offs
 

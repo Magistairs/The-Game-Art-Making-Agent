@@ -40,11 +40,11 @@ and a palette as the consistency levers; planning a coherent kit from the game d
 ## What we improve
 
 Almost every tool targets pixel art, one asset at a time; free code-drawn pixel tools exist
-(Pixelbolt, pixel-art-gen, codeart2d), so pixel art alone is not our difference. We make the
-assets of one game fit together: a style contract per project, checks by script that every
-asset and the whole kit share its view, scale, outline and palette, animation and transition
-tiles in the same grid, and a scene mock-up at real scale. Image models already give
-beautiful renders with no link to gameplay; we do not compete there.
+(Pixelbolt, pixel-art-gen, codeart2d), so pixel art alone is not our difference. Our M3 goal
+is to make the assets of one game fit together: a style contract per project, checks by
+script that every asset and the whole kit share its view, scale, outline and palette,
+animation and transition tiles in the same grid, and a scene mock-up at real scale. Image
+models already give beautiful renders with no link to gameplay; we do not compete there.
 
 ## What we ignore
 
@@ -56,7 +56,8 @@ screens, key art); hosted credits; providers billed per use.
 
 A machine-readable declaration per process (unattended or human, cost and keys, licence,
 styles, verification), so tgma can choose; every asset committed with its recipe so it can
-be made again; every asset checked by script against the project's style contract.
+be made again. Planned for M3: every asset checked by script against the project's style
+contract.
 
 ## What this tool brings
 
