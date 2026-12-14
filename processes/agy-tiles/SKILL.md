@@ -68,18 +68,19 @@ For each name it writes `<name>.png` and `<name>.preview.png`, a 3x3 repeat, and
 seam score. A cell too small for the tile size (its square, margin cut, under 1.5 times the
 size) gets a `FAIL` line and no file. It exits 1 then, or when a score is above 1.5.
 It also prints the evenness, the brightness gap (0-255) between the lightest and darkest of
-the tile's 4 x 4 parts, and fails above 24: on such a failure, ask agy for flatter lighting
+the tile's 4 x 4 parts, and fails above 16: on such a failure, ask agy for flatter lighting
 with no highlight.
 
 ## 4. Check and commit
 
-Look at every preview. The score only measures the seam: a light spot, a gradient or a
-feature that shows in the repeat passes it, and the tile is still bad.
+Look at every preview. The two checks only measure the seam and the evenness of brightness:
+a feature or a faint light patch that shows in the repeat can pass both, and the tile is
+still bad.
 
-Do not commit a tile that fails the score or shows such a repeat, and do not edit it by
-hand. Report it with its score: a new image uses quota again, so run agy once more only if
-the user asked for it. Commit the good tiles with `<set>.prompt.md` and the agy image, not
-the previews.
+Do not commit a tile that fails either check (seam score or evenness) or shows such a
+repeat, and do not edit it by hand. Report it with both values: a new image uses quota
+again, so run agy once more only if the user asked for it. Commit the good tiles with
+`<set>.prompt.md` and the agy image, not the previews.
 
 ## Redo
 

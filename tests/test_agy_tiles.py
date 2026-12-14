@@ -54,14 +54,15 @@ class TestAgyTiles(unittest.TestCase):
                     self.assertEqual(preview.size, (192, 192))
                     self.assertEqual(preview.crop((64, 128, 128, 192)).tobytes(), tile.tobytes())
 
-    def test_gradient_square_fails_before_and_passes_after(self):
+    def test_gradient_square_seam_is_mended_but_light_is_not(self):
         gradient = Image.linear_gradient("L").transpose(Image.Transpose.ROTATE_90).convert("RGB")
         self.assertGreater(tiles.seam_score(gradient), tiles.MAX_SCORE)
         # The cross-fade mends the seam, not the light: the tile still fails, on evenness.
         faded = self.run_script(gradient, 1, 1, 64, "gradient")
         self.assertEqual(faded.returncode, 1, faded.stdout + faded.stderr)
         self.assertRegex(faded.stdout,
-                         r"gradient: seam score \d+\.\d\d, ok; evenness \d+\.\d, FAIL, above 24")
+                         r"gradient: seam score \d+\.\d\d, ok; evenness \d+\.\d, "
+                         f"FAIL, above {tiles.MAX_UNEVEN}")
         with Image.open(self.folder / "gradient.png") as tile:
             self.assertLessEqual(tiles.seam_score(tile), tiles.MAX_SCORE)
         # A hard edge just where the cross-fade cuts the square stays on the seam.
@@ -80,12 +81,15 @@ class TestAgyTiles(unittest.TestCase):
         for x in range(200):
             for y in range(200):
                 pixels[x, y] += round(60 * x / 199)
-        self.assertLessEqual(tiles.evenness(noise), tiles.MAX_UNEVEN)
-        self.assertGreater(tiles.evenness(ramped), tiles.MAX_UNEVEN)
-        self.assertLessEqual(tiles.seam_score(ramped), tiles.MAX_SCORE)
-        result = self.run_script(noise, 1, 1, 64, "noise")
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertRegex(result.stdout, r"noise: seam score \d+\.\d\d, ok; evenness \d+\.\d, ok")
+        # Both sheets go through the script: it is the finished tile that is judged.
+        passed = self.run_script(noise, 1, 1, 64, "noise")
+        self.assertEqual(passed.returncode, 0, passed.stdout + passed.stderr)
+        self.assertRegex(passed.stdout, r"noise: seam score \d+\.\d\d, ok; evenness \d+\.\d, ok")
+        failed = self.run_script(ramped, 1, 1, 64, "ramp")
+        self.assertEqual(failed.returncode, 1, failed.stdout + failed.stderr)
+        self.assertRegex(failed.stdout,
+                         r"ramp: seam score \d+\.\d\d, ok; evenness \d+\.\d, "
+                         f"FAIL, above {tiles.MAX_UNEVEN}")
 
     def assert_refused(self, result, *wanted):
         """Exit code 2, one error line holding every wanted text, and nothing written."""

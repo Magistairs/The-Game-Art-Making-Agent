@@ -7,7 +7,7 @@ cell, trimmed of a margin, is squared, cross-faded so that it wraps, scaled to <
 and written as <folder>/<name>.png, with a 3x3 repeat in <folder>/<name>.preview.png. A cell
 whose square is smaller than 1.5 times <size> is not written. Exits 1 then, or when the seam
 score of a tile is above 1.5: the colour jump across its edges over the jump between
-neighbouring pixels inside it. Also exits 1 when the evenness of a tile is above 24: the
+neighbouring pixels inside it. Also exits 1 when the evenness of a tile is above 16: the
 brightest minus the darkest mean luminance (0-255) of its 4 x 4 parts.
 """
 import argparse
@@ -20,7 +20,7 @@ from PIL import Image, ImageChops, ImageStat
 MARGIN = 0.05  # of the cell, cut from each side against cell borders
 FADE = 0.25  # of the square, the band cross-faded with the opposite edge
 MAX_SCORE = 1.5
-MAX_UNEVEN = 24  # levels of 255; a starting value, to tune on real tiles
+MAX_UNEVEN = 16  # levels of 255; a starting value, to tune on real tiles
 MIN_CROP = 1.5  # times the tile size: a smaller square of the sheet gives a blurry tile
 
 
