@@ -63,6 +63,15 @@ class TestPlugin(unittest.TestCase):
         self.assertIn("#ff00ff", template)
         self.assertNotIn("Not verified yet", skill)
 
+    def test_drawing_skills_check_each_asset(self):
+        # A failed check blocks the commit, of a drawn asset and of an agy sprite alike.
+        for process, rule in (("code-drawn", "commit only once the check exits 0"),
+                              ("agy-sprite", "Commit only once both exit 0. When one does not, "
+                                             "commit nothing, and put the failing lines")):
+            skill = (ROOT / "processes" / process / "SKILL.md").read_text(encoding="utf-8")
+            self.assertIn('"${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check_asset.py"', skill, process)
+            self.assertIn(rule, " ".join(skill.split()), process)
+
     def test_install_commands_match_the_manifests(self):
         # Every doc, not only the README: PR #79 added an install line with the old name.
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -103,7 +112,7 @@ class TestPlugin(unittest.TestCase):
         plugin_version = manifest("plugin.json")["version"]
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
         # Find all ## <version> sections, skip Unreleased
-        versions = re.findall(r"^##\s+([0-9]+\.[0-9]+\.[0-9]+)", changelog, re.MULTILINE)
+        versions = re.findall(r"^##\s+v?([0-9]+\.[0-9]+\.[0-9]+)", changelog, re.MULTILINE)
         self.assertTrue(versions, "CHANGELOG.md has no version sections")
         self.assertEqual(versions[0], plugin_version,
             f"CHANGELOG.md newest version ({versions[0]}) does not match plugin.json ({plugin_version})")

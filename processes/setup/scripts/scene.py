@@ -10,7 +10,6 @@ Exit codes:
   2  usage error: bad arguments, invalid contract or scene, unreadable file, or output that
      cannot be written
 """
-import json
 import sys
 from pathlib import Path
 
@@ -27,12 +26,7 @@ from contact_sheet import positive
 
 def read_scene(path):
     """(tiles, map rows, objects) of a scene file whose form and map are checked."""
-    try:
-        scene = json.loads(path.read_text(encoding="utf-8"))
-    except OSError as error:
-        raise UsageError(f"{path}: cannot read the scene ({error.strerror or error})") from None
-    except ValueError as error:  # invalid JSON or not UTF-8
-        raise UsageError(f"{path}: invalid JSON ({error})") from None
+    scene = check_asset.read_json(path, "the scene")
     if not isinstance(scene, dict) or set(scene) != {"tiles", "map", "objects"}:
         raise UsageError(f"{path}: the scene must be an object with tiles, map and objects")
     tiles, rows, objects = scene["tiles"], scene["map"], scene["objects"]
@@ -93,10 +87,11 @@ def read_object(path, anchor_rule):
     """(frame to draw, its anchor, height of its opaque box) of an asset or a strip."""
     image = check_asset.read_asset(path)
     data_path = path.with_suffix(".json")
-    data = asset_data.read_json(data_path) if data_path.exists() else None
+    data = (check_asset.read_json(data_path, "the existing data file")
+            if data_path.exists() else None)
     if not (isinstance(data, dict) and "image" in data):  # none, or another file such as a palette
         data = {}
-    strip = asset_data.read_strip(data_path, image) if "frames" in data else {}
+    strip = asset_data.strip_of(data_path, data, image)
     measured = asset_data.describe(image, str(path), anchor_rule, strip)
     anchor = data.get("anchor", measured["anchor"])
     if not (isinstance(anchor, list) and len(anchor) == 2 and all(type(n) is int for n in anchor)):

@@ -3,5 +3,8 @@
   "frames": 8,
   "frameWidth": 64,
   "frameHeight": 64,
-  "frameMs": 80
+  "frameMs": 80,
+  "holePixels": 0,
+  "islandSize": 1,
+  "maxJump": 1
 }

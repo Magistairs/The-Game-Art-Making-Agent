@@ -17,6 +17,9 @@ from PIL import Image, ImageDraw, ImageFilter
 SIZE = 64
 FRAMES = 8
 FRAME_MS = 80
+HOLE_PIXELS = 0  # an effect: gaps between puffs,
+ISLAND_SIZE = 1  # loose sparks
+MAX_JUMP = 1  # and a fast burst are meant
 SCALE = 4  # drawn this many times larger, then reduced
 
 

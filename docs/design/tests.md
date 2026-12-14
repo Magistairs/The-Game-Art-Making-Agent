@@ -39,6 +39,9 @@ bullet, never another one: parallel PRs then change different lines and do not c
 - `kit_check.py` (`setup`): passes a coherent kit; fails a building at half scale, an asset
   without the outline of its kind and one off the palette; gives one error line for a missing
   file or an unknown kind.
+- `check_frames.py` (`setup`): reports each defect of a strip drawn in the test with its frame
+  and position, passes a clean one, follows the limits of the data file and `--island-size`,
+  and gives JSON or a usage error.
 - `asset_data.py` (`setup`): writes the data file of a character, a building with a
   footprint and a strip, byte-identical on re-run, and writes nothing on an error.
 - `scene.py` (`setup`): gives a picture of the map's size times the scale, byte-identical on
@@ -47,9 +50,11 @@ bullet, never another one: parallel PRs then change different lines and do not c
 - Example kit (`examples/kit/`): the commands of its README, run on a copy without pictures,
   all succeed (every asset check, `kit_check.py`, the tile check, the scene), every walk frame
   passes `check_asset.py`, and the committed PNGs have the pixels the commands draw.
-- `contact_sheet.py`: lays out a grid of equal cells on the ground colour, skips previews
-  and intermediate outputs, gives the same bytes for the same folder, fails on an empty one,
+- `contact_sheet.py`: lays out a grid of equal cells on the ground colour, skips previews,
+  intermediate outputs and `.agy.png` images, gives the same bytes for the same folder, fails on an empty one,
   and prints size, opaque colours and palette share.
+- `motion_sheet.py` (`setup`): gives a sheet of the expected size for a known strip and for a
+  sheet of variants, byte-identical on re-run; `--track` draws the path on the onion skin.
 - `tools/icon.py`: the plugin icon matches what it draws.
 - Plugin manifests: both name the author, the marketplace has a description, and no
   `CLAUDE.md` sits at the plugin root.
@@ -58,11 +63,16 @@ bullet, never another one: parallel PRs then change different lines and do not c
 - `ramp.py` (`setup`): builds known colours, adds them to a palette without replacing any,
   and checks that each set of shades rises in relative luminance with enough contrast.
 - `plan.py` (`setup`): reports each fault of a kit plan (a name that is not a plain file
-  name included) and prints its next entry.
+  name included) and prints its next entry; with a `Contract:` line it accepts the contract's
+  kinds, reports a kind or size the contract does not give, and exits 2 on an unreadable or
+  invalid contract.
 - `check_asset.py` (`setup`): passes and fails each of its checks on small images drawn in
   the test, and exits 2 on a usage error.
 - `agy-sprite` skill: asks agy for one image and no shell command; gives the pose guide to
-  agy for layout and poses only.
+  agy for layout and poses only; commits a still sprite only once `check_asset.py` passes, as
+  the `code-drawn` skill does.
+- `still.py` (`agy-sprite`): turns an agy-like JPEG into a PNG that `check_asset.py` passes,
+  and writes nothing when the background cannot be cut out.
 - `fetch_image.py`: copies the one image written since a given time from a fake agy folder
   and fails on none or several.
 - `sheet.py`: cuts, aligns and checks sheets drawn in the test, removes an earlier run's

@@ -193,11 +193,43 @@ redraw keeps the keys `asset_data.py` added there: run it again when the drawing
 writes nothing, and exits 1, unless every frame has the size of frame 0, no frame but the last
 one (an effect that disappears) is fully transparent and, with `GROUNDED`, the lowest opaque
 row is the same in every frame (only fully opaque pixels, alpha 255, count).
+
+The same goes for a defect found by `check_frames.py`, printed as
+`FAIL integrity: frame 2: hole of 1 pixel at (12, 30)` (frames from 0, position within the frame,
+opaque from alpha 128):
+- `hole`: 1 to 4 transparent pixels enclosed by opaque ones.
+- `detached island`: fewer than 8 pixels that do not touch the largest opaque group.
+- `jumps`: the opaque pixel count, or the box around them, changes from the previous frame by
+  more than a quarter (of the larger count, or of the frame's side) and by more than 4 pixels.
+
+Fix the drawing, not the check. Only when the defect is meant (an effect), set in the script
+`HOLE_PIXELS = 0` (no hole check), `ISLAND_SIZE = 1` (no island check) or `MAX_JUMP = 1` (no
+jump check); they go to the `.json` as `holePixels`, `islandSize` and `maxJump`. Colours are
+checked by `palette-only`. A strip made another way is checked the same, off-palette colours
+included (exit 0 clean, 1 defects, 2 usage error; `--json`, `--island-size N`):
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check_frames.py" <strip.png> <strip.json> <palette.json>
+```
+
 A looping GIF to watch, on the ground colour of the style document (do not commit it):
 
 ```
 python3 "${CLAUDE_PLUGIN_ROOT}/processes/code-drawn/scripts/draw.py" <script.py> <palette.json> <output.png> --preview <temporary>.gif --ground "#rrggbb"
 ```
+
+### Review the motion
+
+Once `draw.py` exits 0 (the frame checks pass), render the review sheet and look at it (`python`
+on Windows; do not commit it):
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/motion_sheet.py" <output.png> <output.json> <temporary>.png --ground "#rrggbb" [--track x,y]
+```
+
+Answer each item of the [motion checklist](motion-checklist.md) in your report. Fix the script,
+draw and render again until each item holds; report any item that still does not hold, and why.
+An animation is not done before that.
 
 ## Variants
 
@@ -235,6 +267,20 @@ List what is wrong (silhouette, proportions, lines, shading, colours, difference
 style document), fix the script and run again. Do at least two such rounds, and go on until
 it matches, before committing the script and the PNG together. Do not commit the enlarged
 copy.
+
+When the project has a style contract, check the asset after the last fix round, before
+committing (`python` on Windows):
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check_asset.py" <contract.json> <asset.png> --kind <kind>
+```
+
+`<kind>` is the kind of the kit plan entry being made; without one, ask the user. With no user
+to ask, skip the check and say so in your report: do not guess a kind.
+On exit 1, fix the script, run it again and check again: commit only once the check exits 0.
+On exit 2 (usage error), commit nothing and report the message. Animation strips and
+`VARIANTS` sheets are not checked by `check_asset.py` yet (animations have the frame checks
+above): say so in your report. Without a contract, `check_asset.py` is not run.
 
 To redo an asset (palette or script changed), run the command of its docstring again, with
 `<plugin>` replaced by the plugin's folder. The same Pillow version and unchanged inputs

@@ -97,7 +97,7 @@ def redraw(project, script, line, check):
     """Draws one asset: (changed or unchanged, its output path)."""
     values = parse(line)
     scale = draw.positive(values.get("scale", "8"))
-    image, rows, frame_ms, checks = draw.render(script, project / values["palette"])
+    image, rows, frame_ms, checks, limits = draw.render(script, project / values["palette"])
     if image is None:
         failed = "; ".join("{}: {}".format(name, detail) for name, passed, detail in checks if not passed)
         raise draw.DrawError("frame check failed, " + failed)
@@ -113,7 +113,8 @@ def redraw(project, script, line, check):
     output = project / values["output"]
     changed = update(image, output, check)
     if frame_ms is not None:
-        changed |= update_text(draw.frame_data(output, rows, frame_ms), output.with_suffix(".json"), check)
+        text = draw.frame_data(output, rows, frame_ms, limits)
+        changed |= update_text(text, output.with_suffix(".json"), check)
     if "preview" in values:
         changed |= update(draw.enlarge(image, scale), project / values["preview"], check)
     return "changed" if changed else "unchanged", values["output"]

@@ -25,11 +25,23 @@ facing direction, report it before running agy.
 
 ## 2. Choose the paths
 
-Both files live in the project's own asset folder, with the same base name:
+The files live in the project's own asset folder, with the same base name:
 
 - `<asset folder>/<name>.png` or `<name>.jpg`: the sprite, with the extension of the file agy
   made (step 4);
 - `<asset folder>/<name>.prompt.md`: the exact prompt that made it.
+
+A still sprite of a project with a style contract has a kind: that of the kit plan entry being
+made; without one, ask the user. With no user to ask, do not guess it: keep the files above,
+skip the conversion and the check, and say so in your report. With a kind, the files are:
+
+- `<asset folder>/<name>.agy.png` or `<name>.agy.jpg`: agy's image, at its own size. It is the
+  one to give as a reference for later sprites and sheets;
+- `<asset folder>/<name>.png`: the sprite the game uses, at the kind's size (step 5);
+- `<asset folder>/<name>.prompt.md`.
+
+Python 3.11+ and Pillow are needed then: check them before you run agy, and stop if one is
+missing.
 
 ## 3. Write the prompt
 
@@ -75,17 +87,18 @@ agy -p "Follow the prompt in <asset folder>/<name>.prompt.md. Call your image ge
 ```
 
 agy cannot save the image at a path you give it. Fetch the image written since `<time>` and
-copy it to `<asset folder>/<name>` with its real extension (`python` on Windows):
+copy it to `<destination>` with its real extension (`python` on Windows). `<destination>` is
+`<asset folder>/<name>`, or `<asset folder>/<name>.agy` for a still sprite with a kind (step 2):
 
 ```
-python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/fetch_image.py" --since <time> <asset folder>/<name>
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/fetch_image.py" --since <time> <destination>
 ```
 
 The script exits 1 if no image was written since `<time>`, or if more than one was written
 (it lists the candidates with their times). Pass `--newest` only when the user states that
 no other run was active. Otherwise, open each listed candidate and keep the one that matches
 the prompt: rerun the script with `--brain <that candidate's folder>` if that folder holds
-only that image, or copy the chosen file itself to `<asset folder>/<name>` with its
+only that image, or copy the chosen file itself to `<destination>` with its
 extension; if you cannot tell them apart, stop and report the list. An older file is
 not the result of this run. Never draw a substitute yourself.
 
@@ -100,24 +113,39 @@ Stop, with no retry and no fallback, when:
 Report which one, with agy's error message but no account detail, and that tgma (or the
 user) should pick another process, such as code-drawn. Commit no sprite.
 
-## 5. Commit and check
+## 5. Convert, check and commit
 
-Commit the sprite and `<name>.prompt.md` together. If you changed what you asked of agy
-before accepting the image, add those changes to the prompt file first, so that the file
-alone describes the sprite.
+For a still sprite with a kind (step 2), first turn agy's image into the sprite at the kind's
+size, then check it (`python` on Windows):
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/still.py" <asset folder>/<name>.agy.<png or jpg> <asset folder>/<name>.png <contract.json> --kind <kind>
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check_asset.py" <contract.json> <asset folder>/<name>.png --kind <kind>
+```
+
+`still.py` keys out the background, crops the subject and scales it as the sheet script does, to
+the kind's `heightUnits` (else to its size). Commit only once both exit 0. When one does not,
+commit nothing, and put the failing lines (exit 1) or the message (exit 2, usage error) in your
+report. Do not edit the image, and do not run agy again unless the user asks: each run uses the
+user's quota. Animation strips are not checked by `check_asset.py` yet: say so in your report.
+Without a contract, there is no conversion and no check.
+
+Commit the sprite, its `.agy` image if there is one and `<name>.prompt.md` together. If you
+changed what you asked of agy before accepting the image, add those changes to the prompt file
+first, so that the file alone describes the sprite.
 
 The human or the playtester then compares it at display size with the style document, the
-palette and the other sprites; no PR check does. Say what differs, do not edit the image.
+palette and the other sprites, which no script does. Say what differs, do not edit the image.
 
 ## Sprite sheet
 
 An animation, such as a walk cycle, is one image holding all its frames, so that the
-character stays the same from one frame to the next. Steps 1 to 5 apply, with what follows.
-The script needs Python 3.11+ and Pillow: check them before you run agy, and stop if one is
-missing.
+character stays the same from one frame to the next. Steps 1 to 5 apply, with what follows:
+a sheet has no `.agy` image and `still.py` does not run on it. The script needs Python 3.11+
+and Pillow: check them before you run agy, and stop if one is missing.
 
-**Reference sprite.** Make and accept the character's still sprite first, and name it under
-`Reference images` in the sheet's prompt.
+**Reference sprite.** Make and accept the character's still sprite first, and name it (its
+`.agy` image when it has one) under `Reference images` in the sheet's prompt.
 
 **Frame list.** In the step 3 template, ask for a sheet instead of one sprite, and replace
 the `Composition` lines with these, one numbered entry per frame:
@@ -199,11 +227,12 @@ if there is one and the `<asset folder>/<name>/` folder.
 2. Change only what must change, usually `Subject`. If the style document or the palette
    changed, copy the new rules and colours in.
 3. Never give the current sprite as a reference: step 4 replaces it. Before the first run
-   of this redo, copy it once to `<asset folder>/<name>.previous.png` (or `.previous.jpg`,
-   matching its extension; replace any older copy) and put that path under
-   `Reference images`, or give another accepted sprite there.
-4. Run step 4. If the new extension differs, delete the old sprite. Then commit the sprite,
-   the prompt and every reference image it names.
+   of this redo, copy it (its `.agy` image when it has one) once to
+   `<asset folder>/<name>.previous.png` (or `.previous.jpg`, matching its extension; replace
+   any older copy) and put that path under `Reference images`, or give another accepted
+   sprite there.
+4. Run step 4. If the new extension differs, delete the old image it replaces. Then run step 5
+   and commit, with every reference image the prompt names.
 
 For a new sprite of the same set, start from the prompt of an accepted one and give that
 sprite as a reference: a new run gives the same style, not the same pixels.

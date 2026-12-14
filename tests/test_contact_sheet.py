@@ -58,7 +58,7 @@ class TestContactSheet(unittest.TestCase):
     def test_previews_and_intermediate_outputs_are_skipped(self):
         self.make_three()
         for name in ("a-preview.png", "a.preview.png", "a-x1.png", "a-x2.png", "a-strip.png",
-                     "a-frame1.png", "a-frame12.png"):
+                     "a-frame1.png", "a-frame12.png", "a.agy.png"):
             self.make(name, (500, 500), (0, 0, 0, 255))
         self.make("walk.guide.png", (5, 5), (0, 0, 0, 255))
         self.assertEqual(self.files(self.run_script()), ["a.png", "b.png", "sub/c.png", "walk.guide.png"])

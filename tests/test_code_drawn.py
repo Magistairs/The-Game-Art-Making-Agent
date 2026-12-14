@@ -175,7 +175,7 @@ class TestCodeDrawn(unittest.TestCase):
                               "--ground", "#5a8a46")
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual([line.split(":")[0] for line in result.stdout.splitlines()[:-1]],
-                         ["ok   size", "ok   visible", "ok   grounded"])
+                         ["ok   size", "ok   visible", "ok   grounded", "ok   integrity"])
         for name in ("walk.png", "walk.json"):
             self.assertEqual((self.folder / "first" / name).read_bytes(),
                              (self.folder / "second" / name).read_bytes())
@@ -213,6 +213,7 @@ class TestCodeDrawn(unittest.TestCase):
             ("size", [first, ((5, 3), (0, 1, 1, 3))], ""),
             ("visible", [first, ((4, 3), None), first], ""),
             ("grounded", [first, ((4, 3), (0, 0, 1, 2))], "GROUNDED = True\n"),
+            ("integrity", [((12, 3), (0, 0, 5, 3)), ((12, 3), (0, 0, 8, 3))], ""),
         ]
         for check, frames, settings in cases:
             with self.subTest(check=check):

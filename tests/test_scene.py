@@ -123,7 +123,9 @@ class TestScene(unittest.TestCase):
         self.picture("hero.png", (16, 24), ((4, 4, 12, 22), RED))
         self.picture("big.png", (32, 32), ((0, 0, 32, 32), GRASS))
         hero = ("hero.png", "character", [0, 0])
+        (self.folder / "big.json").mkdir()  # a data file that cannot be read
         cases = {
+            "big.json": {"objects": [("big.png", "icon", [0, 0])]},
             "'x'": {"rows": ("ggx",)},
             "row 1": {"rows": ("ggg", "gg")},
             "none.png": {"objects": [("none.png", "character", [0, 0])]},

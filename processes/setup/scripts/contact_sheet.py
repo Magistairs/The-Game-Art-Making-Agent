@@ -5,7 +5,8 @@ Usage: python contact_sheet.py <asset folder> <output.png> --ground "#rrggbb" [-
 Every PNG under the folder (recursively, sorted by path) is drawn at the same scale
 (nearest-neighbour) in rows, with its file name under it. Previews and intermediate outputs of
 the processes are skipped: names ending in -preview.png, .preview.png, -x1.png, -x2.png,
--strip.png or -frame<number>.png (the SKIPPED constant). The output file itself is skipped too.
+-strip.png, -frame<number>.png or .agy.png (the SKIPPED constant). The output file itself is
+skipped too.
 It prints each file's size and number of distinct opaque (alpha 255) colours and, with
 --palette, the share of opaque pixels whose colour is not in the palette. It judges nothing.
 
@@ -25,7 +26,7 @@ from PIL import Image, ImageColor, ImageDraw, ImageFont
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from contract import DrawError, load_palette  # draw.py's palette reader and its error
 
-SKIPPED = re.compile(r"(?:-preview|\.preview|-x1|-x2|-strip|-frame\d+)\.png$", re.IGNORECASE)
+SKIPPED = re.compile(r"(?:-preview|\.preview|-x1|-x2|-strip|-frame\d+|\.agy)\.png$", re.IGNORECASE)
 GAP = 8  # pixels around the sheet, between cells, and between an asset and its name
 
 
@@ -51,6 +52,12 @@ def measure(image, palette):
     return len(counts), off / max(sum(counts.values()), 1)
 
 
+def ink(ground):
+    """Black or white, whichever shows on the ground colour."""
+    red, green, blue = ground
+    return (0, 0, 0) if 299 * red + 587 * green + 114 * blue > 128000 else (255, 255, 255)
+
+
 def lay_out(assets, ground, scale):
     """The sheet of (name, RGBA image) pairs: equal cells, as close to a square grid as can be."""
     font = ImageFont.load_default()
@@ -64,15 +71,14 @@ def lay_out(assets, ground, scale):
     rows = math.ceil(len(assets) / columns)
     sheet = Image.new("RGB", (GAP + columns * (cell_width + GAP), GAP + rows * (cell_height + GAP)), ground)
     draw = ImageDraw.Draw(sheet)
-    red, green, blue = ground
-    ink = (0, 0, 0) if 299 * red + 587 * green + 114 * blue > 128000 else (255, 255, 255)
+    colour = ink(ground)
     for index, ((name, image), box) in enumerate(zip(assets, boxes)):
         x = GAP + (index % columns) * (cell_width + GAP)
         y = GAP + (index // columns) * (cell_height + GAP)
         shown = image.resize((image.width * scale, image.height * scale), Image.Resampling.NEAREST)
         # Centred, standing on one line per row so that heights compare.
         sheet.paste(shown, (x + (cell_width - shown.width) // 2, y + art_height - shown.height), shown)
-        draw.text((x + (cell_width - math.ceil(box[2])) // 2, y + art_height + GAP), name, fill=ink, font=font)
+        draw.text((x + (cell_width - math.ceil(box[2])) // 2, y + art_height + GAP), name, fill=colour, font=font)
     return sheet
 
 
