@@ -126,8 +126,11 @@ Built so far (M1, then M2 work and `agy-tiles`; `setup` is described under First
   committing. `draw.py` does every step itself, so the skill needs no inline Python
   (`python3 -c`, refused in unattended runs): `--preview <file>` also writes the
   nearest-neighbour enlarged copy (8x, or `--scale N`), and `--version` prints the Python
-  and Pillow versions and fails when Pillow is missing. When a colour is missing and no human can answer, it stops and reports the
-  missing names. A shaded character
+  and Pillow versions and fails when Pillow is missing. It creates missing output folders,
+  prints one success line (file name and size), and reports a bad palette file, a missing
+  colour, a missing `draw()` or a result that is not an image as one line with exit code 2
+  (1 for an error inside the drawing script). When a colour is missing and no human can
+  answer, the skill stops and reports the missing names. A shaded character
   (`tests/fixtures/code-drawn/character.py`) shows these techniques. Its declared styles
   include pixel art (see [decisions.md](decisions.md)): when the style document asks for it,
   the script draws at the grid size the style document gives (it stops and reports when none
@@ -144,20 +147,31 @@ Built so far (M1, then M2 work and `agy-tiles`; `setup` is described under First
   script.
 - `agy-sprite`: the agent writes a prompt file (`<name>.prompt.md`) next to the sprite
   and runs `agy -p` headless, asking for one image and no shell command; agy writes it in
-  its own folder (a transparent PNG or an opaque JPEG) and the agent copies it to the
-  asset folder. Unattended, subscription quota, optional (see
+  its own folder (a transparent PNG or an opaque JPEG), and `scripts/fetch_image.py`
+  (standard library only) copies the one image written since the run started to the asset
+  folder with its real extension; it fails when there is none; with several it lists them,
+  and the agent keeps the one that matches the prompt or stops (`--newest` only when the user
+  states no other run was active). Unattended, subscription quota, optional (see
   [decisions.md](decisions.md)); same style on re-run, not the same pixels. It stops with
   no fallback when agy is missing, fails or writes no image. For a sprite sheet,
   `scripts/sheet.py` removes the background, cuts and aligns the frames, writes previews and
   checks frame count, heights, colours and a walk's foot rhythm for free; the skill runs it
-  after every sheet and stops on a failed check. For a side-view walk, `scripts/pose.py` first
+  after every sheet and stops on a failed check. It first deletes the files of an earlier run
+  of the same sheet, so a redo leaves none behind; a frame with an empty top third is anchored
+  on its whole mass, and an empty frame fails. For a side-view walk, `scripts/pose.py` first
   draws a free pose guide (one stick figure per frame, proportions in heads) that agy gets as
   a second reference, for layout and poses only; it does not reliably set which leg leads.
+  `pose.py` also draws front and back walk guides (`--view`, 4 frames, arms included) and
+  side-view arms (`--arms`); the skill's own rule still uses a guide only for a 4-frame
+  side-view walk facing right.
 - `agy-tiles`: seamless ground textures for tiles (not pixel art, not transition tiles). The
   agent asks agy, in one image to save quota, for a grid of flat-lit materials made to
   repeat; `scripts/tiles.py` cuts the grid, cross-fades each square's edges so that it
   wraps, scales it to the tile size, writes a 3x3 preview and fails a seam score above 1.5 or
   an evenness (brightness gap between the parts of a 4 x 4 grid) above 16, a value to tune.
+  It refuses bad arguments (rows, columns or size under 1, more names than cells, a name
+  that is not a plain file name) before writing anything, accepts fewer names than cells,
+  and fails a cell whose square is under 1.5 times the tile size, writing no file for it.
   Transitions between materials are not built yet: #155 adds them as a script of this process
   that also accepts code-drawn tiles.
 - Install instructions in the README, for Linux and Windows: Python 3.10+ and Pillow in a
