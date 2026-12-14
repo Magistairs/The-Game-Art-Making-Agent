@@ -1,0 +1,121 @@
+import contextlib
+import importlib.util
+import io
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "processes" / "setup" / "scripts" / "kit_check.py"
+FIXTURE = ROOT / "tests" / "fixtures" / "contract"
+
+# Cases call main() in-process: only the command line contract needs a new interpreter.
+spec = importlib.util.spec_from_file_location("kit_check", SCRIPT)
+kit_check = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(kit_check)
+
+INK, STONE = "#2b1d14", "#9a9a94"  # colours of the fixture palette
+OFF = "#ff00ff"  # not a palette colour
+
+
+def sprite(size, height, fill=STONE, outline=INK):
+    """A rectangle of this height standing on the bottom edge of a transparent image."""
+    image = Image.new("RGBA", size)
+    box = (2, size[1] - height, size[0] - 3, size[1] - 1)
+    ImageDraw.Draw(image).rectangle(box, fill=fill, outline=outline)
+    return image
+
+
+# At 16 pixels per unit: the character is 1.5 units high, the building 4, the icon has no height.
+def character(**colours):
+    return "character", sprite((16, 24), 24, **colours)
+
+
+def building(height=64):
+    return "building", sprite((48, 64), height)
+
+
+def icon():
+    return "icon", sprite((16, 16), 12)
+
+
+class TestKitCheck(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+        shutil.copy(FIXTURE / "palette.json", self.folder)
+        self.contract = json.loads((FIXTURE / "contract.json").read_text(encoding="utf-8"))
+
+    def arguments(self, assets, extra=()):
+        """The command line of a kit of {name: (kind, image)}, plus entries that have no image."""
+        entries = []
+        for name, (kind, image) in assets.items():
+            image.save(self.folder / f"{name}.png")
+            entries.append({"file": f"{name}.png", "kind": kind})
+        contract, kit = self.folder / "contract.json", self.folder / "kit.json"
+        contract.write_text(json.dumps(self.contract), encoding="utf-8")
+        kit.write_text(json.dumps(entries + list(extra)), encoding="utf-8")
+        return [str(contract), str(kit)]
+
+    def check(self, assets, extra=()):
+        """The exit code and the lines printed."""
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = kit_check.main(self.arguments(assets, extra))
+        return code, output.getvalue().splitlines()
+
+    def failures(self, lines):
+        return [line.split(": ")[0] for line in lines if line.startswith(("fail ", "error "))]
+
+    def test_coherent_kit_passes_from_the_command_line_with_one_row_per_asset(self):
+        arguments = self.arguments({"hero": character(), "house": building(), "coin": icon()})
+        result = subprocess.run([sys.executable, str(SCRIPT), *arguments],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual([line.split() for line in result.stdout.splitlines()[1:]], [
+            ["hero.png", "character", "12x24", "16.0", "100.0%", "100.0%"],
+            ["house.png", "building", "44x64", "16.0", "100.0%", "100.0%"],
+            ["coin.png", "icon", "12x12", "100.0%", "100.0%"],  # no height, no pixels per unit
+            "3 assets: 3 ok, 0 failed".split(),
+        ])
+
+    def test_building_at_half_scale_fails_scale(self):
+        code, lines = self.check({"hero": character(), "house": building(32), "coin": icon()})
+        self.assertEqual(code, 1, lines)
+        self.assertEqual(self.failures(lines), ["fail scale house.png"])
+        failure = next(line for line in lines if line.startswith("fail "))
+        self.assertIn("8.0 pixels per game unit", failure)
+        self.assertIn("unit is 16", failure)
+        self.assertEqual(lines[-1], "3 assets: 2 ok, 1 failed")
+
+    def test_outline_under_half_the_median_of_its_kind(self):
+        kit = {"hero": character(), "ally": character(), "enemy": character(outline=STONE)}
+        code, lines = self.check(kit)
+        self.assertEqual((code, self.failures(lines)), (1, ["fail outline enemy.png"]), lines)
+        self.contract["outline"] = {"colour": None, "width": 0}
+        code, lines = self.check(kit)
+        self.assertEqual((code, self.failures(lines)), (0, []), lines)
+
+    def test_palette_share_under_the_median_of_the_kit(self):
+        code, lines = self.check({"hero": character(), "house": building(),
+                                  "enemy": character(fill=OFF)})
+        self.assertEqual((code, self.failures(lines)), (1, ["fail palette enemy.png"]), lines)
+
+    def test_missing_file_and_unknown_kind_are_one_error_line_each(self):
+        code, lines = self.check({"hero": character(), "beast": ("dragon", sprite((16, 24), 24))},
+                                 [{"file": "absent.png", "kind": "character"}])
+        self.assertEqual(code, 1, lines)
+        self.assertEqual(self.failures(lines), ["error beast.png", "error absent.png"])
+        self.assertTrue(any(line.startswith("hero.png") for line in lines), lines)
+        self.assertEqual(lines[-1], "3 assets: 1 ok, 2 failed")
+
+
+if __name__ == "__main__":
+    unittest.main()
