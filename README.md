@@ -97,9 +97,9 @@ file, which `setup` helps you write: the plugin has no default style.
 **`code-drawn`**: Python 3.10+ and Pillow (see [Prerequisites](#prerequisites)). Nothing else: it
 is free and uses no external tool.
 
-**`agy-sprite`** and **`agy-tiles`** (optional): `agy`, the Antigravity CLI, on your PATH. They
-use agy's own quota. `agy-tiles` also needs Python 3.10+ and Pillow for its script, and so does
-an `agy-sprite` sprite sheet, to cut and check its frames. To add agy:
+**`agy-sprite`** and **`agy-tiles`** (optional): `agy`, the Antigravity CLI, on your PATH, and
+Python 3.10+ (for their scripts). They use agy's own quota. Pillow is also needed for `agy-tiles`
+and for an `agy-sprite` sprite sheet, to cut and check its frames. To add agy:
 
 1. Install agy and sign in, as [antigravity.google](https://antigravity.google) explains.
 2. In a new terminal, check that it is found: `command -v agy` on Linux, `Get-Command agy` on
@@ -156,5 +156,9 @@ agy returned the sheet as a JPEG on a flat magenta background. This preview was 
 one-off Pillow step; the agy-sprite process now does it with
 [`sheet.py`](processes/agy-sprite/scripts/sheet.py), which keys out the magenta, cuts the
 frames, aligns them on their feet and checks them.
+
+## Licence
+
+The plugin is under [Apache 2.0 with the Commons Clause](LICENSE): you may use, modify and share it, not sell it or a modified version, as a product or as a hosted or paid service. It is not open source. The assets you make with it are yours, and you may sell them.
 
 Made with [The Game Making Agent](https://github.com/Magistairs/The-Game-Making-Agent)
