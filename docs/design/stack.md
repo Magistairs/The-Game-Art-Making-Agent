@@ -2,7 +2,7 @@
 
 ## Choice
 
-**Python 3.10+ with Pillow 12.1.1**, scripts run from the plugin's skills. Chosen by the
+**Python 3.10+ with Pillow 12.3.0**, scripts run from the plugin's skills. Chosen by the
 owner on 2026-12-12 over two Node options:
 
 | Option | For | Against |
