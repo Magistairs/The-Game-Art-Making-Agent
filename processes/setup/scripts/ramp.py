@@ -86,19 +86,24 @@ def add_to_palette(path, shades):
             temporary.unlink(missing_ok=True)
 
 
-def check(path, minimum):
-    """Prints one line per set of shades; returns whether all of them pass."""
-    palette = load_palette(path)
+def ramps_of(palette):
+    """{material: its shade names <material>-<number>, by number} of a palette."""
     sets = {}
     for name in palette:
         match = SHADE_NAME.fullmatch(name)
         if match:
             sets.setdefault(match[1], []).append((int(match[2]), name))
+    return {material: [name for _, name in sorted(shades)] for material, shades in sets.items()}
+
+
+def check(path, minimum):
+    """Prints one line per set of shades; returns whether all of them pass."""
+    palette = load_palette(path)
+    sets = ramps_of(palette)
     if not sets:
         print(f"{path}: no set of shades (names <name>-<number>) to check")
     passed = True
-    for material, shades in sets.items():
-        names = [name for _, name in sorted(shades)]
+    for material, names in sets.items():
         ratios = []
         failures = []
         for darker, lighter in pairwise(names):
