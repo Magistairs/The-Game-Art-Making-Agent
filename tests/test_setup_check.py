@@ -34,6 +34,7 @@ class TestSetupCheck(unittest.TestCase):
              "  install: sudo apt install python3 python3-venv && python3 -m venv .venv"
              " && . .venv/bin/activate && pip install pillow"])
         self.assertIn("code-drawn: cannot run (pillow)", lines)
+        self.assertIn("setup: can run", lines)  # it makes no asset, so it needs no Pillow
         lines, _ = report((3, 12, 3), None, found, windows=True)
         self.assertEqual(
             lines[2], r"  install: py -m venv .venv; .venv\Scripts\Activate.ps1; pip install pillow")

@@ -24,11 +24,10 @@ INSTALL_AGY = "see https://antigravity.google"
 
 def pillow_version():
     try:
-        import PIL
-        from PIL import Image  # noqa: F401 (fails when the native part is broken)
+        from PIL import Image  # fails when the native part is broken
     except ImportError:
         return None
-    return PIL.__version__
+    return Image.__version__
 
 
 def report(python_version, pillow, which, windows):
@@ -62,7 +61,7 @@ def report(python_version, pillow, which, windows):
         if (path.parent / "scripts").is_dir():
             if not python_ok:
                 missing.append("python {}+".format(needs))
-            if not pillow:
+            if not pillow and declaration["assetKinds"]:  # setup's scripts run without it
                 missing.append("pillow")
         backend = declaration["backend"]
         if backend != "none" and not which(backend):
