@@ -23,6 +23,8 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `asset_data.py` writes, next to a PNG, the data file a game loads to place it, sort it and block the right tiles
 - A kit plan can name your style contract on a `Contract:` line: `plan.py check` then accepts the contract's kinds and checks each size against it
 - `scene.py` builds a mock-up of a game screen from your tiles, buildings and characters at their real size, so you judge them together as the player will see them
+- `code-drawn` pixel art now covers shading from one light, clean pixel clusters, outlines, sprites too large for a typed grid and ground tiles without a visible repeat, with a new example, a character and its ground
+- `setup` asks a pixel-art project for its shades, light, outline and dithering, and builds the shades of each material in the palette
 
 ### Changed
 - The plugin is named `tgma-art` again, and its skills are `/tgma-art:<process>`: if you installed it as `the-game-making-agent-art`, uninstall it, then run the README's install commands

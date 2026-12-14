@@ -3,13 +3,14 @@ import hashlib
 import importlib.util
 import io
 import json
+import re
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-from PIL import Image, ImageColor
+from PIL import Image, ImageColor, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNNER = ROOT / "processes" / "code-drawn" / "scripts" / "draw.py"
@@ -94,6 +95,30 @@ class TestCodeDrawn(unittest.TestCase):
         with Image.open(self.folder / "first.png") as drawn:
             used = {colour for _, colour in drawn.convert("RGBA").getcolors()}
         self.assertLessEqual(used, allowed | {(0, 0, 0, 0)})
+
+    def test_pixel_art_section_is_short_and_its_examples_run(self):
+        skill = (ROOT / "processes" / "code-drawn" / "SKILL.md").read_text(encoding="utf-8")
+        section = skill.split("\n## Pixel art\n")[1].split("\n## ")[0]
+        self.assertLess(len(section.splitlines()) + 1, 120)  # with its heading
+        code = {}
+        for block in re.findall(r"```python\n(.*?)```", section, re.DOTALL):
+            exec(block, code)
+        palette = {"m-1": "#000000", "m-2": "#777777", "m-3": "#ffffff"}
+        pixels = code["part"]((8, 8), "rectangle", (2, 2, 5, 5))
+        image = Image.new("RGBA", (8, 8))
+        code["stamp"](ImageDraw.Draw(image), ("x.",), 0, 0, {"x": "#ff0000"})
+        self.assertEqual([image.getpixel((x, 0))[3] for x in (0, 1)], [255, 0])
+        image = Image.new("RGBA", (8, 8))
+        code["shade"](ImageDraw.Draw(image), palette, pixels, "m", 2, 1)
+        # Lit from the upper left.
+        self.assertEqual([image.getpixel((n, n))[0] for n in (2, 3, 5)], [255, 0x77, 0])
+        self.assertEqual(code["lone"](image), [])
+        image.putpixel((3, 3), (255, 0, 0, 255))
+        self.assertEqual(code["lone"](image), [(3, 3)])
+        dark, around = code["outline"](pixels, True), code["outline"](pixels, False)
+        self.assertEqual(((6, 3) in dark, (1, 3) in dark, (1, 3) in around), (True, False, True))
+        tile = code["ground"](palette, "m", 2, [((0, 0, 3), (1, 0, 3))], 8, 4, 1)
+        self.assertEqual({colour[0] for _, colour in tile.getcolors()}, {0x77, 255})
 
     def write_file(self, name, content):
         path = self.folder / name

@@ -20,6 +20,9 @@ bullet, never another one: parallel PRs then change different lines and do not c
   reference pixel hashes.
 - Pixel-art example (`examples/pixel-potion/`): re-draws byte-identical and uses only
   palette colours or full transparency.
+- Pixel art section of the `code-drawn` skill: stays under 120 lines and its Python examples
+  run; `examples/pixel-meadow/` matches its script (its committed PNG files are compared with
+  what the script draws) and its ground tile passes `tiles.py check`.
 - `draw.py`: `--preview` enlarges every pixel and leaves the PNG unchanged; `--version`
   names Python and Pillow; output folders are created; a bad palette, a missing colour, a
   missing `draw()` or a non-image result each give one line and exit code 2. An animation
