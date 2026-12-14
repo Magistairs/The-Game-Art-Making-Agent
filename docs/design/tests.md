@@ -39,6 +39,10 @@ bullet, never another one: parallel PRs then change different lines and do not c
   square fails its seam score before and passes after but still fails on evenness; a
   brightness ramp passes the seam score but fails on evenness; bad arguments are refused
   before anything is written; a too-small cell fails.
+- `contract.py`: accepts the fixture contract with one line per kind, and reports a missing
+  field (every one but `heightUnits`), a wrong value, an unknown field, a palette not in the
+  setup form and a file that is not a JSON object, each as one line starting with its field
+  (or the path), exit 1.
 - Functional run: compares outputs by pixel content and reports a missing or damaged one.
 - `CHANGELOG.md`: the newest version section matches the version in
   `.claude-plugin/plugin.json`.
