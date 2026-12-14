@@ -177,8 +177,8 @@ def part(size, shape, box, **options):  # part((24, 32), "ellipse", (4, 2, 19, 1
 ```
 
 **Shading from one light,** the same for the whole project: a middle shade, the rim facing
-the light one step lighter, a wider band away from it one step darker (with two shades, drop
-one of those two pairs). With more, add bands and the shadow a part casts behind. Dither between
+the light one step lighter, a wider band away from it one step darker (with two shades, remove
+from the loop the step your palette lacks). With more, add bands and cast shadows. Dither between
 two bands only if the style document wants it (every other pixel: `(x + y) % 2`).
 
 ```python

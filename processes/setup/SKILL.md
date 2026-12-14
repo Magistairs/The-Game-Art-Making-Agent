@@ -79,7 +79,7 @@ user to confirm or change them. Show the content of each, then write after they 
   keeps the rule.
 
 **Shades, for pixel art:** build each material that has two shades or more with `ramp.py`
-(Python 3.10+ and Pillow; if one is missing, tell the user how step 4 says to install it, and
+(Python 3.11+ and Pillow; if one is missing, tell the user how step 4 says to install it, and
 stop). On a palette file the user already had, ask before adding shades to it.
 
 ```
