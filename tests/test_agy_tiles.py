@@ -189,10 +189,10 @@ class TestAgyTiles(unittest.TestCase):
             self.assertEqual(result.stdout, "")
             self.assertFalse((self.folder / "previews").exists())
 
-    def test_declaration_says_textures_not_pixel_art_and_transitions(self):
+    def test_declaration_says_textures_not_pixel_art_nor_transitions(self):
         declaration = json.loads((FOLDER / "process.json").read_text(encoding="utf-8"))
         text = " ".join(declaration["styles"])
-        for wanted in ("textures for tiles", "not pixel art", "16 transition tiles"):
+        for wanted in ("textures for tiles", "not pixel art", "not transition tiles"):
             self.assertIn(wanted, text)
 
 

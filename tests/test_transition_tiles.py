@@ -10,7 +10,7 @@ from pathlib import Path
 from PIL import Image
 
 SCRIPT = (Path(__file__).resolve().parents[1]
-          / "processes" / "agy-tiles" / "scripts" / "transitions.py")
+          / "processes" / "transition-tiles" / "scripts" / "transitions.py")
 SIDE = 16
 LOW, UP = (200, 180, 100, 255), (40, 120, 40, 255)
 
@@ -65,7 +65,7 @@ def enclosed(corners, ground):
     return False
 
 
-class TestAgyTransitions(unittest.TestCase):
+class TestTransitionTiles(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)

@@ -168,8 +168,7 @@ under First use):
   `pose.py` also draws front and back walk guides (`--view`, 4 frames, arms included) and
   side-view arms (`--arms`); the skill's own rule still uses a guide only for a 4-frame
   side-view walk facing right.
-- `agy-tiles`: seamless ground textures for tiles (not pixel art), and the transition tiles
-  between two of them. The
+- `agy-tiles`: seamless ground textures for tiles (not pixel art, not transition tiles). The
   agent asks agy, in one image to save quota, for a grid of flat-lit materials made to
   repeat; `scripts/tiles.py` cuts the grid, cross-fades each square's edges so that it
   wraps, scales it to the tile size, writes a 3x3 preview and fails a seam score above 1.5 or
@@ -177,9 +176,11 @@ under First use):
   It refuses bad arguments (rows, columns or size under 1, more names than cells, a name
   that is not a plain file name) before writing anything, accepts fewer names than cells,
   and fails a cell whose square is under 1.5 times the tile size, writing no file for it.
-  `scripts/transitions.py` builds, from two square tiles of one size (code-drawn pixel-art ones
-  included), the 16 tiles of a corner-based set in a 4x4 image, a JSON file that says which
-  corners each tile has and a preview map. The border is irregular, drawn from a seed, the same
+  Transitions between materials are built by `transition-tiles`.
+- `transition-tiles`: from two square ground tiles of one size (code-drawn pixel-art ones
+  included), `scripts/transitions.py` builds the 16 tiles of a corner-based set in a 4x4 image,
+  a JSON file that says which corners each tile has and a preview map. It calls no backend
+  (not agy), so it runs without it. The border is irregular, drawn from a seed, the same
   on any edge with the same two corners, and blended over a few pixels unless `--pixel-art`,
   which takes every pixel from one of the two tiles. Free, and the same bytes on re-run.
 - Style contract (#147, M3): [docs/style-contract.md](../style-contract.md) defines one JSON
@@ -198,9 +199,10 @@ under First use):
   virtual environment of the game project, then `claude plugin marketplace add` and
   `claude plugin install tgma-art@the-game-making-agent-art`; what each
   process needs (agy optional); a table summing up the declarations and the "no external
-  tool" example (only `backend: none` remains, so `code-drawn`). `pwsh` is needed only to run
-  this repository's tests. Unit tests check that the README install commands match the
-  manifests and that the declarations alone select `code-drawn` in that example.
+  tool" example (only `backend: none` remains, so `code-drawn` and `transition-tiles`). `pwsh`
+  is needed only to run this repository's tests. Unit tests check that the README install
+  commands match the manifests and that the declarations alone select those two in that
+  example.
 - Repository files for users and contributors: `CHANGELOG.md` (Keep a Changelog, an
   `Unreleased` section, then one section per version; a test checks that its newest version
   matches `.claude-plugin/plugin.json`), `CONTRIBUTING.md` (linked from the README: report a

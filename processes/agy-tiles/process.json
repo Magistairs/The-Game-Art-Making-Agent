@@ -3,12 +3,12 @@
   "id": "agy-tiles",
   "name": "Seamless ground textures generated with agy",
   "assetKinds": ["backgrounds"],
-  "styles": ["textures for tiles, in any painted or flat 2D style the project's style document describes; not pixel art. A script also builds the 16 transition tiles between two ground tiles, code-drawn pixel-art ones included"],
+  "styles": ["textures for tiles, in any painted or flat 2D style the project's style document describes; not pixel art, not transition tiles"],
   "mode": "unattended",
   "backend": "agy",
   "cost": "subscription-quota",
   "keys": [],
   "outputLicence": "Google's terms for Antigravity apply to the generated images: check the current terms before publishing them.",
   "verification": "The script fails a tile whose seam score is above 1.5 or whose evenness (brightness gap between the parts of a 4 x 4 grid) is above 16. The human or the playtester, never in a PR, looks at each 3x3 repeat for light spots or features that show, next to the style document and the palette.",
-  "replay": "The exact prompt, the image agy made and the script: run on that image, it gives the same pixels. A new agy run gives the same style, not the same image. The transition script, run on the same two tiles with the same seed, gives the same bytes with the same Pillow version."
+  "replay": "The exact prompt, the image agy made and the script: run on that image, it gives the same pixels. A new agy run gives the same style, not the same image."
 }
