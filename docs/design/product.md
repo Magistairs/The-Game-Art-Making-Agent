@@ -175,8 +175,9 @@ under First use):
   of the same sheet, so a redo leaves none behind; a frame with an empty top third is anchored
   on its whole mass, and an empty frame fails. With `--rows` the script also takes a sheet with
   one row per facing direction, can write one more row as the mirror of another (`--mirror`),
-  gives all rows one frame size and compares each row's height and colours with the first one;
-  the skill does not ask agy for such a sheet yet. For a side-view walk, `scripts/pose.py` first
+  gives all rows one frame size and compares each row's height and colours with the first one
+  (`--walk` checks the feet of the rows named `left` or `right` only); the skill does not ask
+  agy for such a sheet yet. It opens a sheet only as PNG or JPEG (#236). For a side-view walk, `scripts/pose.py` first
   draws a free pose guide (one stick figure per frame, proportions in heads) that agy gets as
   a second reference, for layout and poses only; it does not reliably set which leg leads.
   `pose.py` also draws front and back walk guides (`--view`, 4 frames, arms included) and
@@ -190,8 +191,8 @@ under First use):
   It refuses bad arguments (rows, columns or size under 1, more names than cells, a name
   that is not a plain file name) before writing anything, accepts fewer names than cells,
   and fails a cell whose square is under 1.5 times the tile size, writing no file for it.
-  `tiles.py check <tile.png>...` (#154) measures any finished square tile, whatever made it
-  (pixel art included), against the same two limits without changing it, and with
+  `tiles.py check <tile.png>...` (#154) measures any finished square PNG or JPEG tile (the
+  only formats `tiles.py` opens, #236), whatever made it (pixel art included), against the same two limits without changing it, and with
   `--preview-folder` writes its 3x3 repeat as `<name>-3x3.png` (a tile under 64 pixels
   enlarged nearest-neighbour); it exits 1 when a tile fails, 2 when one is unreadable, not
   square or under 2 pixels, and then prints and writes nothing. The `code-drawn` skill gives
@@ -227,7 +228,8 @@ under First use):
   file, else measured) on its cell, lower ones in front, and prints each object's height in
   pixels and game units. No skill calls it yet.
 - Contact sheet (#134): `processes/setup/scripts/contact_sheet.py` lays out every PNG of a
-  folder (recursively, sorted by path, skipping the processes' previews, strips and frames)
+  folder (recursively, sorted by path, skipping the processes' previews, strips and frames;
+  each opened as PNG only, #236)
   at one nearest-neighbour scale on the game's ground colour, each standing on its row's
   line with its file name under it, and prints each file's size, distinct opaque colours and,
   with `--palette`, the share of opaque pixels off the palette. It judges nothing: a review
@@ -284,9 +286,12 @@ zero-config first asset; it lands after M1 (M1 proves the processes first). The 
 The kit plan is a Markdown file in the game project, at a path the user confirms: a table
 with one row per asset (done, name, kind among sprite, icon, UI, effect and background, size,
 process, palette colour names, description following the style document). It comes from the
-game design documents, or from the user's own list when there is none. A process is planned
+game design documents, or from the user's own list when there is none. A name becomes a file
+name and a command argument, so `plan.py` refuses one that is not letters, digits, `-` and `_`
+or that starts with `-` (#235). A process is planned
 only if it can run on this machine and covers the kind and style (`none` otherwise). The
-assistant checks the written plan (`plan.py check`), makes the asset of the first row not yet
+assistant checks the written plan (`plan.py check`, run again before making any entry, one the
+user names included, and never makes an entry it reports), makes the asset of the first row not yet
 done (`plan.py next`) with that process's skill and marks it done; the other assets are made
 later, one at a time. If that process stops without an asset, the row stays
 not done and the assistant switches to no other process. An existing kit plan is kept and
