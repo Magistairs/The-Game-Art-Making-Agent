@@ -58,7 +58,8 @@ bullet, never another one: parallel PRs then change different lines and do not c
   and fails on none or several.
 - `sheet.py`: cuts, aligns and checks sheets drawn in the test, removes an earlier run's
   files and anchors a frame with an empty top third; writes a `<name>-strip.json` that
-  matches the strip, byte-identical on re-run.
+  matches the strip, byte-identical on re-run; handles sheets of several rows (names, mirror,
+  one frame size, checks across rows, wrong row count).
 - `pose.py`: one walking figure per cell on a shared baseline, in proportions that follow
   its height in heads, byte-identical on re-run; front and back views and side-view arms
   are drawn (front and back refuse other than 4 frames).
