@@ -108,6 +108,15 @@ class TestAgyTiles(unittest.TestCase):
             self.assertIn("usage:", result.stderr)
             self.assertIn(f"argument {argument}: must be 1 or more", result.stderr)
 
+    def test_sheet_that_is_neither_png_nor_jpeg_is_not_opened(self):
+        Image.new("RGB", (200, 200)).save(self.folder / "sheet.png", "TIFF")
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT), str(self.folder / "sheet.png"), "1", "1", "64",
+             str(self.folder), "a"], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("UnidentifiedImageError", result.stderr)
+        self.assertFalse((self.folder / "a.png").exists())
+
     def test_more_names_than_cells_are_refused(self):
         result = self.run_script(Image.new("RGB", (400, 200)), 1, 2, 64, "a", "b", "c")
         self.assert_refused(result, "3 names", "2 cells")
@@ -178,8 +187,11 @@ class TestAgyTiles(unittest.TestCase):
         good = self.checker("good.png", 16)
         Image.new("RGB", (32, 16)).save(self.folder / "wide.png")
         (self.folder / "text.png").write_text("not an image", encoding="utf-8")
+        # The content picks the parser, not the name: only PNG and JPEG ones are tried.
+        Image.new("RGB", (16, 16)).save(self.folder / "tiff.png", "TIFF")
         for name, reason in (("wide.png", "not square"), ("text.png", "not a readable image"),
-                             ("missing.png", "not a readable image")):
+                             ("missing.png", "not a readable image"),
+                             ("tiff.png", "not a readable image")):
             result = self.run_check(good, self.folder / name,
                                     "--preview-folder", self.folder / "previews")
             self.assertEqual(result.returncode, 2, result.stdout + result.stderr)

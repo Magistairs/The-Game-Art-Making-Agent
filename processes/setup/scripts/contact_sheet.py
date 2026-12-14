@@ -92,7 +92,7 @@ def main(folder, output, ground, scale=1, palette=None):
     assets, table = [], []
     for path in paths:
         try:
-            with Image.open(path) as source:
+            with Image.open(path, formats=["PNG"]) as source:
                 image = source.convert("RGBA")
         except (OSError, ValueError, SyntaxError) as error:
             print(f"{path}: cannot read image ({error})", file=sys.stderr)

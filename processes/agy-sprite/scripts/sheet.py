@@ -229,7 +229,7 @@ def write(canvases, folder, name, height, ground):
 
 
 def main(sheet, folder, count, height, ground, walk=False, rows=(), mirrors=()):
-    with Image.open(sheet) as image:
+    with Image.open(sheet, formats=["PNG", "JPEG"]) as image:
         keyed = cut_out(image)
     folder, name = Path(folder), Path(sheet).stem
     for prefix in [name] + ["{}-{}".format(name, row) for row in [*rows, *(new for new, _ in mirrors)]]:
