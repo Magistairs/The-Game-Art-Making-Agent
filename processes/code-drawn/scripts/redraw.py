@@ -4,7 +4,8 @@ Usage: python redraw.py <project folder> [--check]
 
 A drawing script is found by a line of its docstring, with paths relative to the project
 folder (quote a path that holds spaces), of the form
-`draw: palette=<path> output=<path> [preview=<path>] [scale=N]`.
+`draw: palette=<path> output=<path> [preview=<path>] [scale=N] [palette-only]`.
+palette-only means what draw.py --palette-only means: an asset with an off-palette pixel fails.
 
 A script that defines draw() without that line is listed as skipped and is never run.
 --check writes nothing and fails when an asset would change.
@@ -23,7 +24,7 @@ from PIL import Image
 import draw
 
 KEYS = {"palette", "output", "preview", "scale"}
-FORMAT = "draw: palette=<path> output=<path> [preview=<path>] [scale=N]"
+FORMAT = "draw: palette=<path> output=<path> [preview=<path>] [scale=N] [palette-only]"
 
 
 def python_files(project):
@@ -54,7 +55,8 @@ def parse(line):
     values = {}
     for word in shlex.split(line):
         key, separator, value = word.partition("=")
-        if not separator or not value or key not in KEYS or key in values:
+        flag = word == "palette-only"
+        if key in values or not (flag or (separator and value and key in KEYS)):
             raise ValueError("bad draw: line at '{}', expected {}".format(word, FORMAT))
         values[key] = value
     if "palette" not in values or "output" not in values:
@@ -83,6 +85,13 @@ def redraw(project, script, line, check):
     values = parse(line)
     scale = draw.positive(values.get("scale", "8"))
     image = draw.render(script, project / values["palette"])
+    if "palette-only" in values:
+        found = draw.off_palette(image, draw.load_palette(project / values["palette"]))
+        if found:  # raised before anything is written
+            rgb, (_, (x, y)) = max(found.items(), key=lambda item: item[1][0])
+            total = sum(count for count, _ in found.values())
+            raise draw.DrawError("{} off-palette {}, e.g. #{} at ({}, {})".format(
+                total, "pixel" if total == 1 else "pixels", bytes(rgb).hex(), x, y))
     changed = update(image, project / values["output"], check)
     if "preview" in values:
         changed |= update(draw.enlarge(image, scale), project / values["preview"], check)

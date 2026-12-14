@@ -113,6 +113,21 @@ class TestRedraw(unittest.TestCase):
         with Image.open(self.art / "big.png") as preview:
             self.assertEqual(preview.size, (6, 6))
 
+    def test_palette_only_asset_with_an_off_palette_pixel_fails_and_is_not_written(self):
+        marked = SCRIPT.format(name="dot").replace('dot.png"', 'dot.png" preview=art/big.png palette-only')
+        (self.art / "dot.py").write_text(marked, encoding="utf-8")
+        self.assert_run(redraw(self.project), 0,
+                        "changed art/dot.png", "1 changed, 0 unchanged, 0 failed, 0 skipped")
+        self.assert_run(redraw(self.project), 0,
+                        "unchanged art/dot.png", "0 changed, 1 unchanged, 0 failed, 0 skipped")
+        before = [(self.art / name).read_bytes() for name in ("dot.png", "big.png")]
+        (self.art / "dot.py").write_text(marked.replace('palette["ink"]', "(0, 0, 255, 255)"), encoding="utf-8")
+        for options in ((), ("--check",)):
+            self.assert_run(redraw(self.project, *options), 1,
+                            "failed art/dot.py: 4 off-palette pixels, e.g. #0000ff at (0, 0)",
+                            "0 changed, 0 unchanged, 1 failed, 0 skipped")
+        self.assertEqual([(self.art / name).read_bytes() for name in ("dot.png", "big.png")], before)
+
     def test_examples_match_their_scripts(self):
         self.assert_run(redraw(ROOT / "examples", "--check"), 0,
                         "unchanged explosion/explosion.png",

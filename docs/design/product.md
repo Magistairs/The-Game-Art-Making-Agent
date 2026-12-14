@@ -142,7 +142,8 @@ under First use):
   `#rrggbb` entry or the RGBA of a `#rrggbbaa` one), lists the off-palette colours (most
   pixels first, at most five) and exits 1. `scripts/redraw.py <project folder> [--check]`
   redraws in one batch every script whose docstring holds a `draw:` line, and reports which
-  assets changed.
+  assets changed; `palette-only` on that line gives the same check, and the asset is reported
+  `failed` and not written.
 - Examples in `examples/` (shown in the README), drawn by `code-drawn`: a potion icon, an
   8-frame explosion sprite strip with a script that builds its enlarged GIF preview, and a
   16x16 pixel-art potion with its 8x preview.

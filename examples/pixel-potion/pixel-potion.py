@@ -4,7 +4,7 @@ Re-run from this folder, with the 8x nearest-neighbour preview shown in the READ
     python ../../processes/code-drawn/scripts/draw.py pixel-potion.py palette.json pixel-potion.png --preview pixel-potion-preview.png
 
 Batch re-run, paths relative to examples/:
-draw: palette=pixel-potion/palette.json output=pixel-potion/pixel-potion.png preview=pixel-potion/pixel-potion-preview.png
+draw: palette=pixel-potion/palette.json output=pixel-potion/pixel-potion.png preview=pixel-potion/pixel-potion-preview.png palette-only
 """
 from PIL import Image, ImageDraw
 

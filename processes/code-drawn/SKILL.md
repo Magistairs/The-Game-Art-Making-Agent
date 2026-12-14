@@ -61,9 +61,10 @@ Rules:
   so that the script runs on Linux and Windows.
 - In the docstring, keep the re-run command and the Pillow version (`draw.py --version`).
 - Also in the docstring, one line that the batch command reads, with paths relative to the
-  project root: `draw: palette=<path> output=<path> [preview=<path>] [scale=N]`. Quote a path
-  that holds spaces, and use `/` in paths. `preview` is the enlarged copy (8x, or `scale`),
-  only for a project that commits one to show it in its docs.
+  project root: `draw: palette=<path> output=<path> [preview=<path>] [scale=N] [palette-only]`.
+  Quote a path that holds spaces, and use `/` in paths. `preview` is the enlarged copy (8x, or
+  `scale`), only for a project that commits one to show it in its docs. `palette-only`, for
+  pixel art, means what `draw.py --palette-only` means.
 
 ## Techniques
 
@@ -164,7 +165,8 @@ A complete 16x16 sprite is in
 
 Look at the result with the nearest-neighbour preview of the next section; any other
 resampling blurs the pixels. Add `--palette-only` to its draw command: it writes nothing and
-lists the off-palette colours if a pixel is not a palette colour.
+lists the off-palette colours if a pixel is not a palette colour. Add `palette-only` to its
+`draw:` line too, so that the batch command checks it.
 
 Check that a ground tile repeats: `python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-tiles/scripts/tiles.py" check <tile.png> --preview-folder <temporary folder>`
 
@@ -202,5 +204,6 @@ It draws each script that has a `draw:` line, rewrites only the PNGs whose pixel
 prints `changed`, `unchanged` or `failed` for each, then a count. A drawing script without
 the line is listed as `skipped` and not run: add the line. An asset is `changed` when its PNG
 or its `preview` differs. `--check` writes nothing and exits with 1 when an asset would change,
-so a project can use it as a test that its committed assets match their scripts. The batch does
-not run the `--palette-only` check: for pixel art, run a changed asset's own command again.
+so a project can use it as a test that its committed assets match their scripts. An asset whose
+line has `palette-only` and whose image has an off-palette pixel is `failed`, and neither its PNG
+nor its `preview` is written.
