@@ -151,7 +151,10 @@ under First use):
   redraws in one batch every script whose docstring holds a `draw:` line, and reports which
   assets changed; `palette-only` on that line gives the same check, and the asset is reported
   `failed` and not written. For an animation the batch writes the strip and its frame data,
-  not its GIF preview.
+  not its GIF preview. When the project has a style contract, the skill runs `check_asset.py`
+  on the asset after the last fix round, with the kind of its kit plan entry (asked, or the
+  check skipped and reported when no user can answer), and commits only once it exits 0;
+  animation strips and `VARIANTS` sheets are not checked yet.
 - Examples in `examples/` (shown in the README), drawn by `code-drawn`: a potion icon, an
   8-frame explosion animation (sprite strip, frame data and enlarged GIF preview), and a
   16x16 pixel-art potion with its 8x preview.
@@ -166,7 +169,9 @@ under First use):
   (standard library only) copies the one image written since the run started to the asset
   folder with its real extension; it fails when there is none; with several it lists them,
   and the agent keeps the one that matches the prompt or stops (`--newest` only when the user
-  states no other run was active). Unattended, subscription quota, optional (see
+  states no other run was active). When the project has a style contract, the skill runs
+  `check_asset.py` on a still sprite and reports the result without blocking the commit (agy's
+  quota is scarce, and the check reads PNG only and does not scale agy output yet). Unattended, subscription quota, optional (see
   [decisions.md](decisions.md)); same style on re-run, not the same pixels. It stops with
   no fallback when agy is missing, fails or writes no image. For a sprite sheet,
   `scripts/sheet.py` removes the background, cuts and aligns the frames, writes previews and
@@ -259,7 +264,8 @@ under First use):
   example.
 - Repository files for users and contributors: `CHANGELOG.md` (Keep a Changelog, an
   `Unreleased` section, then one section per version; a test checks that its newest version
-  matches `.claude-plugin/plugin.json`), `CONTRIBUTING.md` (linked from the README: report a
+  matches `.claude-plugin/plugin.json`; `.gitattributes` merges it with git's `union` driver so
+  that parallel pull requests adding lines under `Unreleased` do not conflict), `CONTRIBUTING.md` (linked from the README: report a
   bug, run the tests, pull request terms quoted from `LICENSE`, automated maintenance),
   `SECURITY.md` (private vulnerability reports) and a bug report form in
   `.github/ISSUE_TEMPLATE/`.
@@ -298,7 +304,11 @@ kind's size in the contract),
 process, palette colour names, description following the style document). It comes from the
 game design documents, or from the user's own list when there is none. A name becomes a file
 name and a command argument, so `plan.py` refuses one that is not letters, digits, `-` and `_`
-or that starts with `-` (#235). A process is planned
+or that starts with `-` (#235). A plan names its style contract on a line of its own,
+`Contract: <path>` (relative to the plan; only a project without a contract leaves it out);
+`plan.py check` then reports a kind the contract lacks and a size that is not the kind's, and
+only checks that the process is `none` or a known one, since a contract kind maps to no
+declared asset kind (#234). A process is planned
 only if it can run on this machine and covers the kind and style (`none` otherwise). The
 assistant checks the written plan (`plan.py check`, run again before making any entry, one the
 user names included, and never makes an entry it reports), makes the asset of the first row not yet
