@@ -8,6 +8,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 - `light.py` writes night, dusk or torch-lit variants of a pixel-art asset by moving its pixels along the palette's ramps, so no colour outside the palette appears
+- `motion_sheet.py` turns an animation strip into a review sheet (frames at 1x and enlarged, silhouettes, onion skin and, on request, the path of a point), and `code-drawn` reviews each animation against a motion checklist before it is done
 - With a style contract, `code-drawn` and `agy-sprite` run `check_asset.py` on each new still asset and commit it only when the check passes; animation strips are not checked yet
 - With a style contract, `agy-sprite` turns agy's image of a still sprite into a PNG at the size of its kind, and keeps agy's image next to it as `<name>.agy.png` or `.jpg`; this needs Pillow
 

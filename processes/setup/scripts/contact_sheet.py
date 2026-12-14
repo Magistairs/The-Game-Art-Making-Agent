@@ -52,6 +52,12 @@ def measure(image, palette):
     return len(counts), off / max(sum(counts.values()), 1)
 
 
+def ink(ground):
+    """Black or white, whichever shows on the ground colour."""
+    red, green, blue = ground
+    return (0, 0, 0) if 299 * red + 587 * green + 114 * blue > 128000 else (255, 255, 255)
+
+
 def lay_out(assets, ground, scale):
     """The sheet of (name, RGBA image) pairs: equal cells, as close to a square grid as can be."""
     font = ImageFont.load_default()
@@ -65,15 +71,14 @@ def lay_out(assets, ground, scale):
     rows = math.ceil(len(assets) / columns)
     sheet = Image.new("RGB", (GAP + columns * (cell_width + GAP), GAP + rows * (cell_height + GAP)), ground)
     draw = ImageDraw.Draw(sheet)
-    red, green, blue = ground
-    ink = (0, 0, 0) if 299 * red + 587 * green + 114 * blue > 128000 else (255, 255, 255)
+    colour = ink(ground)
     for index, ((name, image), box) in enumerate(zip(assets, boxes)):
         x = GAP + (index % columns) * (cell_width + GAP)
         y = GAP + (index // columns) * (cell_height + GAP)
         shown = image.resize((image.width * scale, image.height * scale), Image.Resampling.NEAREST)
         # Centred, standing on one line per row so that heights compare.
         sheet.paste(shown, (x + (cell_width - shown.width) // 2, y + art_height - shown.height), shown)
-        draw.text((x + (cell_width - math.ceil(box[2])) // 2, y + art_height + GAP), name, fill=ink, font=font)
+        draw.text((x + (cell_width - math.ceil(box[2])) // 2, y + art_height + GAP), name, fill=colour, font=font)
     return sheet
 
 
