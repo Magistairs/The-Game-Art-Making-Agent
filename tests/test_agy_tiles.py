@@ -119,7 +119,8 @@ class TestAgyTiles(unittest.TestCase):
 
     def test_output_folder_and_parents_are_created(self):
         output = self.folder / "assets" / "ground"
-        result = self.run_script(Image.new("RGB", (200, 200)), 1, 1, 64, "a", folder=output)
+        # Two cells for one name: fewer names than cells still works.
+        result = self.run_script(Image.new("RGB", (400, 200)), 1, 2, 64, "a", folder=output)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertTrue((output / "a.png").is_file())
 
@@ -131,11 +132,6 @@ class TestAgyTiles(unittest.TestCase):
         self.assertRegex(result.stdout, r"large: seam score \d+\.\d\d, ok")
         self.assertFalse((self.folder / "small.png").exists())
         self.assertTrue((self.folder / "large.png").is_file())
-
-    def test_fewer_names_than_cells_still_works(self):
-        result = self.run_script(Image.new("RGB", (400, 200)), 1, 2, 64, "a")
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertTrue((self.folder / "a.png").is_file())
 
     def run_check(self, *arguments):
         return subprocess.run([sys.executable, str(SCRIPT), "check", *map(str, arguments)],
