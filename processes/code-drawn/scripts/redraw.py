@@ -97,11 +97,11 @@ def redraw(project, script, line, check):
     """Draws one asset: (changed or unchanged, its output path)."""
     values = parse(line)
     scale = draw.positive(values.get("scale", "8"))
-    image, frames, frame_ms, checks = draw.render(script, project / values["palette"])
+    image, rows, frame_ms, checks = draw.render(script, project / values["palette"])
     if image is None:
         failed = "; ".join("{}: {}".format(name, detail) for name, passed, detail in checks if not passed)
         raise draw.DrawError("frame check failed, " + failed)
-    if frames is not None and Path(values.get("preview", "")).suffix.lower() == ".gif":
+    if len(rows[0][1]) > 1 and Path(values.get("preview", "")).suffix.lower() == ".gif":
         raise draw.DrawError("a GIF preview is written by draw.py --preview, not by the draw: line")
     if "palette-only" in values:
         found = draw.off_palette(image, draw.load_palette(project / values["palette"]))
@@ -112,8 +112,8 @@ def redraw(project, script, line, check):
                 total, "pixel" if total == 1 else "pixels", bytes(rgb).hex(), x, y))
     output = project / values["output"]
     changed = update(image, output, check)
-    if frames is not None:
-        changed |= update_text(draw.frame_data(output, frames, frame_ms), output.with_suffix(".json"), check)
+    if frame_ms is not None:
+        changed |= update_text(draw.frame_data(output, rows, frame_ms), output.with_suffix(".json"), check)
     if "preview" in values:
         changed |= update(draw.enlarge(image, scale), project / values["preview"], check)
     return "changed" if changed else "unchanged", values["output"]

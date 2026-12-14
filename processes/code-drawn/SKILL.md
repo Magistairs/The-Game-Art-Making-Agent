@@ -196,6 +196,23 @@ A looping GIF to watch, on the ground colour of the style document (do not commi
 python3 "${CLAUDE_PLUGIN_ROOT}/processes/code-drawn/scripts/draw.py" <script.py> <palette.json> <output.png> --preview <temporary>.gif --ground "#rrggbb"
 ```
 
+## Variants
+
+A script that defines `VARIANTS`, axis names to lists of values, draws every version of an
+object; `draw` receives the values as keyword arguments (and `frame` with `FRAMES`).
+
+```python
+VARIANTS = {"direction": ["down", "left", "up"], "sail": ["none", "half", "full"]}
+
+def draw(palette, direction, sail):
+    ...
+```
+
+`draw.py` writes one sheet, one row per combination (the last axis changes fastest), and
+`<output>.json` with the keys of an animation (`frames` is 1 without `FRAMES`) and `rows`
+(`variant` and `y` of each row). Every image must have the size of the first one. To look at
+one version, add `--preview <temporary>.png --only direction=left` (repeatable).
+
 ## Run and re-run
 
 On Windows, use `python` instead of `python3`.

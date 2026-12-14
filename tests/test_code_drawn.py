@@ -242,6 +242,99 @@ class TestCodeDrawn(unittest.TestCase):
         self.assertIn("#010203: 2 pixels, e.g. at (2, 0)", result.stdout.splitlines())
         self.assertFalse((self.folder / "out").exists())
 
+    def variants(self, settings="", size="(2, 2)"):
+        """2 directions x 2 sails: the red of a pixel is the row, the green the frame."""
+        self.write_file("palette.json", '{"ink": "#112233"}')
+        return self.write_file(
+            "ship.py",
+            '"""A ship.\n\ndraw: palette=palette.json output=ship.png\n"""\n'
+            "from PIL import Image\n"
+            'VARIANTS = {"direction": ["down", "left"], "sail": ["none", "full"]}\n'
+            f"{settings}"
+            "def draw(palette, direction, sail, frame=0):\n"
+            "    row = 2 * ['down', 'left'].index(direction) + ['none', 'full'].index(sail)\n"
+            f"    return Image.new('RGBA', {size}, (row, frame, 0, 255))\n",
+        )
+
+    ROWS = [("down", "none"), ("down", "full"), ("left", "none"), ("left", "full")]
+
+    def test_variants_write_one_row_per_combination_with_their_data(self):
+        for settings, count in (("", 1), ("FRAMES = 3\n", 3)):
+            with self.subTest(frames=count):
+                script = self.variants(settings)
+                written = []
+                for _ in range(2):
+                    result = run_draw(script, self.folder / "palette.json", self.folder / "ship.png")
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    written.append([(self.folder / name).read_bytes()
+                                    for name in ("ship.png", "ship.json")])
+                self.assertEqual(*written)
+                with Image.open(self.folder / "ship.png") as sheet:
+                    self.assertEqual(sheet.size, (2 * count, 8))
+                    for row in range(4):
+                        for frame in range(count):
+                            self.assertEqual(sheet.getpixel((frame * 2, row * 2)), (row, frame, 0, 255))
+                self.assertEqual(json.loads(written[0][1]), {
+                    "image": "ship.png", "frames": count, "frameWidth": 2, "frameHeight": 2,
+                    "frameMs": 100,
+                    "rows": [{"variant": {"direction": direction, "sail": sail}, "y": 2 * row}
+                             for row, (direction, sail) in enumerate(self.ROWS)]})
+        # The batch command writes the same sheet and data.
+        redrawn = subprocess.run(
+            [sys.executable, str(RUNNER.with_name("redraw.py")), str(self.folder), "--check"],
+            capture_output=True, text=True)
+        self.assertEqual(redrawn.returncode, 0, redrawn.stdout + redrawn.stderr)
+
+    def test_a_failing_row_is_named_and_nothing_is_written(self):
+        cases = [
+            ("size", "", "(3 if (direction, sail) == ('left', 'none') else 2, 2)", [],
+             "FAIL size: direction=left, sail=none is 3x2, the first image is 2x2"),
+            ("frame check", "FRAMES = 2\nGROUNDED = True\n",
+             "(2, 3 if (sail, frame) == ('full', 1) else 2)", [],
+             "FAIL grounded: direction=down, sail=full: lowest opaque row of each frame [1, 2]"),
+            # Only the last row is off the palette.
+            ("palette", "", "(2, 2)", ["--palette-only"], "#000000: 4 pixels, e.g. at (0, 6)"),
+        ]
+        for case, settings, size, options, line in cases:
+            with self.subTest(case=case):
+                script = self.variants(settings, size)
+                if case == "palette":
+                    text = script.read_text(encoding="utf-8").replace(
+                        "(row, frame, 0, 255)", "'#000000' if row == 3 else palette['ink']")
+                    script.write_text(text, encoding="utf-8")
+                result = run_draw(script, self.folder / "palette.json",
+                                  self.folder / "out" / "ship.png", *options)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn(line, result.stdout.splitlines())
+                self.assertFalse((self.folder / "out").exists())
+
+    def test_only_draws_the_matching_rows_into_the_preview(self):
+        script = self.variants("FRAMES = 2\n")
+        palette, output = self.folder / "palette.json", self.folder / "ship.png"
+        preview = self.folder / "prev.png"
+        for options, rows in (
+                (["--only", "sail=full"], [1, 3]),
+                (["--only", "sail=full", "--only", "direction=left"], [3]),
+                (["--only", "direction=down", "--only", "direction=left", "--only", "sail=none"], [0, 2])):
+            with self.subTest(options=options):
+                result = run_draw(script, palette, output, "--preview", str(preview), "--scale", "1",
+                                  *options)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                with Image.open(preview) as shown, Image.open(output) as sheet:
+                    self.assertEqual((shown.size, sheet.size), ((4, 2 * len(rows)), (4, 8)))
+                    self.assertEqual([shown.getpixel((0, 2 * i))[0] for i in range(len(rows))], rows)
+        gif = self.folder / "prev.gif"
+        result = run_draw(script, palette, output, "--preview", str(gif), "--scale", "1",
+                          "--ground", "#000000", "--only", "sail=full")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        with Image.open(gif) as shown:
+            self.assertEqual((shown.n_frames, shown.size), (2, (2, 4)))
+        result = run_draw(script, palette, self.folder / "out" / "ship.png",
+                          "--preview", str(preview), "--only", "sail=half")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("sail=half", result.stderr)
+        self.assertFalse((self.folder / "out").exists())
+
     def test_bad_animation_settings_report_one_line(self):
         palette = self.write_file("palette.json", '{"ink": "#112233"}')
         for name, settings in (("FRAMES", "FRAMES = 1\n"), ("FRAME_MS", "FRAMES = 2\nFRAME_MS = 0\n")):
