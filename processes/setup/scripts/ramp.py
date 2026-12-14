@@ -31,8 +31,8 @@ import tempfile
 from itertools import pairwise
 from pathlib import Path
 
-# draw.py holds the one reader of the palette form (setup step 3).
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "code-drawn" / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_asset import contrast_ratio, luminance, rgb  # also makes draw.py importable
 from draw import DrawError, load_palette
 
 BASE_COLOUR = re.compile(r"#[0-9a-fA-F]{6}")
@@ -53,11 +53,11 @@ def make_shades(name, base, steps, darkest, lightest, hue_shift):
     shades = {}
     for index in range(steps):
         position = index / (steps - 1)
-        rgb = colorsys.hls_to_rgb((hue + (position - 0.5) * hue_shift / 360) % 1,
-                                  darkest + position * (lightest - darkest), saturation)
-        shades[f"{name}-{index + 1}"] = "#" + "".join(f"{round(value * 255):02x}" for value in rgb)
+        shade = colorsys.hls_to_rgb((hue + (position - 0.5) * hue_shift / 360) % 1,
+                                    darkest + position * (lightest - darkest), saturation)
+        shades[f"{name}-{index + 1}"] = "#" + "".join(f"{round(value * 255):02x}" for value in shade)
     for darker, lighter in pairwise(shades):
-        if luminance(shades[lighter]) <= luminance(shades[darker]):
+        if luminance(rgb(shades[lighter])) <= luminance(rgb(shades[darker])):
             raise RampError(f"{name}: luminance does not rise from {darker} to {lighter}; "
                             "change --hue-shift, --light or --steps")
     return shades
@@ -86,19 +86,6 @@ def add_to_palette(path, shades):
             temporary.unlink(missing_ok=True)
 
 
-def luminance(colour):
-    """WCAG relative luminance."""
-    linear = [value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
-              for value in channels(colour)]
-    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
-
-
-def contrast(first, second):
-    """WCAG contrast ratio, 1 to 21."""
-    low, high = sorted((luminance(first), luminance(second)))
-    return (high + 0.05) / (low + 0.05)
-
-
 def check(path, minimum):
     """Prints one line per set of shades; returns whether all of them pass."""
     palette = load_palette(path)
@@ -115,8 +102,8 @@ def check(path, minimum):
         ratios = []
         failures = []
         for darker, lighter in pairwise(names):
-            ratios.append(contrast(palette[darker], palette[lighter]))
-            if luminance(palette[lighter]) <= luminance(palette[darker]):
+            ratios.append(contrast_ratio(rgb(palette[darker]), rgb(palette[lighter])))
+            if luminance(rgb(palette[lighter])) <= luminance(rgb(palette[darker])):
                 failures.append(f"luminance does not rise from {darker} to {lighter}")
             if ratios[-1] < minimum:
                 failures.append(f"contrast of {darker} and {lighter} is below {minimum:g}")
