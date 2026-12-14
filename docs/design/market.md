@@ -6,8 +6,9 @@ claim below is an **estimate** unless a link says otherwise. No sales or user fi
 ## Target audience
 
 Solo developers using Claude Code without art skills, with or without tgma, making 2D
-games in a simple non-pixel style (flat shapes, vector, simple illustration). First users:
-the tgma games Breakthru and Greenwood.
+games that need assets which work together in play: pixel art first, seen top-down or at 3/4,
+with characters, buildings and tiles of one kit, and 2D animation. Flat shapes and simple
+illustration stay covered. First users: the tgma games Breakthru and Greenwood.
 
 ## Comparable tools
 
@@ -38,37 +39,44 @@ and a palette as the consistency levers; planning a coherent kit from the game d
 
 ## What we improve
 
-Almost every tool targets pixel art. We cover simple non-pixel 2D, the style Greenwood
-uses and that few tools serve, and pixel art drawn by code as a declared style of
-`code-drawn`. Free code-drawn pixel tools exist (Pixelbolt, pixel-art-gen, codeart2d), so
-pixel art alone is not our difference.
+Almost every tool targets pixel art, one asset at a time; free code-drawn pixel tools exist
+(Pixelbolt, pixel-art-gen, codeart2d), so pixel art alone is not our difference. We make the
+assets of one game fit together: a style contract per project, checks by script that every
+asset and the whole kit share its view, scale, outline and palette, animation and transition
+tiles in the same grid, and a scene mock-up at real scale. Image models already give
+beautiful renders with no link to gameplay; we do not compete there.
 
 ## What we ignore
 
-Generated or post-processed pixel art (left to dedicated tools such as pixelforge-mcp,
-which a project can use beside this plugin); hosted credits; providers billed per use.
+Pixel art through agy or by converting an image (left to dedicated tools such as
+pixelforge-mcp, which a project can use beside this plugin); standalone illustrations (splash
+screens, key art); hosted credits; providers billed per use.
 
 ## What we do differently
 
 A machine-readable declaration per process (unattended or human, cost and keys, licence,
 styles, verification), so tgma can choose; every asset committed with its recipe so it can
-be made again.
+be made again; every asset checked by script against the project's style contract.
 
 ## What this tool brings
 
-Replayable simple-2D art for agent-made games, choosable by tgma, with no billing.
+Replayable game assets that work together in play (pixel art first, coherent kits, 2D
+animation, top-down and 3/4 views) for agent-made games, choosable by tgma, with no billing.
 
 ## Conclusions
 
 M1 is unchanged: the declaration format is the difference, and M1 proves it. The kit
-planning idea goes to the setup assistant, after M1.
+planning idea goes to the setup assistant, after M1. Since 2026-12-14 the goal is game
+assets that work together in play ([decisions.md](decisions.md)); M3 proves it with one
+coherent top-down pixel-art kit.
 
 ## Decisions
 
 - Post-processing: our own process with local scripts, no third-party MCP.
 - Coherent kit planning: in the setup assistant, after M1.
-- Scope: simple 2D, and pixel art as a `code-drawn` style (2026-12-13, see
-  [decisions.md](decisions.md)); no agy pixel sprites or pixel post-processing.
+- Scope: game assets that work together in play, pixel art first, drawn by code (2026-12-14,
+  see [decisions.md](decisions.md)); no pixel art through agy or by converting an image; no
+  standalone illustrations.
 - pixelforge-mcp: beside this plugin, no link; a pixel-art project installs it itself.
 
 ## Platforms
