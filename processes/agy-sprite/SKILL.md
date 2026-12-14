@@ -170,9 +170,9 @@ let the user accept the sheet; do not edit the script or the frames to pass.
 When every check passes, look at the GIF previews. agy often draws a two-pose walk that
 passes `feet` (frame 3 with the legs of 1, frame 4 with those of 2; with a pose guide, it
 may ignore which leg is blue): if so, report it as a failed check, let the user accept or
-reject the sheet, and propose no rewording, pose guide or frame reference (three runs
-failed). Otherwise commit the sheet, its prompt, the pose guide if there is one and the
-`<asset folder>/<name>/` folder.
+reject the sheet (commit it only if accepted), and propose no rewording, pose guide or
+frame reference (three runs failed). Otherwise commit the sheet, its prompt, the pose guide
+if there is one and the `<asset folder>/<name>/` folder.
 
 ## Redo an asset in the same style
 
@@ -186,5 +186,5 @@ failed). Otherwise commit the sheet, its prompt, the pose guide if there is one 
 4. Run step 4. If the new extension differs, delete the old sprite. Then commit the sprite,
    the prompt and every reference image it names.
 
-For a new sprite of the same set, start from the prompt of an accepted one: a new run gives
-the same style, not the same pixels.
+For a new sprite of the same set, start from the prompt of an accepted one and give that
+sprite as a reference: a new run gives the same style, not the same pixels.

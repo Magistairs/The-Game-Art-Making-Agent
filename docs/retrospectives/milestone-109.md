@@ -28,7 +28,7 @@
   style document now wins over the ticket.
 - agy walk sheets repeat one leg pose (frame 3 = 1, 4 = 2) and pass the `feet` check;
   rewording, a pose guide and a frame reference all failed. The skill now says to look and
-  to stop. A pose guide (#100, duplicated by #120) fixes layout and scale only.
+  to stop. A pose guide (#100) fixes layout and scale only.
 - Images with no game reference were judged generic; with the game's tiles they matched.
 
 ## Open for the human
@@ -36,4 +36,3 @@
 - Scope: `product.md` puts agy pixel art and pixel post-processing out, but the session
   found agy images snapped by code to a 64 px grid and palette useful for a hi-bit game.
   Keep it out, or record a change with `/tgma:design`.
-- #100 and #120 are the same ticket: close one at triage.
