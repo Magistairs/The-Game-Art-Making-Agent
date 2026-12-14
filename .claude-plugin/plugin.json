@@ -1,5 +1,5 @@
 {
-  "name": "the-game-making-agent-art",
+  "name": "tgma-art",
   "displayName": "The Game Making Agent: Art",
   "description": "Replayable processes to make simple 2D game art, each with a declaration that says how it can be used.",
   "version": "0.2.0",
