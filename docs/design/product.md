@@ -346,8 +346,9 @@ Linux and Windows in GitHub Actions.
 
 - Game assets that work together in play, pixel art first: coherent kits (characters,
   buildings, tiles) at one scale, checked against the project's style contract; 2D
-  animation (strips and sheets drawn by code, agy sheets of several rows); ground tiles and
-  their transitions. Views: top-down and 3/4.
+  animation (strips and sheets drawn by code, agy sheets of several rows, 2D rigs of rigid
+  parts), all checked by the same frame checks, review sheets and motion checklist; ground
+  tiles and their transitions. Views: top-down and 3/4.
 - Pixel art is drawn by code (`code-drawn`, whichever model writes the script): the project's
   grid, no anti-aliasing, palette colours only (see [decisions.md](decisions.md)). Other 2D
   styles (flat shapes, simple illustration) stay covered, after pixel art.
@@ -356,8 +357,8 @@ Linux and Windows in GitHub Actions.
 - Sources: code-drawn, agy backend, free tiers; post-processing; checks by script against the
   style contract; a scene mock-up.
 - **Beyond the scope**: standalone illustrations (splash screens, key art); pixel art through
-  agy or by converting an image (downscaling, palette reduction); 3D models and textures, rigs
-  and skeletal animation, video, a hosted service, buying assets, APIs billed per use.
+  agy or by converting an image (downscaling, palette reduction); 3D models, textures and
+  skeletal animation, video, a hosted service, buying assets, APIs billed per use.
 
 ## First milestone
 
