@@ -177,7 +177,11 @@ under First use):
   with a style contract (#250), agy's image is kept as `<name>.agy.png` or `.jpg`, and
   `scripts/still.py` cuts the subject out and scales it into `<name>.png` at the kind's size
   (height `heightUnits` x `unit` when the kind has one, anchored as the kind says); the sprite
-  is committed only when `check_asset.py` passes; animation strips are not checked by it yet.
+  is committed only when `still.py` and `check_asset.py` both pass (`still.py` writes nothing
+  when no subject stands on a transparent or flat magenta background); the `.agy` image is
+  committed with it, as the reference for later sprites and sheets. Without a kind and no user
+  to ask, the skill skips the conversion and the check and says so. Animation strips are not
+  checked by `check_asset.py` yet.
   For a sprite sheet,
   `scripts/sheet.py` removes the background, cuts and aligns the frames, writes previews and
   checks frame count, heights, colours and a walk's foot rhythm for free; the skill runs it
@@ -243,8 +247,8 @@ under First use):
   file, else measured) on its cell, lower ones in front, and prints each object's height in
   pixels and game units. No skill calls it yet.
 - Contact sheet (#134): `processes/setup/scripts/contact_sheet.py` lays out every PNG of a
-  folder (recursively, sorted by path, skipping the processes' previews, strips and frames;
-  each opened as PNG only, #236)
+  folder (recursively, sorted by path, skipping the processes' previews, strips and frames,
+  and agy's own `.agy.png` image of a still sprite, #250; each opened as PNG only, #236)
   at one nearest-neighbour scale on the game's ground colour, each standing on its row's
   line with its file name under it, and prints each file's size, distinct opaque colours and,
   with `--palette`, the share of opaque pixels off the palette. It judges nothing: a review
