@@ -190,9 +190,11 @@ under First use):
   exit 0 with one summary line per kind, or exit 1 with one line per problem, each starting
   with its field name. `processes/setup/scripts/check_asset.py` (#149) checks one PNG against
   the contract (size, alpha for pixel art, anchor, margin, contrast, outline, and a palette
-  share that is only reported) and exits 1 when a check fails, 2 on a usage error. The
-  `setup` skill does not write a contract yet, and the kit-wide check is not built (#148,
-  #150).
+  share that is only reported) and exits 1 when a check fails, 2 on a usage error.
+  `processes/setup/scripts/kit_check.py` (#150) measures a list of assets the same way and
+  reports those off the contract's scale, or far under the median outline share of their kind
+  or the median palette share of the kit. The `setup` skill does not write a contract yet
+  (#148).
 - Install instructions in the README, for Linux and Windows: Python 3.10+ and Pillow in a
   virtual environment of the game project, then `claude plugin marketplace add` and
   `claude plugin install tgma-art@the-game-making-agent-art`; what each
