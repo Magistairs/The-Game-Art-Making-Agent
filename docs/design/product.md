@@ -93,10 +93,10 @@ One folder per process, `processes/<id>/`, holding:
 - the skill (`SKILL.md`, the recipe an agent follows);
 - its scripts (post-processing, checks), owned by the process.
 
-The plugin manifest (`.claude-plugin/plugin.json`, plugin `the-game-making-agent-art`, shown
+The plugin manifest (`.claude-plugin/plugin.json`, plugin `tgma-art`, shown
 as "The Game Making Agent: Art", in the marketplace `the-game-making-agent-art` of
 `.claude-plugin/marketplace.json`) lists `./processes/` as its skills folder, so each process
-is a skill named `the-game-making-agent-art:<id>`; a new process needs no manifest change.
+is a skill named `tgma-art:<id>`; a new process needs no manifest change.
 `tools/lint_declarations.py` checks every declaration, and the unit tests run it.
 
 tgma (or the user) chooses; the agent then calls the chosen process's skill.
@@ -139,7 +139,9 @@ Built so far (M1):
   no fallback when agy is missing, fails or writes no image. For a sprite sheet,
   `scripts/sheet.py` removes the background, cuts and aligns the frames, writes previews and
   checks frame count, heights, colours and a walk's foot rhythm for free; the skill runs it
-  after every sheet and stops on a failed check.
+  after every sheet and stops on a failed check. For a side-view walk, `scripts/pose.py` first
+  draws a free pose guide (one stick figure per frame, proportions in heads) that agy gets as
+  a second reference, for layout and poses only; it does not reliably set which leg leads.
 - `agy-tiles`: seamless ground textures for tiles (not pixel art, not transition tiles). The
   agent asks agy, in one image to save quota, for a grid of flat-lit materials made to
   repeat; `scripts/tiles.py` cuts the grid, cross-fades each square's edges so that it
@@ -147,7 +149,7 @@ Built so far (M1):
   Transitions between materials are left to code.
 - Install instructions in the README, for Linux and Windows: Python 3.10+ and Pillow in a
   virtual environment of the game project, then `claude plugin marketplace add` and
-  `claude plugin install the-game-making-agent-art@the-game-making-agent-art`; what each
+  `claude plugin install tgma-art@the-game-making-agent-art`; what each
   process needs (agy optional); a table summing up the declarations and the "no external
   tool" example (only `backend: none` remains, so `code-drawn`). `pwsh` is needed only to run
   this repository's tests. Unit tests check that the README install commands match the

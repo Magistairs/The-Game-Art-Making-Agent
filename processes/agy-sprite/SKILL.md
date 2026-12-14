@@ -112,6 +112,26 @@ up), 3 contact (left foot forward), 4 passing}
 No text, no frame borders, no ground, no shadow.
 ```
 
+**Pose guide.** For a 4-frame side-view walk facing right, draw a free guide before you run
+agy: one stick figure per cell, to fix the layout, the scale, the baseline and the poses. For
+another animation, frame count or view, use none. `--heads` is the reference sprite's height
+divided by the height of its head (about 2 for a chibi, 7 for a realistic character). Run it
+with `python` on Windows:
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/pose.py" <asset folder>/<name>.guide.png --size 1024 576 --frames 4 --heads <heads>
+```
+
+Add these lines to the prompt, under the frame list. Do not name the guide under
+`Reference images`: agy would copy its style.
+
+```text
+Pose guide, a second reference image: <asset folder>/<name>.guide.png. Copy its layout and
+poses only: where each figure stands, its height, the shared baseline and how its legs are
+placed (blue is the right leg, orange the left one). Draw nothing of the guide: no stick
+figure and no line; its colours are only markers, the character keeps its own.
+```
+
 **Script.** After every sheet agy returns, run it before anything else (`python` on
 Windows):
 
@@ -148,9 +168,11 @@ When the script cannot judge well (for example a jump that changes the height), 
 let the user accept the sheet; do not edit the script or the frames to pass.
 
 When every check passes, look at the GIF previews. agy often draws a two-pose walk that
-passes `feet` (frame 3 with the legs of 1, frame 4 with those of 2): if so, report it as a
-failed check, and propose no rewording, pose guide or frame reference (three runs failed).
-Otherwise commit the sheet, its prompt and the `<asset folder>/<name>/` folder.
+passes `feet` (frame 3 with the legs of 1, frame 4 with those of 2; with a pose guide, it
+may ignore which leg is blue): if so, report it as a failed check, let the user accept or
+reject the sheet, and propose no rewording, pose guide or frame reference (three runs
+failed). Otherwise commit the sheet, its prompt, the pose guide if there is one and the
+`<asset folder>/<name>/` folder.
 
 ## Redo an asset in the same style
 
