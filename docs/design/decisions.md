@@ -59,6 +59,13 @@
 - **Replaces:** "Transitions between materials are left to code" (product.md, `agy-tiles`). The `agy-tiles` declaration ("not transition tiles") changes with #155.
 - **Refused:** leaving transitions to each game's code; a separate process for them.
 
+## 2026-12-14 Transition tiles are their own process
+- **Decision:** `transitions.py` is its own process, `transition-tiles`, whose declaration has no agy backend.
+- **Human's answer:** move it out of `agy-tiles` (review of PR #211).
+- **Why:** it needs no agy, so `setup` must report it as available on a machine without agy.
+- **Replaces:** "as a script of `agy-tiles`" and the refusal of a separate process ("Transition tiles in the plugin", 2026-12-14).
+- **Refused:** keeping the script in `agy-tiles`.
+
 ## 2026-12-14 M3: a coherent top-down pixel-art kit
 - **Decision:** the next milestone is M3, "a coherent top-down pixel-art kit, checked by script and shown as one scene", with the example kit (#161) as its exit proof.
 - **Human's answer:** yes (triage of #163).

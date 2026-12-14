@@ -192,8 +192,14 @@ under First use):
   `--preview-folder` writes its 3x3 repeat as `<name>-3x3.png` (a tile under 64 pixels
   enlarged nearest-neighbour); it exits 1 when a tile fails, 2 when one is unreadable, not
   square or under 2 pixels, and then prints and writes nothing. The `code-drawn` skill gives
-  this command for ground tiles. Transitions between materials are not built yet: #155 adds them as a script of this process
-  that also accepts code-drawn tiles.
+  this command for ground tiles. Transitions between materials are built by `transition-tiles`.
+- `transition-tiles`: from two square ground tiles of one size (code-drawn pixel-art ones
+  included), `scripts/transitions.py` builds the 16 tiles of a corner-based set in a 4x4 image,
+  a JSON file that says which corners each tile has and a preview map. It calls no backend
+  (not agy), so it runs without it. The border is irregular, drawn from a seed, the same
+  on any edge with the same two corners, and blended over a few pixels unless `--pixel-art`,
+  which takes every pixel from one of the two tiles. Free, and the same bytes on re-run.
+  It reuses the tile helpers of `agy-tiles/scripts/tiles.py`.
 - Style contract (#147, M3): [docs/style-contract.md](../style-contract.md) defines one JSON
   file per project holding the checkable facts of its style document (palette path, view
   among `side`, `top-down` and `three-quarter`, pixel art or not, pixels per game unit,
@@ -228,9 +234,10 @@ under First use):
   virtual environment of the game project, then `claude plugin marketplace add` and
   `claude plugin install tgma-art@the-game-making-agent-art`; what each
   process needs (agy optional); a table summing up the declarations and the "no external
-  tool" example (only `backend: none` remains, so `code-drawn`). `pwsh` is needed only to run
-  this repository's tests. Unit tests check that the README install commands match the
-  manifests and that the declarations alone select `code-drawn` in that example.
+  tool" example (only `backend: none` remains, so `code-drawn` and `transition-tiles`). `pwsh`
+  is needed only to run this repository's tests. Unit tests check that the README install
+  commands match the manifests and that the declarations alone select those two in that
+  example.
 - Repository files for users and contributors: `CHANGELOG.md` (Keep a Changelog, an
   `Unreleased` section, then one section per version; a test checks that its newest version
   matches `.claude-plugin/plugin.json`), `CONTRIBUTING.md` (linked from the README: report a
