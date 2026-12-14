@@ -10,6 +10,8 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - With a style contract, `code-drawn` and `agy-sprite` run `check_asset.py` on each new still asset: `code-drawn` commits it only when the check passes, `agy-sprite` reports the result and commits it anyway; animation strips are not checked yet
 - `code-drawn` pixel art now covers shading from one light, clean pixel clusters, outlines, sprites too large for a typed grid and ground tiles without a visible repeat, with a new example, a character and its ground
 - `setup` asks a pixel-art project for its shades, light, outline and dithering, and builds the shades of each material in the palette
+- With a style contract, `code-drawn` and `agy-sprite` run `check_asset.py` on each new still asset and commit it only when the check passes; animation strips are not checked yet
+- With a style contract, `agy-sprite` turns agy's image of a still sprite into a PNG at the size of its kind, and keeps agy's image next to it as `<name>.agy.png` or `.jpg`; this needs Pillow
 
 ## v0.2.1 (2026-12-14)
 

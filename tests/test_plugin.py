@@ -70,9 +70,10 @@ class TestPlugin(unittest.TestCase):
         self.assertNotIn("Not verified yet", skill)
 
     def test_drawing_skills_check_each_asset(self):
-        # A failed check blocks the commit of a drawn asset, not of a sprite that cost agy quota.
+        # A failed check blocks the commit, of a drawn asset and of an agy sprite alike.
         for process, rule in (("code-drawn", "commit only once the check exits 0"),
-                              ("agy-sprite", "commit the sprite whatever the result")):
+                              ("agy-sprite", "Commit only once both exit 0. When one does not, "
+                                             "commit nothing, and put the failing lines")):
             skill = (ROOT / "processes" / process / "SKILL.md").read_text(encoding="utf-8")
             self.assertIn('"${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check_asset.py"', skill, process)
             self.assertIn(rule, " ".join(skill.split()), process)

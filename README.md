@@ -105,8 +105,9 @@ is free and uses no external tool.
 **`transition-tiles`**: the same, plus two seamless square ground tiles of one size.
 
 **`agy-sprite`** and **`agy-tiles`** (optional): `agy`, the Antigravity CLI, on your PATH, and
-Python 3.11+ (for their scripts). They use agy's own quota. Pillow is also needed for `agy-tiles`
-and for an `agy-sprite` sprite sheet, to cut and check its frames. To add agy:
+Python 3.11+ (for their scripts). They use agy's own quota. Pillow is also needed for `agy-tiles`,
+for an `agy-sprite` sprite sheet, to cut and check its frames, and for a still sprite of a
+project with a style contract, to scale and check it. To add agy:
 
 1. Install agy and sign in, as [antigravity.google](https://antigravity.google) explains.
 2. In a new terminal, check that it is found: `command -v agy` on Linux, `Get-Command agy` on

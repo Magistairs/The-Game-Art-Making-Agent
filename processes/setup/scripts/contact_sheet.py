@@ -5,7 +5,8 @@ Usage: python contact_sheet.py <asset folder> <output.png> --ground "#rrggbb" [-
 Every PNG under the folder (recursively, sorted by path) is drawn at the same scale
 (nearest-neighbour) in rows, with its file name under it. Previews and intermediate outputs of
 the processes are skipped: names ending in -preview.png, .preview.png, -x1.png, -x2.png,
--strip.png or -frame<number>.png (the SKIPPED constant). The output file itself is skipped too.
+-strip.png, -frame<number>.png or .agy.png (the SKIPPED constant). The output file itself is
+skipped too.
 It prints each file's size and number of distinct opaque (alpha 255) colours and, with
 --palette, the share of opaque pixels whose colour is not in the palette. It judges nothing.
 
@@ -25,7 +26,7 @@ from PIL import Image, ImageColor, ImageDraw, ImageFont
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from contract import DrawError, load_palette  # draw.py's palette reader and its error
 
-SKIPPED = re.compile(r"(?:-preview|\.preview|-x1|-x2|-strip|-frame\d+)\.png$", re.IGNORECASE)
+SKIPPED = re.compile(r"(?:-preview|\.preview|-x1|-x2|-strip|-frame\d+|\.agy)\.png$", re.IGNORECASE)
 GAP = 8  # pixels around the sheet, between cells, and between an asset and its name
 
 
