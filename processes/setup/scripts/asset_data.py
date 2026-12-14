@@ -37,16 +37,11 @@ def read_footprint(text):
     return int(match[1]), int(match[2])
 
 
-def read_json(path):
-    """The JSON of the file next to an asset."""
-    return check_asset.read_json(path, "the existing data file", whole_error=True)
-
-
 def read_strip(path, image):
     """The strip data already in the data file, or an empty dictionary."""
     if not path.exists():
         return {}
-    data = read_json(path)
+    data = check_asset.read_json(path, "the existing data file")
     if not isinstance(data, dict) or "image" not in data:  # for example the palette
         raise UsageError(f"{path}: not an asset data file, it would be overwritten")
     return strip_of(path, data, image)
