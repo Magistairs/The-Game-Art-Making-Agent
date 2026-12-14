@@ -2,11 +2,48 @@
 
 | Kind | Used | Why | Command |
 |---|---|---|---|
-| Unit | yes | declaration lint; the code-drawn fixtures (coin, shaded character) are re-drawn and compared to their reference pixel hashes; the pixel-art example (`examples/pixel-potion/`) re-draws byte-identical and uses only palette colours or full transparency; `draw.py --preview` enlarges every pixel and leaves the PNG unchanged, `--version` names Python and Pillow, output folders are created, and a bad palette, a missing colour, a missing `draw()` or a non-image result each give one line and exit code 2; `draw.py --palette-only` accepts palette colours and full transparency, and writes nothing on an off-palette pixel; the `plugin install` lines of every doc match the plugin manifests; every local link and image of the docs exists; the `setup` skill and declaration are found; the `agy-sprite` skill asks agy for one image and no shell command; the declarations alone, skipping those with an empty `assetKinds`, select `code-drawn` for "no external tool"; `fetch_image.py` copies the one image written since a given time from a fake agy folder and fails on none or several; the sprite sheet script cuts, aligns and checks sheets drawn in the test, removes an earlier run's files and anchors a frame with an empty top third; the pose guide script draws one walking figure per cell on a shared baseline, in proportions that follow its height in heads, byte-identical on re-run, front and back views and side-view arms are drawn (front and back refuse other than 4 frames), and the skill gives the guide to agy for layout and poses only; and `agy-tiles`' script cuts a generated grid into tiles, a gradient square fails its seam score before and passes after but still fails on evenness, a brightness ramp passes the seam score but fails on evenness, bad arguments are refused before anything is written, and a too-small cell fails (no agy call); the functional run compares outputs by pixel content and reports a missing or damaged one; the newest version section in `CHANGELOG.md` matches the version in `.claude-plugin/plugin.json`; `CONTRIBUTING.md` and `SECURITY.md` stay under their line limits, the README links `CONTRIBUTING.md`, and its licence quote is the `LICENSE`'s own text | `./tools/test.ps1` (the only form agents may run) |
+| Unit | yes | see [What the unit tests check](#what-the-unit-tests-check) | `./tools/test.ps1` (the only form agents may run) |
 | Integration | no | the processes are independent scripts; nothing to integrate yet | |
 | Real play tests | yes, as functional tests | a test project re-runs each unattended process with `backend: none` (never one that calls agy) and compares the output to a reference | `.venv/bin/python tests/functional/run.py` (`.venv/Scripts/python.exe` on Windows), playtester only |
 | Screenshots or captures | no | outputs are images already, compared directly | |
 | UI tests | no | no UI | |
+
+## What the unit tests check
+
+One bullet per script or doc. To add coverage, add a bullet or extend that script's own
+bullet, never another one: parallel PRs then change different lines and do not conflict.
+
+- Declarations: lint; the `setup` skill and declaration are found; the declarations alone,
+  skipping those with an empty `assetKinds`, select `code-drawn` for "no external tool".
+- Code-drawn fixtures: coin and shaded character are re-drawn and compared to their
+  reference pixel hashes.
+- Pixel-art example (`examples/pixel-potion/`): re-draws byte-identical and uses only
+  palette colours or full transparency.
+- `draw.py`: `--preview` enlarges every pixel and leaves the PNG unchanged; `--version`
+  names Python and Pillow; output folders are created; a bad palette, a missing colour, a
+  missing `draw()` or a non-image result each give one line and exit code 2.
+- `draw.py --palette-only`: accepts palette colours and full transparency, and writes
+  nothing on an off-palette pixel.
+- Docs: the `plugin install` lines of every doc match the plugin manifests; every local
+  link and image exists.
+- `agy-sprite` skill: asks agy for one image and no shell command; gives the pose guide to
+  agy for layout and poses only.
+- `fetch_image.py`: copies the one image written since a given time from a fake agy folder
+  and fails on none or several.
+- `sheet.py`: cuts, aligns and checks sheets drawn in the test, removes an earlier run's
+  files and anchors a frame with an empty top third.
+- `pose.py`: one walking figure per cell on a shared baseline, in proportions that follow
+  its height in heads, byte-identical on re-run; front and back views and side-view arms
+  are drawn (front and back refuse other than 4 frames).
+- `tiles.py` (`agy-tiles`, no agy call): cuts a generated grid into tiles; a gradient
+  square fails its seam score before and passes after but still fails on evenness; a
+  brightness ramp passes the seam score but fails on evenness; bad arguments are refused
+  before anything is written; a too-small cell fails.
+- Functional run: compares outputs by pixel content and reports a missing or damaged one.
+- `CHANGELOG.md`: the newest version section matches the version in
+  `.claude-plugin/plugin.json`.
+- `CONTRIBUTING.md` and `SECURITY.md`: stay under their line limits; the README links
+  `CONTRIBUTING.md`, and its licence quote is the `LICENSE`'s own text.
 
 ## When the full suite runs
 
