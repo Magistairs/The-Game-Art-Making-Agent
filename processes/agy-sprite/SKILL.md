@@ -9,15 +9,16 @@ You write the prompt, run agy headless and commit the result, with no human step
 the quota of the user's Antigravity subscription and needs no API key. Never ask for, read
 or write a key, a token or an account detail.
 
-Needs: agy installed and signed in by the user (see the
-[process requirements](../../README.md#what-each-process-needs)). agy is optional: check that `agy` is on
-PATH before anything else. If it is not, stop (see **When to stop**).
+Needs: agy, installed and signed in by the user ([process
+requirements](../../README.md#what-each-process-needs)). Check that `agy` is on PATH first.
 
 ## 1. Read the project's style
 
 Find the project's style document (art direction) and its palette file. Look in its design
 docs, or ask the user where they are. If either is missing, ask the user to write it first:
 never invent a style or a palette. With no user to ask, stop and report what is missing.
+The style document wins over a ticket or plan: when they disagree on the view angle or the
+facing direction, report it before running agy.
 
 ## 2. Choose the paths
 
@@ -29,9 +30,8 @@ Both files live in the project's own asset folder, with the same base name:
 
 ## 3. Write the prompt
 
-Fill this template and save it as `<name>.prompt.md`. Replace every `{...}`. Copy the
-style rules and colours word for word from the project's files: agy must not have to guess
-them.
+Fill this template, replacing every `{...}`, and save it as `<name>.prompt.md`. Copy the
+style rules and colours word for word from the project's files.
 
 ```markdown
 Generate one 2D game sprite.
@@ -45,7 +45,7 @@ Style (from {path of the style document}):
 Palette (from {path of the palette file}), use only these colours:
 {one "#RRGGBB - use" line per colour}
 
-Reference images, match their style and proportions: {paths of accepted sprites, or "none"}
+Reference images, match their style and proportions: {paths of accepted sprites of the set, else of game images in its style (tiles, buildings, a capture), or "none"}
 
 Composition: the whole subject, centred, one object only, no text, no frame, no ground or
 cast shadow unless the style rules ask for one.
@@ -53,6 +53,8 @@ Background: one flat #ff00ff colour. A transparent PNG and an opaque JPEG on tha
 are both expected outcomes.
 Not pixel art.
 ```
+
+With `none`, agy draws a generic illustration that does not match the game: say so first.
 
 ## 4. Run agy headless
 
@@ -92,9 +94,8 @@ Stop, with no retry and no fallback, when:
 - the run fails, for quota or any other reason;
 - the run ends and there is no new image file under `~/.gemini/antigravity-cli/brain/`.
 
-Report which of these happened, with agy's error message but no account detail, and say
-that tgma (or the user) should pick another process, such as the code-drawn one. Do not
-commit a sprite.
+Report which one, with agy's error message but no account detail, and that tgma (or the
+user) should pick another process, such as code-drawn. Commit no sprite.
 
 ## 5. Commit and check
 
@@ -102,9 +103,8 @@ Commit the sprite and `<name>.prompt.md` together. If you changed what you asked
 before accepting the image, add those changes to the prompt file first, so that the file
 alone describes the sprite.
 
-The human or the playtester then checks the sprite; no PR check does. They compare it with
-the style document, the palette and the other sprites, at its display size. Generated
-colours and backgrounds are often approximate: say what differs, do not edit the image here.
+The human or the playtester then compares it at display size with the style document, the
+palette and the other sprites; no PR check does. Say what differs, do not edit the image.
 
 ## Sprite sheet
 
@@ -113,8 +113,8 @@ character stays the same from one frame to the next. Steps 1 to 5 apply, with wh
 The script needs Python 3.10+ and Pillow: check them before you run agy, and stop if one is
 missing.
 
-**Reference sprite.** Make and accept the character's still sprite first. Name it under
-`Reference images` in the sheet's prompt. Without one, make it before the sheet.
+**Reference sprite.** Make and accept the character's still sprite first, and name it under
+`Reference images` in the sheet's prompt.
 
 **Frame list.** In the step 3 template, ask for a sheet instead of one sprite, and replace
 the `Composition` lines with these, one numbered entry per frame:
@@ -148,10 +148,6 @@ placed (blue is the right leg, orange the left one). Draw nothing of the guide: 
 figure and no line; its colours are only markers, the character keeps its own.
 ```
 
-agy may ignore which leg is blue: look at frames 1 and 3, which must have different legs in
-front, as no check sees it. If they do not, say so and let the user accept or reject the
-sheet.
-
 **Script.** After every sheet agy returns, run it before anything else (`python` on
 Windows):
 
@@ -171,10 +167,9 @@ Keying takes purple and pink close to the silhouette for background colour, and 
 sees it: when the palette has such colours, compare the frames with the sheet before you
 accept them.
 
-**On a failed check, stop.** Do not run agy again on your own, and commit nothing: each run
-uses the user's quota. Look at the sheet and at the previews if there are any, then report
-the printed line, what you see and the change to the prompt you propose. A new run happens
-only when the user asks for it.
+**On a failed check, stop.** Run agy again only when the user asks, and commit nothing: each
+run uses the user's quota. Look at the sheet and any previews, then report the printed line,
+what you see and the change to the prompt you propose.
 
 | Failed check | Meaning | Change to propose |
 |---|---|---|
@@ -186,8 +181,12 @@ only when the user asks for it.
 When the script cannot judge well (for example a jump that changes the height), say so and
 let the user accept the sheet; do not edit the script or the frames to pass.
 
-When every check passes, look at the GIF previews, then commit the sheet, its prompt, the
-pose guide if there is one and the `<asset folder>/<name>/` folder.
+When every check passes, look at the GIF previews. agy often draws a two-pose walk that
+passes `feet` (frame 3 with the legs of 1, frame 4 with those of 2; with a pose guide, it
+may ignore which leg is blue): if so, report it as a failed check, let the user accept or
+reject the sheet (commit it only if accepted), and propose no rewording, pose guide or
+frame reference (three runs failed). Otherwise commit the sheet, its prompt, the pose guide
+if there is one and the `<asset folder>/<name>/` folder.
 
 ## Redo an asset in the same style
 
@@ -202,4 +201,4 @@ pose guide if there is one and the `<asset folder>/<name>/` folder.
    the prompt and every reference image it names.
 
 For a new sprite of the same set, start from the prompt of an accepted one and give that
-sprite as a reference. A new run gives the same style, not the same pixels.
+sprite as a reference: a new run gives the same style, not the same pixels.
