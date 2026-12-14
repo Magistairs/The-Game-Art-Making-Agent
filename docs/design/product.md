@@ -212,8 +212,13 @@ under First use):
   share that is only reported) and exits 1 when a check fails, 2 on a usage error.
   `processes/setup/scripts/kit_check.py` (#150) measures a list of assets the same way and
   reports those off the contract's scale, or far under the median outline share of their kind
-  or the median palette share of the kit. The `setup` skill does not write a contract yet
-  (#148).
+  or the median palette share of the kit. `processes/setup/scripts/asset_data.py` (#156)
+  writes `<asset>.json` next to a PNG, the file a game loads instead of hard-coding numbers:
+  size, anchor (from the kind's anchor in the contract), opaque box and, with `--footprint`,
+  the tiles the object blocks in the contract's unit. For a strip it keeps the frame data and
+  measures the first frame, and a `code-drawn` redraw keeps its keys. It never overwrites a
+  JSON file that is not asset data, and writes nothing on an error (exit 2). The `code-drawn`
+  skill only says to run it again when an animation's drawing changes. The `setup` skill does not write a contract yet (#148).
 - Scene mock-up (#157): `processes/setup/scripts/scene.py` places the project's tiles and
   objects on an orthogonal grid at their real size, each object's anchor (from its asset data
   file, else measured) on its cell, lower ones in front, and prints each object's height in
