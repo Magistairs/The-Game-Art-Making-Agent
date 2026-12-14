@@ -44,8 +44,8 @@ class TestSetupCheck(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(
             lines[:2],
-            ["python: too old (3.9.2, needs 3.10)", "  install: sudo apt install python3 python3-venv"])
-        self.assertIn("code-drawn: cannot run (python 3.10+)", lines)
+            ["python: too old (3.9.2, needs 3.11)", "  install: sudo apt install python3 python3-venv"])
+        self.assertIn("code-drawn: cannot run (python 3.11+)", lines)
         lines, _ = report((3, 9, 2), "12.1.1", found, windows=True)
         self.assertEqual(lines[1], "  install: Python from https://www.python.org/downloads/")
 

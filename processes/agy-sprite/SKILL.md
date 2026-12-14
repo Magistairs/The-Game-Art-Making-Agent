@@ -127,7 +127,7 @@ palette and the other sprites, which no script does. Say what differs, do not ed
 
 An animation, such as a walk cycle, is one image holding all its frames, so that the
 character stays the same from one frame to the next. Steps 1 to 5 apply, with what follows.
-The script needs Python 3.10+ and Pillow: check them before you run agy, and stop if one is
+The script needs Python 3.11+ and Pillow: check them before you run agy, and stop if one is
 missing.
 
 **Reference sprite.** Make and accept the character's still sprite first, and name it under

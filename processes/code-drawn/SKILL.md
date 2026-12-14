@@ -10,7 +10,7 @@ gives the same file.
 
 ## Before drawing
 
-1. Needs Python 3.10+ and Pillow: `python3 "${CLAUDE_PLUGIN_ROOT}/processes/code-drawn/scripts/draw.py" --version`
+1. Needs Python 3.11+ and Pillow: `python3 "${CLAUDE_PLUGIN_ROOT}/processes/code-drawn/scripts/draw.py" --version`
    (`python` on Windows) prints both, and fails when Pillow is missing. If one is missing,
    tell the user; do not install it.
 2. Read the project's style document and its palette file. This process has no default
