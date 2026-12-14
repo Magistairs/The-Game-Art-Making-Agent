@@ -19,7 +19,7 @@ from pathlib import Path
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "agy-tiles" / "scripts"))
-from tiles import enlarge, plain_name, square_tile  # noqa: E402
+from tiles import enlarge, plain_name, square_tile
 
 # How far noise moves the border, as a share of the tile. Under 0.5, so that a corner keeps its
 # ground and an edge between two corners of the same ground holds no other.

@@ -183,6 +183,7 @@ under First use):
   (not agy), so it runs without it. The border is irregular, drawn from a seed, the same
   on any edge with the same two corners, and blended over a few pixels unless `--pixel-art`,
   which takes every pixel from one of the two tiles. Free, and the same bytes on re-run.
+  It reuses the tile helpers of `agy-tiles/scripts/tiles.py`.
 - Style contract (#147, M3): [docs/style-contract.md](../style-contract.md) defines one JSON
   file per project holding the checkable facts of its style document (palette path, view
   among `side`, `top-down` and `three-quarter`, pixel art or not, pixels per game unit,

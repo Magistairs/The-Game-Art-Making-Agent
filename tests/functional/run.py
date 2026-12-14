@@ -20,6 +20,7 @@ DRAW = PROCESSES / "code-drawn" / "scripts" / "draw.py"
 POSE = PROCESSES / "agy-sprite" / "scripts" / "pose.py"
 SHEET = PROCESSES / "agy-sprite" / "scripts" / "sheet.py"
 TILES = PROCESSES / "agy-tiles" / "scripts" / "tiles.py"
+TRANSITIONS = PROCESSES / "transition-tiles" / "scripts" / "transitions.py"
 
 # (script, arguments, outputs to compare), in order, run from the project's folder.
 RUNS = (
@@ -38,6 +39,8 @@ RUNS = (
     (DRAW, ("art/ground_sheet.py", "palette.json", "art/ground.png"), ()),
     (TILES, ("art/ground.png", "1", "2", "64", "art", "grass", "sand"),
      ("art/grass.png", "art/grass.preview.png", "art/sand.png", "art/sand.preview.png")),
+    # No reference images yet: only the exit code is checked.
+    (TRANSITIONS, ("art/sand.png", "art/grass.png", "art", "--name", "sand-grass"), ()),
 )
 
 
