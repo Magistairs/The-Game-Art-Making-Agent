@@ -107,6 +107,10 @@ and for an `agy-sprite` sprite sheet, to cut and check its frames. To add agy:
 
 Without agy, use `code-drawn`.
 
+## Verify your assets
+
+To judge whether your assets look alike, `python <plugin>/processes/setup/scripts/contact_sheet.py <asset folder> <output.png> --ground "#rrggbb"` (`<plugin>` is this plugin's folder) puts them side by side on your game's ground colour (`--scale N` enlarges them, `--palette <palette.json>` also counts the pixels off your palette). This contact sheet is a review aid: do not commit it with the assets unless your project wants it.
+
 ## Examples
 
 Drawn by the code-drawn process: with the same Pillow version (12.1.1 here), a Python script
