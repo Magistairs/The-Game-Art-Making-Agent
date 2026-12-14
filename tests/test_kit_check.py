@@ -107,6 +107,9 @@ class TestKitCheck(unittest.TestCase):
         code, lines = self.check({"hero": character(), "house": building(),
                                   "enemy": character(fill=OFF)})
         self.assertEqual((code, self.failures(lines)), (1, ["fail palette enemy.png"]), lines)
+        # Exactly at both limits (10 % of the unit, 10 points) passes despite float noise.
+        asset = {"kind": "character", "outline": None, "scale": 17.6, "palette": 0.8}
+        self.assertEqual(kit_check.failures(16, [asset, asset, {**asset, "palette": 0.7}]), [])
 
     def test_missing_file_and_unknown_kind_are_one_error_line_each(self):
         code, lines = self.check({"hero": character(), "beast": ("dragon", sprite((16, 24), 24))},

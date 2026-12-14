@@ -81,7 +81,8 @@ def failures(unit, assets):
     found = []
     for asset in assets:
         scale, outline, palette = asset["scale"], asset["outline"], asset["palette"]
-        if scale is not None and abs(scale - unit) > SCALE_TOLERANCE * unit:
+        # Both gaps are rounded: float noise must not fail an asset exactly at a limit.
+        if scale is not None and round(abs(scale - unit), 6) > SCALE_TOLERANCE * unit:
             found.append(("scale", asset,
                           f"{scale:.1f} pixels per game unit, the contract's unit is {unit} "
                           f"(at most {SCALE_TOLERANCE:.0%} apart)"))
@@ -91,7 +92,7 @@ def failures(unit, assets):
                 found.append(("outline", asset,
                               f"{outline:.1%} of the edge pixels, under half the median "
                               f"of its kind ({median:.1%})"))
-        if (palette_median - palette) * 100 > PALETTE_GAP_POINTS:
+        if round((palette_median - palette) * 100, 6) > PALETTE_GAP_POINTS:
             found.append(("palette", asset,
                           f"{palette:.1%}, more than {PALETTE_GAP_POINTS} points under the "
                           f"median of the kit ({palette_median:.1%})"))
