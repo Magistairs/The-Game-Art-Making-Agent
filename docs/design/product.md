@@ -1,18 +1,22 @@
 # The Game Making Agent: Art — product design
 
-Current milestone: M2 — **First use (setup to first asset) and free checks of agy sprite sheets** (#109)
+Current milestone: M3 — **A coherent top-down pixel-art kit, checked by script and shown as one scene** (#163)
 
-Goal: first use, from setup to the first asset, and free checks of agy sprite sheets.
-- In: #106 (style document, palette, backend check), #107 (kit plan and first asset), #98
-  (headless agy invocation that writes one image), #99 (split, align and check a sheet).
-- Out: #100 (pose guide), #101 (seamless tiles), #43 (animation process).
+Goal: the characters, buildings and ground of one top-down pixel-art project are checked by
+script against its style contract and shown together in one scene at their real scale. The
+example kit (#161) is the exit proof.
+- In: style contract #147, #148; checks #149 (one asset), #150 (the kit), #154 (tile seams);
+  animation #151, #158, #152, #153; tiles #155 (transitions); game data #156; scene #157;
+  pixel-art craft #159, #160; example #161.
+- Out: #162 (community files); agy assets in the example kit (it must replay for free).
 
 Exit criteria:
 
-- [ ] In the plugin's test project with no style document and no palette file, a run of the `setup` skill writes both at the paths given; `processes/code-drawn/scripts/draw.py` draws a test script with that palette file without error, and the setup report says yes or no for each process in `processes/` (yes/no).
-- [ ] Running `setup` a second time on that project, without asking for a change, leaves the style document and palette file unchanged (`git diff` on both is empty).
-- [ ] With a game design document in the test project, `setup` writes a kit plan file whose every entry names a process present in `processes/`, and the first entry's asset file exists, made by that process, and is marked done in the plan (yes/no).
-- [ ] `./tools/test.ps1` runs the agy sheet checks on synthetic sheets: a good 4-frame sheet passes, and a 3-frame sheet, a rescaled frame and a recoloured frame each fail.
+- [ ] `examples/kit/` holds a top-down pixel-art project made only with the plugin: style document, palette, a style contract that `contract.py` accepts, and the drawing scripts of one character walking in at least three directions, two buildings of different sizes and two ground tiles with their transition set (#161).
+- [ ] Every asset of that kit passes `check_asset.py` and the kit passes `kit_check.py`, with the commands in `examples/kit/README.md`; `./tools/test.ps1` shows `kit_check.py` failing on a building drawn at half scale.
+- [ ] `examples/kit/scene.png` is built by `scene.py` from a committed scene file, a GIF shows the walk, and the human accepts both by eye (verdict quoted in the PR of #161).
+- [ ] A unit test re-draws the example's scripts and gets the same pixels as the committed PNG files.
+- [ ] In the plugin's test project, a run of `setup` writes a style contract that `contract.py` accepts and a kit plan whose every entry names a kind of that contract (yes/no).
 - [ ] `./tools/test.ps1` passes on `main`, in GitHub Actions on Linux and Windows, and `tools/lint_declarations.py` accepts every declaration.
 
 ## Design status
@@ -34,17 +38,20 @@ Exit criteria:
 
 ## Pitch
 
-A Claude Code plugin of proven processes to make the simple 2D art of a game (flat
-shapes, vector, simple illustration, and pixel art drawn by code): sprites, icons, UI, effects,
-backgrounds. Each process ships a **declaration** that says how it meets
+A Claude Code plugin of proven processes to make **game assets that work together in play**:
+pixel art first, coherent kits (characters, buildings, tiles), 2D animation, top-down and 3/4
+views. Flat shapes and simple illustration stay covered, after pixel art. Each process ships a
+**declaration** that says how it meets
 the criteria of [The Game Making Agent](https://github.com/Magistairs/The-Game-Making-Agent)
 (unattended-safe or human step, cost and API keys, licence of the output, styles covered,
 how the output is verified), so a tgma project can choose between processes by reading
 them. It works without tgma too.
 
-Why use it: a solo developer with agents gets art that can be **made again in the same
-style**, from a recipe committed with the asset, instead of one-off generations that
-drift.
+Why use it: a solo developer with agents gets assets that fit one game (one view, one scale,
+one outline, one palette) and can be **made again in the same style**, from a recipe
+committed with the asset, instead of one-off generations that drift. Beautiful renders with no
+link to gameplay are what image models already give; this plugin does not redo them (see
+[decisions.md](decisions.md), 2026-12-14).
 
 Context: kit decision The-Game-Making-Agent#1209 (craft processes live in separate
 plugins), mechanism in #1208.
@@ -74,6 +81,8 @@ Pillars (each checkable):
    it, and running it again gives an asset in the same style (checked by the process's own
    verification).
 3. **Works without tgma**: every process runs in a project that has no `.tgma/`.
+4. **Coherent**: the assets of one project share its view, scale in game units, outline and
+   palette, checked by script against its style contract (#147, #149, #150).
 
 Anti-pillars:
 1. **No preset**: no default style, grid, palette or art direction. Each project defines
@@ -83,6 +92,8 @@ Anti-pillars:
    code-drawn art, free tiers, and quotas of a subscription the user already has (such as
    Antigravity).
 4. **No secrets**: never asks for, reads or commits an API key or credential.
+5. **No picture that is not a game asset**: no standalone illustration (splash screens, key
+   art); every output is used in play.
 
 ## Interface
 
@@ -147,7 +158,8 @@ Built so far (M1, then M2 work and `agy-tiles`; `setup` is described under First
   repeat; `scripts/tiles.py` cuts the grid, cross-fades each square's edges so that it
   wraps, scales it to the tile size, writes a 3x3 preview and fails a seam score above 1.5 or
   an evenness (brightness gap between the parts of a 4 x 4 grid) above 24, a value to tune.
-  Transitions between materials are left to code.
+  Transitions between materials are not built yet: #155 adds them as a script of this process
+  that also accepts code-drawn tiles.
 - Install instructions in the README, for Linux and Windows: Python 3.10+ and Pillow in a
   virtual environment of the game project, then `claude plugin marketplace add` and
   `claude plugin install tgma-art@the-game-making-agent-art`; what each
@@ -159,8 +171,9 @@ Built so far (M1, then M2 work and `agy-tiles`; `setup` is described under First
 ## Main features and trade-off
 
 - Declarations and their lint.
-- Processes: code-drawn art, generation through a backend (agy), post-processing
-  (palette mapping, background removal, sheet splitting), coherence check.
+- Processes: code-drawn art (still and animated), generation through a backend (agy),
+  post-processing (palette mapping, background removal, sheet splitting, transition tiles),
+  checks against the style contract (one asset, the kit), a scene mock-up at real scale.
 - A setup assistant (see First use).
 
 Trade-off: **replayable over best render**. A process that cannot be run again in the
@@ -199,13 +212,20 @@ Linux and Windows in GitHub Actions.
 
 ## Final scope
 
-- Simple 2D (flat, vector, simple illustration), and pixel art as a style of `code-drawn`
-  (the project's grid, no anti-aliasing, palette colours only; see
-  [decisions.md](decisions.md)). agy pixel sprites and pixel post-processing are out.
-- 6 to 8 processes. Asset kinds: sprites, icons, UI, effects and particles, backgrounds.
-- Sources: code-drawn, agy backend, free tiers; post-processing; coherence check.
-- **Beyond the scope**: pixel art through agy or post-processing, 3D models and textures, rigs and skeletal animation, video, a
-  hosted service, buying assets, APIs billed per use.
+- Game assets that work together in play, pixel art first: coherent kits (characters,
+  buildings, tiles) at one scale, checked against the project's style contract; 2D
+  animation (strips and sheets drawn by code, agy sheets of several rows); ground tiles and
+  their transitions. Views: top-down and 3/4.
+- Pixel art is drawn by code (`code-drawn`, whichever model writes the script): the project's
+  grid, no anti-aliasing, palette colours only (see [decisions.md](decisions.md)). Other 2D
+  styles (flat shapes, simple illustration) stay covered, after pixel art.
+- 6 to 8 processes. Asset kinds: sprites, icons, UI, effects and particles, backgrounds
+  (ground tiles are declared as `backgrounds`).
+- Sources: code-drawn, agy backend, free tiers; post-processing; checks by script against the
+  style contract; a scene mock-up.
+- **Beyond the scope**: standalone illustrations (splash screens, key art); pixel art through
+  agy or by converting an image (downscaling, palette reduction); 3D models and textures, rigs
+  and skeletal animation, video, a hosted service, buying assets, APIs billed per use.
 
 ## First milestone
 
@@ -226,6 +246,10 @@ All verified on `main` on 2026-12-13 (#74).
 - [x] Running the code-drawn process twice with the same inputs gives byte-identical PNG files.
 - [x] `claude plugin marketplace add` of this repository then `claude plugin install` lists the 2 process skills (yes/no).
 - [x] Given the constraint "no external tool" (`backend: none`), reading only the two declarations selects the code-drawn process (yes/no, written in the README example).
+
+Later milestones: M2 — **First use (setup to first asset) and free checks of agy sprite
+sheets** (#109), closed on 2026-12-13 after its milestone gate; M3 is the current milestone
+(top of this file).
 
 ## Test strategy
 
@@ -269,8 +293,8 @@ See [tests.md](tests.md).
 ## Comparable tools
 
 See [market.md](market.md): most comparable tools target pixel art and hosted or per-use
-generation. The difference here is the declaration per process and replayable recipes,
-for simple 2D, pixel art drawn by code included.
+generation of single assets. The difference here is the declaration per process, replayable
+recipes, and (M3 goal) kits checked by script to fit one game (view, scale, outline, palette).
 
 ## Trade-offs
 
