@@ -65,7 +65,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-tiles/scripts/tiles.py" <asset fold
 ```
 
 For each name it writes `<name>.png` and `<name>.preview.png`, a 3x3 repeat, and prints the
-seam score. It exits 1 when a score is above 1.5.
+seam score. A cell too small for the tile size (its square, margin cut, under 1.5 times the
+size) gets a `FAIL` line and no file. It exits 1 then, or when a score is above 1.5.
 
 ## 4. Check and commit
 
