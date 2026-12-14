@@ -80,7 +80,8 @@ The script exits 1 if no image was written since `<time>`, or if more than one w
 (it lists the candidates with their times). Pass `--newest` only when the user states that
 no other run was active. Otherwise, open each listed candidate and keep the one that matches
 the prompt: rerun the script with `--brain <that candidate's folder>` if that folder holds
-only that image; if you cannot tell them apart, stop and report the list. An older file is
+only that image, or copy the chosen file itself to `<asset folder>/<name>` with its
+extension; if you cannot tell them apart, stop and report the list. An older file is
 not the result of this run. Never draw a substitute yourself.
 
 ## When to stop
