@@ -105,11 +105,13 @@ class TestAssetData(unittest.TestCase):
                 self.assertEqual(code, 2)
                 self.assertEqual(len(errors.getvalue().splitlines()), 1, errors.getvalue())
                 self.assertFalse(self.data.exists())
-        # A JSON file that is not an asset data file (a palette of the same name) is kept.
-        self.data.write_text('{"ink": "#2b1d14"}', encoding="utf-8")
-        with contextlib.redirect_stderr(io.StringIO()):
-            self.assertEqual(asset_data.main(self.arguments(good, "character")), 2)
-        self.assertEqual(self.data.read_text(encoding="utf-8"), '{"ink": "#2b1d14"}')
+        # A data file that is invalid, or not an asset's (a palette of the same name), is kept.
+        for content in ("{", '{"ink": "#2b1d14"}'):
+            self.data.write_text(content, encoding="utf-8")
+            with contextlib.redirect_stderr(io.StringIO()) as errors:
+                self.assertEqual(asset_data.main(self.arguments(good, "character")), 2)
+            self.assertEqual(len(errors.getvalue().splitlines()), 1, errors.getvalue())
+            self.assertEqual(self.data.read_text(encoding="utf-8"), content)
 
 
 if __name__ == "__main__":

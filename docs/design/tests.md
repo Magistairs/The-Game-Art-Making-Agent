@@ -44,8 +44,8 @@ bullet, never another one: parallel PRs then change different lines and do not c
 - `scene.py` (`setup`): gives a picture of the map's size times the scale, byte-identical on
   re-run; places bottom-centre, centre, data-file and strip anchors on their cell; draws the
   lower object in front; writes nothing on an error.
-- `contact_sheet.py`: lays out a grid of equal cells on the ground colour, skips previews
-  and intermediate outputs, gives the same bytes for the same folder, fails on an empty one,
+- `contact_sheet.py`: lays out a grid of equal cells on the ground colour, skips previews,
+  intermediate outputs and `.agy.png` images, gives the same bytes for the same folder, fails on an empty one,
   and prints size, opaque colours and palette share.
 - `tools/icon.py`: the plugin icon matches what it draws.
 - Plugin manifests: both name the author, the marketplace has a description, and no
