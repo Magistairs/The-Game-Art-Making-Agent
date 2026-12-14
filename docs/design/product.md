@@ -231,7 +231,8 @@ under First use):
 - Scene mock-up (#157): `processes/setup/scripts/scene.py` places the project's tiles and
   objects on an orthogonal grid at their real size, each object's anchor (from its asset data
   file, else measured) on its cell, lower ones in front, and prints each object's height in
-  pixels and game units. No skill calls it yet.
+  pixels and game units. A tile may be one of a sheet (`{"file", "tile"}`), such as a
+  `transition-tiles` set. No skill calls it yet.
 - Contact sheet (#134): `processes/setup/scripts/contact_sheet.py` lays out every PNG of a
   folder (recursively, sorted by path, skipping the processes' previews, strips and frames;
   each opened as PNG only, #236)

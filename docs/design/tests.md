@@ -44,6 +44,9 @@ bullet, never another one: parallel PRs then change different lines and do not c
 - `scene.py` (`setup`): gives a picture of the map's size times the scale, byte-identical on
   re-run; places bottom-centre, centre, data-file and strip anchors on their cell; draws the
   lower object in front; writes nothing on an error.
+- Example kit (`examples/kit/`): the commands of its README, run on a copy without pictures,
+  all succeed (every asset check, `kit_check.py`, the tile check, the scene), every walk frame
+  passes `check_asset.py`, and the committed PNGs have the pixels the commands draw.
 - `contact_sheet.py`: lays out a grid of equal cells on the ground colour, skips previews
   and intermediate outputs, gives the same bytes for the same folder, fails on an empty one,
   and prints size, opaque colours and palette share.

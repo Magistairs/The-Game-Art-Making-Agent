@@ -1,0 +1,32 @@
+{
+  "tiles": {
+    "0": { "file": "grass-dirt-transitions.png", "tile": 0 },
+    "3": { "file": "grass-dirt-transitions.png", "tile": 3 },
+    "4": { "file": "grass-dirt-transitions.png", "tile": 4 },
+    "5": { "file": "grass-dirt-transitions.png", "tile": 5 },
+    "7": { "file": "grass-dirt-transitions.png", "tile": 7 },
+    "8": { "file": "grass-dirt-transitions.png", "tile": 8 },
+    "a": { "file": "grass-dirt-transitions.png", "tile": 10 },
+    "b": { "file": "grass-dirt-transitions.png", "tile": 11 },
+    "c": { "file": "grass-dirt-transitions.png", "tile": 12 },
+    "d": { "file": "grass-dirt-transitions.png", "tile": 13 },
+    "e": { "file": "grass-dirt-transitions.png", "tile": 14 },
+    "f": { "file": "grass-dirt-transitions.png", "tile": 15 }
+  },
+  "map": [
+    "00000000000000",
+    "00000000000000",
+    "00000000000000",
+    "008c400008c400",
+    "ccefdccccefdcc",
+    "ffffffffffffff",
+    "33333bf7333333",
+    "00000af5000000",
+    "00000af5000000"
+  ],
+  "objects": [
+    { "file": "cottage.png", "kind": "cottage", "cell": [3, 3] },
+    { "file": "tower.png", "kind": "tower", "cell": [10, 3] },
+    { "file": "hero.png", "kind": "character", "cell": [5, 5] }
+  ]
+}

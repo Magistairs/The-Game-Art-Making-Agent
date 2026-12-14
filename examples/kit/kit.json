@@ -1,0 +1,5 @@
+[
+  { "file": "hero.png", "kind": "character" },
+  { "file": "cottage.png", "kind": "cottage" },
+  { "file": "tower.png", "kind": "tower" }
+]

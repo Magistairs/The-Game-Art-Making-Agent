@@ -165,9 +165,11 @@ class TestRedraw(unittest.TestCase):
     def test_examples_match_their_scripts(self):
         self.assert_run(redraw(ROOT / "examples", "--check"), 0,
                         "unchanged explosion/explosion.png",
+                        *(f"unchanged kit/{name}.png" for name in
+                          ("cottage", "dirt", "grass", "hero-walk", "hero", "tower")),
                         "unchanged pixel-potion/pixel-potion.png",
                         "unchanged potion/potion.png",
-                        "0 changed, 3 unchanged, 0 failed, 0 skipped")
+                        "0 changed, 9 unchanged, 0 failed, 0 skipped")
 
 
 if __name__ == "__main__":
