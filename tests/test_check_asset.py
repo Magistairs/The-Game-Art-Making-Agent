@@ -1,0 +1,146 @@
+import contextlib
+import importlib.util
+import io
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "processes" / "setup" / "scripts" / "check_asset.py"
+FIXTURE = ROOT / "tests" / "fixtures" / "contract"
+
+# Cases call main() in-process: only the command line contract needs a new interpreter.
+spec = importlib.util.spec_from_file_location("check_asset", SCRIPT)
+checker = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(checker)
+
+INK, GRASS = "#2b1d14", "#5a8f3c"  # colours of the fixture palette
+LIGHT = "#fff0e0"  # not a palette colour, light enough to stand out on the grass
+
+
+def sprite(size=(16, 24), box=(4, 4, 11, 23), fill=LIGHT, outline=INK):
+    """A rectangle whose corners are both inside box, on a transparent image."""
+    image = Image.new("RGBA", size)
+    ImageDraw.Draw(image).rectangle(box, fill=fill, outline=outline)
+    return image
+
+
+class TestCheckAsset(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+        shutil.copy(FIXTURE / "palette.json", self.folder)
+        self.contract = json.loads((FIXTURE / "contract.json").read_text(encoding="utf-8"))
+
+    def arguments(self, image, kind):
+        contract = self.folder / "contract.json"
+        contract.write_text(json.dumps(self.contract), encoding="utf-8")
+        image.save(self.folder / "asset.png")
+        return [str(contract), str(self.folder / "asset.png"), "--kind", kind]
+
+    def check(self, image, kind="character"):
+        """The exit code and {check name: (verdict, detail)}."""
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = checker.main(self.arguments(image, kind))
+        results = {}
+        for line in output.getvalue().splitlines():
+            verdict, rest = line.split(" ", 1)
+            name, detail = rest.split(": ", 1)
+            results[name] = (verdict, detail)
+        return code, results
+
+    def assert_verdict(self, image, name, verdict, kind="character"):
+        code, results = self.check(image, kind)
+        self.assertEqual(results[name][0], verdict, results)
+        failed = any(result[0] == "fail" for result in results.values())
+        self.assertEqual(code, 1 if failed else 0, results)
+        return results[name][1]
+
+    def test_good_asset_passes_from_the_command_line_and_writes_nothing(self):
+        arguments = self.arguments(sprite(), "character")
+        before = {path: path.stat().st_mtime_ns for path in self.folder.iterdir()}
+        result = subprocess.run([sys.executable, str(SCRIPT), *arguments],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual([line.split(": ")[0] for line in result.stdout.splitlines()],
+                         ["ok size", "ok alpha", "ok anchor", "ok margin", "ok contrast",
+                          "ok palette share", "ok outline"])
+        self.assertEqual({path: path.stat().st_mtime_ns for path in self.folder.iterdir()}, before)
+
+    def test_usage_errors_exit_2(self):
+        arguments = self.arguments(sprite(), "character")
+        (self.folder / "text.png").write_text("not an image", encoding="utf-8")
+        cases = {
+            "unknown kind": [*arguments[:3], "dragon"],
+            "missing asset": [arguments[0], str(self.folder / "absent.png"), *arguments[2:]],
+            "not a PNG": [arguments[0], str(self.folder / "text.png"), *arguments[2:]],
+            "missing contract": [str(self.folder / "absent.json"), *arguments[1:]],
+        }
+        for case, wrong in cases.items():
+            with self.subTest(case=case):
+                errors = io.StringIO()
+                with contextlib.redirect_stderr(errors):
+                    self.assertEqual(checker.main(wrong), 2)
+                self.assertEqual(len(errors.getvalue().splitlines()), 1, errors.getvalue())
+
+    def test_size(self):
+        self.assert_verdict(sprite(), "size", "ok")
+        self.assert_verdict(sprite(size=(16, 25), box=(4, 5, 11, 24)), "size", "fail")
+
+    def test_alpha_only_for_pixel_art(self):
+        image = sprite()
+        self.assert_verdict(image, "alpha", "ok")
+        image.putpixel((7, 10), (255, 240, 224, 200))
+        self.assert_verdict(image, "alpha", "fail")
+        self.contract["pixelArt"] = False
+        self.assertNotIn("alpha", self.check(image)[1])
+
+    def test_anchor_bottom_centre(self):
+        # One pixel above the bottom edge is still on it; two are not.
+        self.assert_verdict(sprite(box=(4, 4, 11, 22)), "anchor", "ok")
+        self.assert_verdict(sprite(box=(4, 4, 11, 21)), "anchor", "fail")
+        self.assert_verdict(sprite(box=(1, 4, 8, 23)), "anchor", "fail")
+
+    def test_anchor_centre(self):
+        self.assert_verdict(sprite((16, 16), (3, 3, 12, 12)), "anchor", "ok", "icon")
+        self.assert_verdict(sprite((16, 16), (3, 6, 12, 15)), "anchor", "fail", "icon")
+
+    def test_margin_only_for_bottom_centre(self):
+        self.assert_verdict(sprite(), "margin", "ok")
+        for box in ((0, 4, 15, 23), (4, 0, 11, 23)):
+            with self.subTest(box=box):
+                self.assert_verdict(sprite(box=box), "margin", "fail")
+        self.assertNotIn("margin", self.check(sprite((16, 16), (0, 0, 15, 15)), "icon")[1])
+
+    def test_contrast_with_the_ground(self):
+        detail = self.assert_verdict(sprite(fill="#ffffff", outline="#ffffff"), "contrast", "ok")
+        self.assertIn("3.87:1", detail)  # white against the grass colour
+        detail = self.assert_verdict(sprite(fill=GRASS, outline=GRASS), "contrast", "fail")
+        self.assertIn("1.00:1", detail)
+
+    def test_palette_share_is_reported_and_never_fails(self):
+        image = sprite(fill=GRASS)
+        self.assertEqual(self.assert_verdict(image, "palette share", "ok").split()[0], "100.0%")
+        image = sprite(fill="#ff00ff", outline="#ff00ff")
+        self.assertEqual(self.assert_verdict(image, "palette share", "ok").split()[0], "0.0%")
+
+    def test_outline(self):
+        self.assertIn("100.0%", self.assert_verdict(sprite(), "outline", "ok"))
+        self.assertIn("0.0%", self.assert_verdict(sprite(outline=LIGHT), "outline", "fail"))
+        self.contract["outline"] = {"colour": None, "width": 0}
+        self.assertNotIn("outline", self.check(sprite(outline=LIGHT))[1])
+
+    def test_empty_asset_fails_without_crashing(self):
+        self.assert_verdict(Image.new("RGBA", (16, 24)), "anchor", "fail")
+
+
+if __name__ == "__main__":
+    unittest.main()
