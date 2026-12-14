@@ -31,6 +31,8 @@ bullet, never another one: parallel PRs then change different lines and do not c
 - `ramp.py` (`setup`): builds known colours, adds them to a palette without replacing any,
   and checks that each set of shades rises in relative luminance with enough contrast.
 - `plan.py` (`setup`): reports each fault of a kit plan and prints its next entry.
+- `check_asset.py` (`setup`): passes and fails each of its checks on small images drawn in
+  the test, and exits 2 on a usage error.
 - `agy-sprite` skill: asks agy for one image and no shell command; gives the pose guide to
   agy for layout and poses only.
 - `fetch_image.py`: copies the one image written since a given time from a fake agy folder
@@ -58,8 +60,8 @@ bullet, never another one: parallel PRs then change different lines and do not c
 
 Unit tests run on every PR (`toolchain.test`). GitHub Actions also runs them on every PR and
 push to `main`, on Linux and Windows with Python 3.10 and 3.14
-(`.github/workflows/test.yml`); a separate job of that workflow runs `claude plugin validate .`
-on Linux, with a pinned Claude Code version, to check the plugin and marketplace manifests.
+(`.github/workflows/test.yml`); a separate CI-only job (agents never run it) runs `claude plugin
+validate .` on Linux, with a pinned Claude Code version, to check the plugin and marketplace manifests.
 Functional runs belong to the playtester (table above).
 Processes with a human step or a backend (agy) are checked by the human, never in a PR: no
 test or CI job calls agy.
@@ -77,9 +79,10 @@ file under test, so its pixels are compared with what `tools/icon.py` draws.
 The functional run is not a unit test: it compares pixels with the images committed in
 `tests/functional/project/`.
 
-An image a doc shows (the README examples) is committed with its script and palette, or,
-for an agy example, with its prompt file:
-`tests/test_plugin.py` fails on a local link or image that does not exist, and on a
-`plugin install` line that does not match the manifests. Unattended runs cannot render
-such an image (`toolchain.allow` has no `draw.py`): a ticket that adds or changes one is
-done in an interactive session, or split so that its runner part changes no shown image.
+An image a doc shows (the README examples) is committed with its script and palette, or, for
+an agy example, with its prompt file: `tests/test_plugin.py` fails on a local link or image
+that does not exist, and on a `plugin install` line that does not match the manifests.
+Unattended runs cannot render
+any committed image, doc images and the plugin icon included (`toolchain.allow` has only
+`./tools/test.ps1`): a ticket that adds or changes one is done in an interactive session, or
+split so that its runner part commits no rendered image.
