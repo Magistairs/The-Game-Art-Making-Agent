@@ -22,7 +22,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `transition-tiles`, a new process: builds the 16 transition tiles between two ground tiles, pixel art included, with a JSON file for your game and a preview map; free, without agy
 - `redraw.py` redraws every `code-drawn` asset of your project at once and says which ones changed; `--check` only reports. A drawing script needs a `draw:` line in its docstring, where `palette-only` keeps off-palette pixel art from being written
 - `check_asset.py` checks a finished PNG against your style contract: size, placement, contrast with the ground, outline and palette share
-- With a style contract, `code-drawn` and `agy-sprite` run `check_asset.py` on each new still asset and commit it only when the check passes; animation strips are not checked yet
+- With a style contract, `code-drawn` and `agy-sprite` run `check_asset.py` on each new still asset: `code-drawn` commits it only when the check passes, `agy-sprite` reports the result and commits it anyway; animation strips are not checked yet
 - `kit_check.py` measures every asset of a list and reports those that disagree with your style contract's scale or with the other assets' outline and palette
 - `asset_data.py` writes, next to a PNG, the data file a game loads to place it, sort it and block the right tiles
 - A kit plan can name your style contract on a `Contract:` line: `plan.py check` then accepts the contract's kinds and checks each size against it
