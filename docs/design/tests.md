@@ -27,7 +27,7 @@ bullet, never another one: parallel PRs then change different lines and do not c
   names Python and Pillow; output folders are created; a bad palette, a missing colour, a
   missing `draw()` or a non-image result each give one line and exit code 2. An animation
   writes its strip, frame data (byte-identical on re-run) and looping GIF; each failing frame
-  check and the palette check of the strip write nothing; a bad `FRAMES`, `FRAME_MS` or a GIF
+  check (size, visible, grounded, integrity) and the palette check of the strip write nothing; a bad `FRAMES`, `FRAME_MS` or a GIF
   without `--ground` gives one line. A script with `VARIANTS` writes one row per combination
   and its `rows` data (byte-identical on re-run); a failing row is named and writes nothing;
   `--only` limits the preview.
