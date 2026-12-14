@@ -62,10 +62,6 @@ claude plugin marketplace add Magistairs/The-Game-Making-Agent-Art
 claude plugin install the-game-making-agent-art@the-game-making-agent-art
 ```
 
-The plugin was called `tgma-art` before. If you installed it under that name, remove it first
-(`claude plugin uninstall tgma-art@the-game-making-agent-art`), then install it again with the
-line above. Its skills are now `/the-game-making-agent-art:<process>`.
-
 ## Set up your project
 
 In a new project, or when a process fails on a missing style document, palette or tool, call
