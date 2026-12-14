@@ -140,7 +140,10 @@ under First use):
   character per pixel. For pixel art the skill adds `--palette-only`: `draw.py` then writes
   nothing when a pixel that is not fully transparent has no palette colour (the RGB of a
   `#rrggbb` entry or the RGBA of a `#rrggbbaa` one), lists the off-palette colours (most
-  pixels first, at most five) and exits 1.
+  pixels first, at most five) and exits 1. `scripts/redraw.py <project folder> [--check]`
+  redraws in one batch every script whose docstring holds a `draw:` line, and reports which
+  assets changed; `palette-only` on that line gives the same check, and the asset is reported
+  `failed` and not written.
 - Examples in `examples/` (shown in the README), drawn by `code-drawn`: a potion icon, an
   8-frame explosion sprite strip with a script that builds its enlarged GIF preview, and a
   16x16 pixel-art potion with its 8x preview.
@@ -160,7 +163,10 @@ under First use):
   no fallback when agy is missing, fails or writes no image. For a sprite sheet,
   `scripts/sheet.py` removes the background, cuts and aligns the frames, writes previews and
   checks frame count, heights, colours and a walk's foot rhythm for free; the skill runs it
-  after every sheet and stops on a failed check. It first deletes the files of an earlier run
+  after every sheet and stops on a failed check. Next to the strip it writes
+  `<name>-strip.json` (image, frame count, frame width and height, frame duration in ms),
+  byte-identical for the same sheet, which the game reads instead of hard-coding the frames
+  (#125). It first deletes the files of an earlier run
   of the same sheet, so a redo leaves none behind; a frame with an empty top third is anchored
   on its whole mass, and an empty frame fails. For a side-view walk, `scripts/pose.py` first
   draws a free pose guide (one stick figure per frame, proportions in heads) that agy gets as
@@ -176,7 +182,12 @@ under First use):
   It refuses bad arguments (rows, columns or size under 1, more names than cells, a name
   that is not a plain file name) before writing anything, accepts fewer names than cells,
   and fails a cell whose square is under 1.5 times the tile size, writing no file for it.
-  Transitions between materials are not built yet: #155 adds them as a script of this process
+  `tiles.py check <tile.png>...` (#154) measures any finished square tile, whatever made it
+  (pixel art included), against the same two limits without changing it, and with
+  `--preview-folder` writes its 3x3 repeat as `<name>-3x3.png` (a tile under 64 pixels
+  enlarged nearest-neighbour); it exits 1 when a tile fails, 2 when one is unreadable, not
+  square or under 2 pixels, and then prints and writes nothing. The `code-drawn` skill gives
+  this command for ground tiles. Transitions between materials are not built yet: #155 adds them as a script of this process
   that also accepts code-drawn tiles.
 - Style contract (#147, M3): [docs/style-contract.md](../style-contract.md) defines one JSON
   file per project holding the checkable facts of its style document (palette path, view
@@ -187,9 +198,27 @@ under First use):
   exit 0 with one summary line per kind, or exit 1 with one line per problem, each starting
   with its field name. `processes/setup/scripts/check_asset.py` (#149) checks one PNG against
   the contract (size, alpha for pixel art, anchor, margin, contrast, outline, and a palette
-  share that is only reported) and exits 1 when a check fails, 2 on a usage error. The
-  `setup` skill does not write a contract yet, and the kit-wide check is not built (#148,
-  #150).
+  share that is only reported) and exits 1 when a check fails, 2 on a usage error.
+  `processes/setup/scripts/kit_check.py` (#150) measures a list of assets the same way and
+  reports those off the contract's scale, or far under the median outline share of their kind
+  or the median palette share of the kit. The `setup` skill does not write a contract yet
+  (#148).
+- Contact sheet (#134): `processes/setup/scripts/contact_sheet.py` lays out every PNG of a
+  folder (recursively, sorted by path, skipping the processes' previews, strips and frames)
+  at one nearest-neighbour scale on the game's ground colour, each standing on its row's
+  line with its file name under it, and prints each file's size, distinct opaque colours and,
+  with `--palette`, the share of opaque pixels off the palette. It judges nothing: a review
+  aid that the README shows under "Verify your assets", not committed with the assets by
+  default. No skill calls it yet.
+- Shades of a material (#159): `processes/setup/scripts/ramp.py make` builds `<name>-1` to
+  `<name>-N` from a base colour and the project's own numbers (steps, lightness range, hue
+  shift; no default), refuses shades whose WCAG relative luminance does not rise, and with
+  `--write` adds them to the palette file without replacing any name. `ramp.py check` fails a
+  set of `<name>-<number>` entries whose luminance does not rise or whose neighbours are under
+  the given WCAG contrast ratio. No skill calls it yet.
+- Plugin icon: `.claude-plugin/icon.png`, drawn by `tools/icon.py` with the code-drawn
+  runner and `tools/icon-palette.json`; a unit test re-draws it and compares its pixels. The
+  manifests also name the author, and the marketplace has a description.
 - Install instructions in the README, for Linux and Windows: Python 3.10+ and Pillow in a
   virtual environment of the game project, then `claude plugin marketplace add` and
   `claude plugin install tgma-art@the-game-making-agent-art`; what each
@@ -220,7 +249,10 @@ renders better. Cost: fewer tools, some manual one-off renders excluded.
 
 A setup assistant skill: it writes the project's style document and palette file (a JSON
 object of colour names to hex strings; the user's own style, no preset), checks which backends are available (agy installed or not)
-and says what each process needs, plans a coherent asset kit from the game design (each asset with its process), then
+and says what each process needs (`setup/scripts/check.py`: standard library only, it prints
+whether Python 3.10+, Pillow and agy are present, how to install what is missing on Linux or
+Windows, and which processes can run; exit 1 when Python or Pillow is missing, agy being
+optional), plans a coherent asset kit from the game design (each asset with its process), then
 produces a first asset. Cost: longer than a
 zero-config first asset; it lands after M1 (M1 proves the processes first). The skill is
 `setup` (`processes/setup/`).

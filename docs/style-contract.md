@@ -31,6 +31,86 @@ contrast, palette share, outline) and exits 1 when one fails, 2 on a usage error
 kind, invalid contract or unreadable file. Palette share is a report and never fails. It
 writes nothing. The thresholds are the constants at the top of the script.
 
+## Asset data for a game
+
+```
+python3 processes/setup/scripts/asset_data.py <contract.json> <asset.png> --kind <name> [--footprint <columns>x<rows>]
+```
+
+It writes `<asset>.json` next to the PNG, the file a game loads instead of hard-coding
+numbers for each sprite. Run it again when the image changes. An unknown kind, a malformed
+`--footprint`, a fully transparent image or an existing `<asset>.json` that is not an asset
+data file (no `image` key) gives one error line and exit 2, and nothing is written.
+
+```json
+{
+  "image": "house.png",
+  "width": 48,
+  "height": 64,
+  "anchor": [24, 62],
+  "box": [4, 10, 44, 63],
+  "footprint": { "columns": 3, "rows": 2, "unit": 16 }
+}
+```
+
+| Key | Definition |
+|---|---|
+| `image` | File name of the PNG. |
+| `width`, `height` | Size of the PNG, in pixels. |
+| `anchor` | `[x, y]` of the pixel placed on the object's map position. `x` is the middle of `box`; `y` is its lowest row for a `bottom-centre` kind, its middle for a `centre` one. A half pixel is rounded down. |
+| `box` | `[left, top, right, bottom]` of the opaque pixels (alpha 128 or more); `right` and `bottom` are just outside them. |
+| `footprint` | Only with `--footprint`: the tiles the object blocks, centred on the anchor and extending up from it, and the contract's `unit`. |
+
+For a sprite strip (`<asset>.json` already holds `frames`, as `agy-sprite` writes it), its
+keys are kept, the ones above are added, and `anchor` and `box` are measured on the first
+frame.
+
+To draw an object standing at the map position `(px, py)`, in pixels:
+
+```
+for object in sorted(objects, key=lambda o: o.py):    # lower on the map is drawn in front
+    ax, ay = object.data["anchor"]
+    draw(object.image, object.px - ax, object.py - ay)
+```
+
+It blocks the rectangle `columns * unit` wide centred on `px`, and `rows * unit` high whose
+lower edge is `py + 1`, just under the anchor's row.
+
+## Check the kit
+
+```
+python3 processes/setup/scripts/kit_check.py <contract.json> <kit.json>
+```
+
+The kit list is a JSON array with one object per asset, its `file` (a path relative to the
+list) and its `kind` (a kind name of the contract), and no other field:
+
+```json
+[
+  { "file": "hero.png", "kind": "character" },
+  { "file": "buildings/house.png", "kind": "building" }
+]
+```
+
+It prints one table row per asset it can measure: file, kind, size of the opaque box, pixels
+per game unit (height of that box divided by `heightUnits`, blank when the kind has none),
+outline share (blank when `outline.colour` is `null`) and palette share, both measured as by
+`check_asset.py`. Then come the failures:
+
+- `fail scale`: the pixels per game unit differ from `unit` by more than 10 %;
+- `fail outline`: the outline share is under half the median of the assets of the same kind
+  (skipped when `outline.colour` is `null`);
+- `fail palette`: the palette share is more than 10 points under the median of the kit.
+
+A missing or unreadable file, an unknown kind or an image with no opaque pixel is one `error`
+line and counts as a failed asset; the others are still measured. The last line gives the
+counts. It exits 1 when an asset fails, 0 otherwise, and 2 on a usage error: invalid contract
+or kit list. It writes nothing. The thresholds are the constants at the top of the script.
+
+The outline and palette checks compare the assets with each other: a kind with one asset
+cannot fail `outline`, and a fault shared by most of the kit does not show. Run
+`check_asset.py` on each asset too.
+
 ## Fields
 
 | Field | Type | Definition |

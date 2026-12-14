@@ -26,6 +26,20 @@ bullet, never another one: parallel PRs then change different lines and do not c
   nothing on an off-palette pixel.
 - Docs: the `plugin install` lines of every doc match the plugin manifests; every local
   link and image exists.
+- `redraw.py`: reports changed, unchanged, failed and skipped assets on a temporary project;
+  writes nothing with `--check` or for a `palette-only` asset with an off-palette pixel; the
+  committed `examples/` PNGs match their scripts.
+- `kit_check.py` (`setup`): passes a coherent kit; fails a building at half scale, an asset
+  without the outline of its kind and one off the palette; gives one error line for a missing
+  file or an unknown kind.
+- `asset_data.py` (`setup`): writes the data file of a character, a building with a
+  footprint and a strip, byte-identical on re-run, and writes nothing on an error.
+- `contact_sheet.py`: lays out a grid of equal cells on the ground colour, skips previews
+  and intermediate outputs, gives the same bytes for the same folder, fails on an empty one,
+  and prints size, opaque colours and palette share.
+- `tools/icon.py`: the plugin icon matches what it draws.
+- Plugin manifests: both name the author, the marketplace has a description, and no
+  `CLAUDE.md` sits at the plugin root.
 - `check.py` (`setup`): reports present, missing and too old prerequisites and which
   processes can run, from faked lookups, and runs without Pillow.
 - `ramp.py` (`setup`): builds known colours, adds them to a palette without replacing any,
@@ -38,14 +52,17 @@ bullet, never another one: parallel PRs then change different lines and do not c
 - `fetch_image.py`: copies the one image written since a given time from a fake agy folder
   and fails on none or several.
 - `sheet.py`: cuts, aligns and checks sheets drawn in the test, removes an earlier run's
-  files and anchors a frame with an empty top third.
+  files and anchors a frame with an empty top third; writes a `<name>-strip.json` that
+  matches the strip, byte-identical on re-run.
 - `pose.py`: one walking figure per cell on a shared baseline, in proportions that follow
   its height in heads, byte-identical on re-run; front and back views and side-view arms
   are drawn (front and back refuse other than 4 frames).
 - `tiles.py` (`agy-tiles`, no agy call): cuts a generated grid into tiles; a gradient
   square fails its seam score before and passes after but still fails on evenness; a
   brightness ramp passes the seam score but fails on evenness; bad arguments are refused
-  before anything is written; a too-small cell fails.
+  before anything is written; a too-small cell fails. `tiles.py check` passes a
+  checkerboard tile, fails a hard edge, writes sharp 3x3 previews without changing the tiles,
+  and refuses a tile that is not square or not readable with exit 2 and nothing written.
 - `contract.py`: accepts the fixture contract with one line per kind, and reports a missing
   field (every one but `heightUnits`), a wrong value, an unknown field, a palette not in the
   setup form and a file that is not a JSON object, each as one line starting with its field
@@ -68,13 +85,15 @@ test or CI job calls agy.
 
 ## Image outputs in unit tests
 
-No unit test compares against a committed PNG (one exception below). A test renders its fixture into a temporary
-folder and compares the SHA-256 of the raw pixels (`image.tobytes()`, plus size and mode)
-with a hash kept as text in the repository. A missing reference fails the test: a test never
-skips. Every script takes an explicit seed when it uses randomness.
+No unit test compares against a committed PNG (two exceptions below). A test renders its
+fixture into a temporary folder and compares the SHA-256 of the raw pixels (`image.tobytes()`,
+plus size and mode) with a hash kept as text in the repository. A missing reference fails the
+test: a test never skips. Every script takes an explicit seed when it uses randomness.
 
-The exception is `tests/test_icon.py`: the plugin icon (`.claude-plugin/icon.png`) is the
-file under test, so its pixels are compared with what `tools/icon.py` draws.
+The exceptions are `tests/test_icon.py` (the plugin icon, `.claude-plugin/icon.png`, is the
+file under test, so its pixels are compared with what `tools/icon.py` draws) and
+`redraw.py --check` on `examples/`, which fails when an example no longer matches its script
+(pixels, not bytes).
 
 The functional run is not a unit test: it compares pixels with the images committed in
 `tests/functional/project/`.
