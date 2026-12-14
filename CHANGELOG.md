@@ -12,6 +12,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `agy-sprite` sprite sheets: the frames of an animation are cut, aligned on their feet, checked and shown in previews; this needs Pillow
 - `agy-sprite` gives agy a free pose guide for a 4-frame side-view walk facing right; the guide script can also draw front and back walks, and arms in the side view
 - `draw.py --palette-only` refuses to write an image that has a colour outside your palette
+- `tiles.py check` tells whether any finished square tile, pixel art included, repeats without a visible seam or uneven brightness, and writes its 3x3 preview
 
 ### Changed
 - The plugin is named `tgma-art` again, and its skills are `/tgma-art:<process>`: if you installed it as `the-game-making-agent-art`, uninstall it, then run the README's install commands

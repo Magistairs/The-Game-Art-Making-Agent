@@ -1,0 +1,148 @@
+"""Checks an asset kit plan and prints its next entry. It only reads.
+
+Usage: python plan.py check <plan.md>
+       python plan.py next <plan.md>
+
+check prints one line per fault and exits 1 when there is one. next prints the first entry
+whose Done is "no", or "all done"; it exits 1 on a row it cannot trust before that entry.
+Both exit 2 when the plan or (check) its palette cannot be read.
+"""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+HEADER = ["Done", "Name", "Kind", "Size", "Process", "Colours", "Description"]
+# Kind of an entry -> its name in the assetKinds of a process declaration.
+KINDS = {"sprite": "sprites", "icon": "icons", "UI": "ui", "effect": "effects",
+         "background": "backgrounds"}
+PROCESSES = Path(__file__).resolve().parents[2]
+
+
+def cells(line):
+    line = line.strip().removeprefix("|")
+    if line.endswith("|") and not line.endswith("\\|"):
+        line = line[:-1]
+    return [cell.strip().replace("\\|", "|") for cell in re.split(r"(?<!\\)\|", line)]
+
+
+def is_separator(line):
+    return all(re.fullmatch(r":?-+:?", cell) for cell in cells(line))
+
+
+def table(text):
+    """The rows under the header row, each a list of cells."""
+    lines = text.splitlines()
+    start = next((i for i, line in enumerate(lines) if cells(line) == HEADER), None)
+    if start is None:
+        raise ValueError("no table with the header: | " + " | ".join(HEADER) + " |")
+    rows, blank = [], False
+    for line, following in zip(lines[start + 1:], lines[start + 2:] + [""]):
+        # A blank line left between two rows by a hand edit must not hide the rows after it.
+        if not line.strip():
+            blank = True
+            continue
+        # After a blank line, a header followed by its separator starts another table.
+        if "|" not in line or (blank and (not line.lstrip().startswith("|")
+                                          or is_separator(following))):
+            break
+        blank = False
+        if rows or not is_separator(line):
+            rows.append(cells(line))
+    return rows
+
+
+def row_name(row, number):
+    return row[1] if len(row) > 1 and row[1] else f"row {number}"
+
+
+def shape_faults(row):
+    """The faults that make the cells of a row unsafe to read."""
+    if len(row) != len(HEADER):
+        return [f"{len(row)} cells instead of {len(HEADER)} cells"]
+    faults = []
+    if row[0] not in ("yes", "no"):
+        faults.append(f"Done is '{row[0]}', not yes or no")
+    if not row[1]:
+        faults.append("Name is empty")
+    return faults
+
+
+def row_faults(row, palette, processes):
+    faults = shape_faults(row)
+    if len(row) != len(HEADER):
+        return faults
+    _, _, kind, size, process, colours, _ = row
+    if kind not in KINDS:
+        faults.append(f"kind '{kind}' is not one of {', '.join(KINDS)}")
+    if not re.fullmatch(r"[1-9][0-9]*x[1-9][0-9]*", size):
+        faults.append(f"size '{size}' is not <width>x<height> with two positive integers")
+    if process != "none":
+        if process not in processes:
+            faults.append(f"unknown process '{process}'")
+        elif kind in KINDS and KINDS[kind] not in processes[process]:
+            faults.append(f"process '{process}' does not make {KINDS[kind]}")
+    for colour in filter(None, (name.strip() for name in colours.split(","))):
+        if colour not in palette:
+            faults.append(f"colour '{colour}' is not in the palette file")
+    return faults
+
+
+def check(plan, text):
+    found = re.search(r"Palette:[ \t]*(.+)", text)
+    if not found:
+        raise ValueError("no 'Palette: <path>' line")
+    path = plan.parent / found[1].strip().rstrip(".").strip("`")
+    palette = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(palette, dict):
+        raise ValueError(f"{path}: not a JSON object of colour names")
+    processes = {}
+    for declaration in PROCESSES.glob("*/process.json"):
+        data = json.loads(declaration.read_text(encoding="utf-8"))
+        processes[data["id"]] = data["assetKinds"]
+    names, status = set(), 0
+    for number, row in enumerate(table(text), 1):
+        name = row_name(row, number)
+        faults = row_faults(row, palette, processes)
+        if name in names:
+            faults.append("two rows have the same name")
+        names.add(name)
+        for fault in faults:
+            print(f"{name}: {fault}")
+            status = 1
+    return status
+
+
+def next_entry(text):
+    for number, row in enumerate(table(text), 1):
+        faults = shape_faults(row)
+        if faults:
+            print(f"{row_name(row, number)}: {faults[0]}; fix the plan (plan.py check)")
+            return 1
+        if row[0] == "no":
+            for key, value in zip(HEADER[1:], row[1:]):
+                print(f"{key.lower()}: {value}")
+            return 0
+    print("all done")
+    return 0
+
+
+def main(command, plan):
+    plan = Path(plan)
+    try:
+        text = plan.read_text(encoding="utf-8-sig")
+        return check(plan, text) if command == "check" else next_entry(text)
+    except (OSError, ValueError) as error:
+        print(f"cannot read: {error}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    # A description may hold characters the Windows console encoding lacks.
+    sys.stdout.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("command", choices=["check", "next"])
+    parser.add_argument("plan")
+    arguments = parser.parse_args()
+    sys.exit(main(arguments.command, arguments.plan))
