@@ -20,10 +20,13 @@ test or CI job calls agy.
 
 ## Image outputs in unit tests
 
-No test compares against a committed PNG. A test renders its fixture into a temporary
+No unit test compares against a committed PNG (one exception below). A test renders its fixture into a temporary
 folder and compares the SHA-256 of the raw pixels (`image.tobytes()`, plus size and mode)
 with a hash kept as text in the repository. A missing reference fails the test: a test never
 skips. Every script takes an explicit seed when it uses randomness.
+
+The exception is `tests/test_icon.py`: the plugin icon (`.claude-plugin/icon.png`) is the
+file under test, so its pixels are compared with what `tools/icon.py` draws.
 
 The functional run is not a unit test: it compares pixels with the images committed in
 `tests/functional/project/`.
