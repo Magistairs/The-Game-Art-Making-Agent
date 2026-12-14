@@ -144,7 +144,9 @@ under First use):
   `draw(palette, frame)` is an animation: `draw.py` writes the strip, its frame data
   (`<output>.json`, the keys of `agy-sprite`'s) and on request a looping GIF on a `--ground`
   colour, and writes nothing when a frame has another size, is empty (the last one may be) or,
-  with `GROUNDED`, moves its lowest opaque row. A script that defines `VARIANTS` (axis names to
+  with `GROUNDED`, moves its lowest opaque row, or when `setup`'s `scripts/check_frames.py`
+  finds a hole, a detached island or a size jump (that script also checks any other strip,
+  off-palette colours included). A script that defines `VARIANTS` (axis names to
   lists of values) is drawn once per combination into one sheet, one row each, with `rows`
   (variant and `y`) in the data file; `--only <axis>=<value>` limits the preview to some rows.
   `scripts/redraw.py <project folder> [--check]`
@@ -262,6 +264,11 @@ under First use):
   the outline and the dithering, and the `code-drawn` skill teaches shading, pixel clusters,
   outlines, sprites built from shapes and ground tiles without a visible repeat.
   `examples/pixel-meadow/` shows a 32x32 character and ground tile of an invented project.
+- Lit variants (#267): `processes/setup/scripts/light.py` moves every pixel of a PNG along its
+  ramp: `--shift N` steps up or down, `--light x,y,radius` one step up inside the circle and one
+  down outside with an ordered dither at the edge (both add up), `--emissive` ramps never
+  darker. A colour in no ramp stays; an image with an off-palette pixel is refused (exit 1,
+  nothing written). The `setup` skill mentions it.
 - Plugin icon: `.claude-plugin/icon.png`, drawn by `tools/icon.py` with the code-drawn
   runner and `tools/icon-palette.json`; a unit test re-draws it and compares its pixels. The
   manifests also name the author, and the marketplace has a description.

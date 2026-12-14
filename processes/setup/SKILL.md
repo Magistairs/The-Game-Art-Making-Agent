@@ -194,3 +194,8 @@ style document, the palette file and the style contract if they are not committe
 
 Make only this asset. The user asks for the others one at a time: make each the same way, as
 step 6 does for the entry they name.
+
+## Lit variants
+
+For a night variant of a pixel-art asset: `python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/light.py" <in.png> <palette.json> <out.png> --shift -1`
+(on Windows, `python`; `--light x,y,radius` adds a torch: one step up inside, one down outside; `--emissive <ramp names>` for flames).
