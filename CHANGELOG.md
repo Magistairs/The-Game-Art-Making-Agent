@@ -14,6 +14,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `draw.py --palette-only` refuses to write an image that has a colour outside your palette
 - `tiles.py check` tells whether any finished square tile, pixel art included, repeats without a visible seam or uneven brightness, and writes its 3x3 preview
 - `agy-tiles` `transitions.py` builds the 16 transition tiles between two ground tiles, pixel art included, with a JSON file for your game and a preview map
+- `check_asset.py` checks a finished PNG against your style contract: size, placement, contrast with the ground, outline and palette share
 
 ### Changed
 - The plugin is named `tgma-art` again, and its skills are `/tgma-art:<process>`: if you installed it as `the-game-making-agent-art`, uninstall it, then run the README's install commands
