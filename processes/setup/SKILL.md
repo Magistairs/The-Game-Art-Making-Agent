@@ -122,7 +122,7 @@ change it. Show the content, then write after they agree.
 Take the first entry of the plan. If it is already done, or its process is `none` or cannot
 run now, say so, commit as at the end of this step and stop.
 
-Call its process's skill, `the-game-making-agent-art:<process id>`, and follow it to the
+Call its process's skill, `tgma-art:<process id>`, and follow it to the
 end, with the entry's name, size, colours and description. When the asset is made and
 committed as that skill says, set `Done` to `yes` for this entry and change nothing else in
 the plan. If the process stops without an asset, leave `no` and report why; do not switch to
