@@ -7,7 +7,8 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## Unreleased
 
 ### Added
-- With a style contract, `code-drawn` and `agy-sprite` run `check_asset.py` on each new still asset and commit it only when the check passes; animation strips are not checked yet
+- `check_frames.py` checks every frame of an animation strip for holes, detached pixels, off-palette colours and size jumps. `code-drawn` now writes no animation with a hole, detached pixels or a size jump; a script sets `HOLE_PIXELS`, `ISLAND_SIZE` or `MAX_JUMP` for an effect
+- With a style contract, `code-drawn` and `agy-sprite` run `check_asset.py` on each new still asset and commit it only when the check passes; `check_asset.py` does not check animation strips yet
 - With a style contract, `agy-sprite` turns agy's image of a still sprite into a PNG at the size of its kind, and keeps agy's image next to it as `<name>.agy.png` or `.jpg`; this needs Pillow
 
 ## v0.2.1 (2026-12-14)
