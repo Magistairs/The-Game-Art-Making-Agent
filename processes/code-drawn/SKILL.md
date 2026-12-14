@@ -218,6 +218,19 @@ A looping GIF to watch, on the ground colour of the style document (do not commi
 python3 "${CLAUDE_PLUGIN_ROOT}/processes/code-drawn/scripts/draw.py" <script.py> <palette.json> <output.png> --preview <temporary>.gif --ground "#rrggbb"
 ```
 
+### Review the motion
+
+Once `draw.py` exits 0 (the frame checks pass), render the review sheet and look at it (`python`
+on Windows; do not commit it):
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/motion_sheet.py" <output.png> <output.json> <temporary>.png --ground "#rrggbb" [--track x,y]
+```
+
+Answer each item of the [motion checklist](motion-checklist.md) in your report. Fix the script,
+draw and render again until each item holds; report any item that still does not hold, and why.
+An animation is not done before that.
+
 ## Variants
 
 A script that defines `VARIANTS`, axis names to lists of values, draws every version of an
