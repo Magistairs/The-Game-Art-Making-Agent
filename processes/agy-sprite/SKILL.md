@@ -162,8 +162,9 @@ python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/sheet.py" <asset fol
 `--height` is the character's height in the game and `--ground` a ground colour of the
 project's palette. Keep `--walk` for a 4-frame walk cycle only. The script keeps the alpha
 of a transparent PNG or keys out flat magenta, cuts the frames on empty columns, aligns them
-(same scale, feet on one baseline) and writes `<name>-frame1.png`..., `<name>-strip.png` and
-previews at x1 and x2 (`.gif` and `.png`). It prints one line per check and exits with 1 when
+(same scale, feet on one baseline) and writes `<name>-frame1.png`..., `<name>-strip.png`,
+`<name>-strip.json` and previews at x1 and x2 (`.gif` and `.png`). The game reads
+`<name>-strip.json` instead of hard-coding the frame count and size. It prints one line per check and exits with 1 when
 one fails. It does not change the sheet.
 
 Keying takes purple and pink close to the silhouette for background colour, and no check

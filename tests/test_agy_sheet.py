@@ -1,5 +1,6 @@
 import importlib.util
 import io
+import json
 import subprocess
 import sys
 import tempfile
@@ -114,6 +115,19 @@ class TestAgySheet(unittest.TestCase):
                 self.assertEqual(strip.size, (4 * width, height))
                 self.assertEqual(strip.getpixel((0, 0)), GROUND)
 
+    def test_strip_data_matches_the_strip_and_is_reproducible(self):
+        runs = []
+        for _ in range(2):
+            self.run_sheet(GOOD)
+            runs.append((self.out / "walk-strip.json").read_bytes())
+        self.assertEqual(*runs)
+        with Image.open(self.out / "walk-strip.png") as strip:
+            width, height = strip.size
+        expected = {"image": "walk-strip.png", "frames": 4, "frameWidth": width // 4,
+                    "frameHeight": height, "frameMs": 150}
+        self.assertEqual(width % 4, 0)
+        self.assertEqual(runs[0], (json.dumps(expected, indent=2) + "\n").encode())
+
     def test_three_frames_fail(self):
         self.assert_fails(self.run_sheet(GOOD[:3]), "frames: found 3, asked 4")
         self.assertFalse(self.out.exists())
@@ -126,7 +140,7 @@ class TestAgySheet(unittest.TestCase):
         sheet(self.folder / "walk.png", [GOOD[0]] * 6)
         self.run_script(self.folder / "walk.png", "--frames", "6")
         self.run_sheet(GOOD)
-        own = {"walk-" + end for end in ("strip.png", "x1.png", "x2.png", "x1.gif", "x2.gif")}
+        own = {"walk-" + end for end in ("strip.png", "strip.json", "x1.png", "x2.png", "x1.gif", "x2.gif")}
         own |= {"walk-frame{}.png".format(i) for i in range(1, 5)}
         self.assertEqual({path.name for path in self.out.iterdir()}, own | others)
         self.assert_fails(self.run_sheet(GOOD[:3]), "frames: found 3, asked 4")
