@@ -279,7 +279,11 @@ under First use):
   shift; no default), refuses shades whose WCAG relative luminance does not rise, and with
   `--write` adds them to the palette file without replacing any name. `ramp.py check` fails a
   set of `<name>-<number>` entries whose luminance does not rise or whose neighbours are under
-  the given WCAG contrast ratio. No skill calls it yet.
+  the given WCAG contrast ratio. `setup` calls `make` for a pixel-art project (#160).
+- Pixel-art craft (#160): `setup` asks in open questions for the shades per material, the light,
+  the outline and the dithering, and the `code-drawn` skill teaches shading, pixel clusters,
+  outlines, sprites built from shapes and ground tiles without a visible repeat.
+  `examples/pixel-meadow/` shows a 32x32 character and ground tile of an invented project.
 - Lit variants (#267): `processes/setup/scripts/light.py` moves every pixel of a PNG along its
   ramp: `--shift N` steps up or down, `--light x,y,radius` one step up inside the circle and one
   down outside with an ordered dither at the edge (both add up), `--emissive` ramps never
