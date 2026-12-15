@@ -214,12 +214,29 @@ what you see and the change to the prompt you propose.
 When the script cannot judge well (for example a jump that changes the height), say so and
 let the user accept the sheet; do not edit the script or the frames to pass.
 
-When every check passes, look at the GIF previews. agy often draws a two-pose walk that
-passes `feet` (frame 3 with the legs of 1, frame 4 with those of 2; with a pose guide, it
-may ignore which leg is blue): if so, report it as a failed check, let the user accept or
-reject the sheet (commit it only if accepted), and propose no rewording, pose guide or
-frame reference (three runs failed). Otherwise commit the sheet, its prompt, the pose guide
-if there is one and the `<asset folder>/<name>/` folder.
+**Review the motion.** Once every check of `sheet.py` passes, render the review sheet from the
+strip and look at it (`python` on Windows; do not commit it):
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/motion_sheet.py" <asset folder>/<name>-strip.png <asset folder>/<name>-strip.json <temporary>.png --ground "#rrggbb"
+```
+
+Answer each item of the [motion checklist](../code-drawn/motion-checklist.md) in your report,
+naming the item and the frames. The strip is at the sheet's scale, not the game's: answer
+"Silhouette readable at 1x" from `<asset folder>/<name>-x1.png`, which is at game size.
+
+An item that does not hold is reported as a failed check. Let the user accept or reject the
+sheet (commit it only if accepted; with no user to answer, commit nothing). Never edit a
+frame, and never run agy again for it unless the user asks. The frame checks of
+`check_frames.py` do not apply: an anti-aliased image cannot pass them.
+
+One case is a two-pose walk. agy often draws one that passes `feet` (frame 3 with the legs of 1,
+frame 4 with those of 2; with a pose guide, it may ignore which leg is blue). It is an item that
+does not hold, with this addition: propose no rewording, pose guide or frame reference (three
+runs failed).
+
+When every item holds, commit the sheet, its prompt, the pose guide if there is one and the
+`<asset folder>/<name>/` folder.
 
 ## Redo an asset in the same style
 
