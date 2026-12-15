@@ -109,7 +109,10 @@ outline share (blank when `outline.colour` is `null`) and palette share, both me
 - `fail scale`: the pixels per game unit differ from `unit` by more than 10 %;
 - `fail outline`: the outline share is under half the median of the assets of the same kind
   (skipped when `outline.colour` is `null`);
-- `fail palette`: the palette share is more than 10 points under the median of the kit.
+- `fail palette`: the palette share is more than 10 points under the median of the kit;
+- `fail <check>`: any check of `check_asset.py` that applies to the asset (`size`, `alpha`,
+  `anchor`, `margin`, `contrast`, `outline`, and `opaque` for a ground tile), with its thresholds.
+  A passed check prints nothing.
 
 A missing or unreadable file, an unknown kind or an image with no opaque pixel is one `error`
 line and counts as a failed asset; the others are still measured. The last line gives the
@@ -117,12 +120,16 @@ counts. It exits 1 when an asset fails, 0 otherwise, and 2 on a usage error: inv
 or kit list. It writes nothing. The thresholds are the constants at the top of the script.
 
 An animation sheet (see above) gives one table row per row, named `file (row)`, measured on
-the first frame of the row and failed by name; it counts as one asset in the last line. Data
+the first frame of the row and failed by name; it counts as one asset in the last line. The
+`check_asset.py` checks run frame by frame, and a `fail` line names the row and frame. Data
 that does not match the image is an `error` line.
 
+An asset with several failures is one failed asset in the last line. The `outline` of
+`check_asset.py` and the `outline` above can both fail for one fault: both lines are true.
+
 The outline and palette checks compare the assets with each other: a kind with one asset
-cannot fail `outline`, and a fault shared by most of the kit does not show. Run
-`check_asset.py` on each asset too.
+cannot fail `outline` against its kind, and a fault shared by most of the kit does not show
+there; the `check_asset.py` checks do not depend on the other assets.
 
 ## Mock-up of a game screen
 
