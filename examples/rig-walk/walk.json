@@ -1,0 +1,7 @@
+{
+  "image": "walk.png",
+  "frames": 6,
+  "frameWidth": 32,
+  "frameHeight": 38,
+  "frameMs": 120
+}
