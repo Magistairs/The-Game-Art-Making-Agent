@@ -11,10 +11,14 @@ GIF preview is not written here, but by draw.py --preview.
 
 A script that defines draw() without that line is listed as skipped and is never run.
 --check writes nothing and fails when an asset would change.
+After the drawings, each transition set (a <name>-transitions.json with a "recipe", made by
+transitions.py) is built again from its two ground tiles, as they are after this run, and
+reports like a drawing. It writes no preview map. A set without a recipe is listed as skipped.
 """
 import argparse
 import ast
 import io
+import json
 import os
 import re
 import shlex
@@ -25,19 +29,25 @@ from PIL import Image
 
 import draw
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "transition-tiles" / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "agy-tiles" / "scripts"))
+import transitions
+from tiles import plain_name, square_tile
+
 DEPENDENCY_FOLDERS = {"node_modules", "vendor"}  # third-party code: never run
 KEYS = {"palette", "output", "preview", "scale"}
 FORMAT = "draw: palette=<path> output=<path> [preview=<path>] [scale=N] [palette-only]"
 
 
-def python_files(project):
-    """The project's .py files, without hidden folders, dependency folders and virtual environments."""
+def python_files(project, suffix=".py"):
+    """The project's files of this suffix, without hidden folders, dependency folders and
+    virtual environments."""
     for folder, folders, files in os.walk(project):
         folders[:] = sorted(name for name in folders if not name.startswith(".")
                             and name not in DEPENDENCY_FOLDERS
                             and not Path(folder, name, "pyvenv.cfg").exists())
         for name in sorted(files):
-            if name.endswith(".py"):
+            if name.endswith(suffix):
                 yield Path(folder, name)
 
 
@@ -95,8 +105,9 @@ def update_text(text, path, check):
     return not same
 
 
-def redraw(project, script, line, check):
-    """Draws one asset: (changed or unchanged, its output path)."""
+def redraw(project, script, line, check, drawn):
+    """Draws one asset: (changed or unchanged, its output path). Keeps the image in `drawn`, by
+    resolved output path, so that a transition set sees the tile even when --check writes none."""
     values = parse(line)
     scale = draw.positive(values.get("scale", "8"))
     image, rows, frame_ms, checks, limits = draw.render(script, project / values["palette"])
@@ -114,6 +125,7 @@ def redraw(project, script, line, check):
                 total, "pixel" if total == 1 else "pixels", bytes(rgb).hex(), x, y))
     output = project / values["output"]
     changed = update(image, output, check)
+    drawn[output.resolve()] = image.convert("RGBA")
     if frame_ms is not None:
         text = draw.frame_data(output, rows, frame_ms, limits)
         changed |= update_text(text, output.with_suffix(".json"), check)
@@ -122,8 +134,47 @@ def redraw(project, script, line, check):
     return "changed" if changed else "unchanged", values["output"]
 
 
+def reason_of(error):
+    # A DrawError already reads as draw.py's own one-line message.
+    reason = str(error) if isinstance(error, draw.DrawError) else "{}: {}".format(type(error).__name__, error)
+    return " ".join(reason.split())
+
+
+def tile_of(path, drawn):
+    """The RGBA ground tile at this path: the one drawn in this run, else the file's."""
+    if path.resolve() in drawn:
+        tile = drawn[path.resolve()]
+        if tile.width != tile.height or tile.width < 2:
+            raise ValueError("not square, or under 2 pixels: {!r} is {}x{}".format(
+                str(path), tile.width, tile.height))
+        return tile
+    return square_tile(path, "RGBA")
+
+
+def rebuild(path, data, check, drawn):
+    """Builds a transition set again from its recipe: changed or unchanged. Only the plugin's own
+    transitions code runs, on the paths of the recipe."""
+    recipe = data["recipe"]
+    if not (isinstance(recipe, dict) and isinstance(recipe.get("lower"), str)
+            and isinstance(recipe.get("upper"), str) and type(recipe.get("seed")) is int
+            and isinstance(recipe.get("pixelArt"), bool)):
+        raise ValueError("unusable recipe, rebuild the set with transitions.py")
+    name = data["image"]
+    if not (isinstance(name, str) and plain_name(name) and name.endswith(".png")):
+        raise ValueError("unusable image name {!r}".format(name))
+    lower, upper = (tile_of(path.parent / recipe[key], drawn) for key in ("lower", "upper"))
+    if lower.size != upper.size:
+        raise ValueError("tiles of different sizes: {}x{} and {}x{}".format(*lower.size, *upper.size))
+    sheet, _ = transitions.make(lower, upper, recipe["pixelArt"], recipe["seed"])
+    text = transitions.set_json(name, lower.width, recipe)
+    changed = update(sheet, path.parent / name, check)
+    changed |= update_text(text, path, check)
+    return "changed" if changed else "unchanged"
+
+
 def main(project, check=False):
     count = dict.fromkeys(("changed", "unchanged", "failed", "skipped"), 0)
+    drawn = {}
     for script in python_files(project):
         name = script.relative_to(project).as_posix()
         try:
@@ -135,12 +186,29 @@ def main(project, check=False):
             elif len(lines) > 1:
                 raise ValueError("more than one draw: line")
             else:
-                status, text = redraw(project, script, lines[0], check)
+                status, text = redraw(project, script, lines[0], check, drawn)
         except (Exception, SystemExit) as error:  # one broken script must not stop the batch
-            # A DrawError already reads as draw.py's own one-line message.
-            reason = str(error) if isinstance(error, draw.DrawError) else "{}: {}".format(type(error).__name__, error)
-            reason = " ".join(reason.split())
-            status, text = "failed", "{}: {}".format(name, reason)
+            status, text = "failed", "{}: {}".format(name, reason_of(error))
+        count[status] += 1
+        print(status, text, flush=True)
+    # The transition sets come after the drawings, so that they see the new tiles.
+    for path in python_files(project, ".json"):
+        name = path.relative_to(project).as_posix()
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue  # not JSON, so not a set
+        if not (isinstance(data, dict) and "cornerBits" in data and "image" in data):
+            continue  # not a transition set
+        try:
+            if "recipe" not in data:
+                status = "skipped"
+                text = ("{}: no recipe, build the set again with transitions.py to add one "
+                        "(see the transition-tiles skill)".format(name))
+            else:
+                status, text = rebuild(path, data, check, drawn), name
+        except (Exception, SystemExit) as error:
+            status, text = "failed", "{}: {}".format(name, reason_of(error))
         count[status] += 1
         print(status, text, flush=True)
     print(", ".join("{} {}".format(number, status) for status, number in count.items()))

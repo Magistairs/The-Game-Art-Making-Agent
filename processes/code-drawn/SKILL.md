@@ -382,3 +382,11 @@ line has `palette-only` and whose image has an off-palette pixel is `failed`, an
 nor its `preview` is written. For an animation it rewrites the strip and its `.json`, and a
 failed frame check is `failed` too; it writes no GIF (a `preview=<file>.gif` is `failed`): use
 `draw.py --preview`.
+
+The batch also covers the [transition sets](../transition-tiles/SKILL.md): after the drawings,
+it builds again each `*-transitions.json` that holds a `recipe` from its two tiles as they are
+after the run, and prints `changed`, `unchanged` or `failed` for it like a drawing (a missing or
+unusable tile is one `failed` line). It writes no preview map. A set without a recipe is
+`skipped`: build it again with `transitions.py` to add one. `--check` exits 1 when a set no
+longer matches its tiles, on disk or as the batch would redraw them. Commit the batch command
+with the project (for instance in its README), as the place of the set's own command.
