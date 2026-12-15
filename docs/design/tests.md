@@ -138,9 +138,9 @@ An image a doc shows (the README examples) is committed with its script and pale
 an agy example, with its prompt file: `tests/test_plugin.py` fails on a local link or image
 that does not exist, and on a `plugin install` line that does not match the manifests.
 Unattended runs rebuild the
-`examples/<name>/` assets declared in a `render.json` with `./tools/render-examples.ps1`. They
-cannot render any other committed image, the plugin icon included: a ticket that adds or
-changes one is done in an interactive session, or split so that its runner part commits no
-rendered image. The plugin icon cannot be split:
-`tests/test_icon.py` fails as soon as `tools/icon.py` or its palette no longer matches the PNG,
-so an icon change is done with its new PNG in an interactive session.
+`examples/<name>/` assets declared in a `render.json` with `./tools/render-examples.ps1`: a new
+code-drawn example comes with its `render.json`, so the run that adds it commits its images.
+They cannot render any other committed image: a ticket that adds or changes one is done in an
+interactive session, or split so that its runner part commits no rendered image. Two cannot be
+split, as a test fails once the script or palette no longer matches the PNG: the plugin icon
+(`tools/icon.py`) and `examples/pixel-meadow/`, whose scene only `meadow.py` itself writes.
