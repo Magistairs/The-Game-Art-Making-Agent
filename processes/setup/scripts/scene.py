@@ -31,8 +31,12 @@ def read_scene(path):
         raise UsageError(f"{path}: the scene must be an object with tiles, map and objects")
     tiles, rows, objects = scene["tiles"], scene["map"], scene["objects"]
     if not isinstance(tiles, dict) or not all(
-            len(key) == 1 and isinstance(value, str) for key, value in tiles.items()):
-        raise UsageError("tiles: must be an object of one character to a PNG path")
+            len(key) == 1 and (isinstance(value, str) or (
+                isinstance(value, dict) and set(value) == {"file", "tile"}
+                and isinstance(value["file"], str) and type(value["tile"]) is int))
+            for key, value in tiles.items()):
+        raise UsageError('tiles: must be an object of one character to a PNG path or to '
+                         '{"file": a PNG path, "tile": a number}')
     if not (isinstance(rows, list) and rows and all(isinstance(row, str) and row for row in rows)):
         raise UsageError("map: must be a list of strings, none of them empty")
     for number, row in enumerate(rows):
@@ -55,8 +59,24 @@ def read_scene(path):
     return tiles, rows, objects
 
 
-def read_tile(path, unit):
+def read_tile(folder, entry, unit):
+    """The unit x unit image of a tile: a whole PNG, or one tile of a sheet."""
+    path = folder / (entry if isinstance(entry, str) else entry["file"])
     image = check_asset.read_asset(path)
+    if not isinstance(entry, str):
+        data_path = path.with_suffix(".json")
+        data = check_asset.read_json(data_path, "the sheet's data file")
+        side, columns = (data.get(key) if isinstance(data, dict) else None
+                         for key in ("tileSize", "columns"))
+        if not (type(side) is int and type(columns) is int and side > 0 and columns > 0):
+            raise UsageError(f"{data_path}: tileSize and columns must be whole numbers above 0")
+        count = columns * (image.height // side)
+        number = entry["tile"]
+        if columns * side > image.width or not 0 <= number < count:
+            raise UsageError(f"{path}: tile {number} is outside the sheet, which has "
+                             f"{count} tiles (0 to {count - 1})")
+        row, column = divmod(number, columns)
+        image = image.crop((column * side, row * side, (column + 1) * side, (row + 1) * side))
     if image.size != (unit, unit):
         raise UsageError(f"{path}: the tile is {image.width}x{image.height}, the contract's "
                          f"unit needs {unit}x{unit}")
@@ -86,7 +106,7 @@ def build(contract, scene_path):
     """The picture at scale 1 and one report line per object."""
     tiles, rows, objects = read_scene(scene_path)
     folder, unit = scene_path.parent, contract["unit"]
-    images = {key: read_tile(folder / file, unit) for key, file in tiles.items()}
+    images = {key: read_tile(folder, entry, unit) for key, entry in tiles.items()}
     placed, lines = [], []
     for entry in objects:
         anchor_rule = check_asset.kind_of(contract, entry["kind"])["anchor"]
