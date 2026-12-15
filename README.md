@@ -193,6 +193,12 @@ Re-draw the pixel potion and its preview from `examples/pixel-potion/`:
 python ../../processes/code-drawn/scripts/draw.py pixel-potion.py palette.json pixel-potion.png --preview pixel-potion-preview.png
 ```
 
+A richer pixel-art example, a 32x32 character and ground tile built from shapes with shades of
+each material, is in `examples/pixel-meadow/`: [style document](examples/pixel-meadow/style.md),
+[script](examples/pixel-meadow/meadow.py), [palette](examples/pixel-meadow/palette.json). Run
+`python meadow.py` there to draw its PNG files, one of them a mock-up of the character on a
+repeated ground (`meadow-scene.png`).
+
 Made with agy (the agy-sprite process), on 2026-12-13, for two games. An agy run is not
 replayable to the pixel: a new run of the same prompt gives the same style, not the same image.
 

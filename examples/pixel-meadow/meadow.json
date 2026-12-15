@@ -1,0 +1,21 @@
+{
+  "image": "meadow.png",
+  "frames": 1,
+  "frameWidth": 32,
+  "frameHeight": 32,
+  "frameMs": 100,
+  "rows": [
+    {
+      "variant": {
+        "asset": "sailor"
+      },
+      "y": 0
+    },
+    {
+      "variant": {
+        "asset": "grass"
+      },
+      "y": 32
+    }
+  ]
+}

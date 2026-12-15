@@ -1,4 +1,6 @@
 import json
+import runpy
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -181,12 +183,38 @@ class TestRedraw(unittest.TestCase):
             self.assertFalse((self.art / "dot.gif").exists())
 
     def test_examples_match_their_scripts(self):
-        self.assert_run(redraw(ROOT / "examples", "--check"), 0,
+        examples = self.project / "examples"
+        shutil.copytree(ROOT / "examples", examples, ignore=shutil.ignore_patterns("__pycache__"))
+        meadow = examples / "pixel-meadow"
+
+        def pictures():
+            found = {}
+            for path in meadow.glob("*.png"):
+                with Image.open(path) as image:
+                    found[path.name] = (image.size, image.convert("RGBA").tobytes())
+            return found
+
+        # Its PNG files, the scene included, come from running the script: the committed ones
+        # must be there, all three, and be what it draws.
+        committed = pictures()
+        self.assertEqual(sorted(committed), ["meadow-preview.png", "meadow-scene.png", "meadow.png"])
+        subprocess.run([sys.executable, str(meadow / "meadow.py")], check=True)
+        self.assertEqual(committed, pictures())
+        self.assert_run(redraw(examples, "--check"), 0,
                         "unchanged courier/courier-walk.png",
                         "unchanged explosion/explosion.png",
+                        "unchanged pixel-meadow/meadow.png",
                         "unchanged pixel-potion/pixel-potion.png",
                         "unchanged potion/potion.png",
-                        "0 changed, 4 unchanged, 0 failed, 0 skipped")
+                        "0 changed, 5 unchanged, 0 failed, 0 skipped")
+        # The ground tile of the meadow passes the check of tiles.py.
+        script = runpy.run_path(str(meadow / "meadow.py"))
+        palette = json.loads((meadow / "palette.json").read_text(encoding="utf-8"))
+        script["grass"](palette).save(self.project / "grass.png")
+        checked = subprocess.run(
+            [sys.executable, str(ROOT / "processes" / "agy-tiles" / "scripts" / "tiles.py"),
+             "check", str(self.project / "grass.png")], capture_output=True, text=True)
+        self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
 
 
 if __name__ == "__main__":
