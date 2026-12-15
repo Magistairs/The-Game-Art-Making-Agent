@@ -7,6 +7,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## Unreleased
 
 ### Added
+- `examples/kit/`: a small kit drawn only by code, a straw-hat sailor walking in four directions, two buildings of different sizes, two ground tiles with their transition set, a style document, a palette and a contract, with a scene built from them and the commands that draw and check it all
 - New `rig` process: `rig.py` poses a drawn character cut into rigid parts, with two-bone limbs that reach a target point, into an animation strip that passes the frame checks; for characters seen from one side
 - `code-drawn` pixel art now covers shading from one light, clean pixel clusters, outlines, sprites too large for a typed grid and ground tiles without a visible repeat, with a new example, a character and its ground
 - `setup` asks a pixel-art project for its shades, light, outline and dithering, and builds the shades of each material in the palette

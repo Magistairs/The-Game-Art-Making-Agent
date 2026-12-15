@@ -1,0 +1,14 @@
+{
+  "palette": "palette.json",
+  "view": "three-quarter",
+  "pixelArt": true,
+  "unit": 32,
+  "ground": "grass-3",
+  "outline": { "colour": "ink", "width": 1 },
+  "kinds": {
+    "character": { "size": [32, 32], "anchor": "bottom-centre", "heightUnits": 1 },
+    "small-building": { "size": [64, 64], "anchor": "bottom-centre", "heightUnits": 2 },
+    "large-building": { "size": [96, 96], "anchor": "bottom-centre", "heightUnits": 3 },
+    "ground": { "size": [32, 32], "anchor": "centre", "groundTile": true }
+  }
+}
