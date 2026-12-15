@@ -17,10 +17,8 @@ class RenderExamplesTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as folder:
             examples = Path(folder) / "examples"
-            shutil.copytree(ROOT / "examples", examples)
-            # The kit's agy.py uses sheet.py, from the root of the repository.
-            scripts = Path("processes") / "agy-sprite" / "scripts"
-            shutil.copytree(ROOT / scripts, examples.parent / scripts)
+            # The kit is checked by test_kit.py.
+            shutil.copytree(ROOT / "examples", examples, ignore=shutil.ignore_patterns("kit"))
             outputs = [examples / name for name in (
                 "courier/courier-walk.png", "courier/courier-walk.json", "courier/courier-walk.gif",
                 "explosion/explosion.png", "explosion/explosion.json", "explosion/explosion.gif",
