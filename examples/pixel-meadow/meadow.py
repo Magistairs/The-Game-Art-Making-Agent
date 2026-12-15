@@ -1,4 +1,4 @@
-"""Mossmill: a 32x32 character and a 32x32 grass tile, one row each of an atlas. Drawn with Pillow 13.0.0.
+"""Mossmill: a 32x32 sailor and a 32x32 grass tile, one row each of an atlas. Drawn with Pillow 13.0.0.
 
 Style: style.md. Two assets share this script so that one command replays the example: in a
 game, write one drawing script per asset. Re-run from this folder; it writes meadow.png, its 8x preview and meadow-scene.png,
@@ -19,7 +19,7 @@ from PIL import Image, ImageColor, ImageDraw
 SIZE = 32
 LIGHT = (-1, -1)  # towards the light: the upper left
 NEIGHBOURS = ((1, 0), (-1, 0), (0, 1), (0, -1))
-VARIANTS = {"asset": ["keeper", "grass"]}
+VARIANTS = {"asset": ["sailor", "grass"]}
 
 # Grass details, typed as small grids: the digit is the shade, one step away from the base (3).
 CLUMPS = ((".22..", "22222", ".222."), ("222.", ".222", "..22"), (".22", "222", "22."))  # dark ground
@@ -53,7 +53,7 @@ def stamp(pen, grid, left, top, colours):
                 pen.point((left + x, top + y), fill=colours[key])
 
 
-def keeper(palette):
+def sailor(palette):
     image = Image.new("RGBA", (SIZE, SIZE))
     pen = ImageDraw.Draw(image)
     silhouette = set()
@@ -65,47 +65,55 @@ def keeper(palette):
         paint(pen, rim(pixels, -LIGHT[0] * depth, -LIGHT[1] * depth), palette[f"{material}-2"])
         silhouette.update(pixels)
 
-    def cast(over, under, material):
+    def cast(over, under, material, depth=1):
         """The shadow a part drops on what lies under it."""
-        paint(pen, {(x, y) for x, y in under - over if (x, y - 1) in over},
+        paint(pen, {(x, y) for x, y in under - over
+                    if any((x, y - i) in over for i in range(1, depth + 1))},
               palette[f"{material}-2"])
 
     # Shapes, from back to front.
     for left in (11, 17):
-        add(part("rectangle", (left, 23, left + 3, 28)), "trousers", 1)
-        add(part("rounded_rectangle", (left - 1, 27, left + 4, 30), radius=1), "leather")
-    for arm in ((7, 18, 10, 23), (21, 18, 24, 23)):
-        add(part("rounded_rectangle", arm, radius=2), "tunic", 1)
-    torso = part("rounded_rectangle", (10, 17, 21, 24), radius=1)
-    add(torso, "tunic", 3)
-    paint(pen, {(x, y) for x in (10, 21) for y in range(20, 24)}, palette["tunic-1"])
-    for hand in ((7, 22, 10, 25), (21, 22, 24, 25)):
+        add(part("rectangle", (left, 22, left + 3, 27)), "trousers", 1)
+        add(part("rounded_rectangle", (left - 1, 28, left + 4, 30), radius=1), "leather", 1)
+        paint(pen, part("rectangle", (left, 27, left + 3, 27)), palette["trousers-5"])  # rolled up
+    for arm in ((7, 17, 10, 22), (21, 17, 24, 22)):
+        add(part("rounded_rectangle", arm, radius=2), "jacket", 1)
+    for hand in ((7, 21, 10, 24), (21, 21, 24, 24)):
         add(part("ellipse", hand), "skin", 1)
-    belt = part("rectangle", (11, 23, 20, 24))
-    add(belt, "leather", 1)
-    cast(belt, torso, "tunic")
-    add(part("ellipse", (6, 1, 25, 18)), "hair", 3)
-    face = part("ellipse", (9, 6, 22, 19))
-    add(face, "skin", 2)
-    fringe = part("polygon", [(8, 6), (12, 3), (20, 3), (24, 7), (23, 12), (21, 9), (18, 8),
-                              (16, 10), (15, 8), (11, 9), (8, 13)])
-    add(fringe, "hair", 1)
-    cast(fringe, face, "skin")
-    scarf = part("rounded_rectangle", (10, 18, 21, 20), radius=1)
-    add(scarf, "scarf", 1)
-    cast(scarf, torso, "tunic")
-    add(part("polygon", [(17, 20), (20, 20), (19, 24), (17, 23)]), "scarf", 1)
+    torso = part("rounded_rectangle", (10, 16, 21, 23), radius=1)
+    add(torso, "jacket", 2)
+    paint(pen, {(x, y) for x in (10, 21) for y in range(19, 23)}, palette["jacket-1"])
+    shirt = part("rectangle", (14, 16, 17, 22))
+    add(shirt, "shirt", 1)
+    paint(pen, part("line", (18, 17, 18, 23)), palette["jacket-1"])  # the open edge, in shadow
+    face = part("rounded_rectangle", (9, 5, 22, 16), radius=4)
+    add(face, "skin", 1)
+    cast(face, shirt, "shirt")
+    brim = part("ellipse", (4, 4, 27, 10))
+    cast(brim, face, "skin")
+    add(brim, "straw", 1)
+    crown = part("rounded_rectangle", (10, 1, 21, 7), radius=3)
+    add(crown, "straw", 2)
+    band = part("rectangle", (10, 5, 21, 6))
+    add(band, "band", 1)
+    cast(band, brim, "straw")
+    strap = part("line", (19, 17, 11, 21))
+    paint(pen, strap & torso, palette["leather-1"])
+    satchel = part("rounded_rectangle", (8, 20, 12, 24), radius=1)
+    add(satchel, "leather", 1)
+    cast(satchel, part("rectangle", (11, 22, 14, 25)), "trousers")
 
     # Pixel passes: details typed by hand over the shapes.
-    colours = {"k": palette["ink"], "w": palette["glint"], "c": palette["scarf-4"],
-               "m": palette["skin-1"], "h": palette["hair-5"], "g": palette["leather-5"]}
+    colours = {"k": palette["ink"], "w": palette["glint"], "c": palette["jacket-4"],
+               "m": palette["skin-1"], "h": palette["straw-5"], "l": palette["leather-5"]}
     for left in (12, 18):
-        stamp(pen, ("wk", "kk", "kk"), left, 12, colours)
+        stamp(pen, ("wk", "kk"), left, 12, colours)
     for left in (10, 20):
-        stamp(pen, ("cc",), left, 15, colours)
-    stamp(pen, ("mm",), 15, 16, colours)
-    stamp(pen, ("...hh", ".hhh.", "hh..."), 10, 3, colours)
-    stamp(pen, ("gg", "gg"), 15, 23, colours)
+        stamp(pen, ("cc",), left, 14, colours)
+    stamp(pen, ("m..m", ".mm."), 14, 14, colours)
+    stamp(pen, (".hhh", "hh.."), 12, 2, colours)
+    stamp(pen, ("hhhh",), 7, 7, colours)
+    stamp(pen, ("ll",), 10, 22, colours)
 
     # Outline on the side away from the light only.
     around = {(x + i, y + j) for x, y in silhouette for i, j in NEIGHBOURS} - silhouette
@@ -160,7 +168,7 @@ def grass(palette):
 
 
 def draw(palette, asset):
-    return {"keeper": keeper, "grass": grass}[asset](palette)
+    return {"sailor": sailor, "grass": grass}[asset](palette)
 
 
 def enlarge(image, scale):
@@ -179,7 +187,7 @@ def main():
     for column in range(5):
         for row in range(3):
             scene.paste(grass(palette), (column * SIZE, row * SIZE))
-    scene.alpha_composite(keeper(palette), (SIZE * 2, SIZE))
+    scene.alpha_composite(sailor(palette), (SIZE * 2, SIZE))
     enlarge(scene, 6).save(folder / "meadow-scene.png", "PNG")
 
 
