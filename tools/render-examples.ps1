@@ -10,7 +10,9 @@ $vpy = if ($IsWindows) { Join-Path $root '.venv/Scripts/python.exe' } else { Joi
 if (-not (Test-Path $vpy)) { throw ".venv missing: run tools/install.ps1" }
 foreach ($list in Get-ChildItem -Path (Join-Path $Examples '*/render.json')) {
     foreach ($command in (Get-Content -Raw $list | ConvertFrom-Json).commands) {
-        $script, $arguments = $command
+        $script = $command[0]
+        # @() keeps a single argument an array: a string would be splatted character by character.
+        $arguments = @($command | Select-Object -Skip 1)
         if ($script -notmatch '^processes/[a-z-]+/scripts/[a-z_]+\.py$') { throw "${list}: not a process script: $script" }
         # An absolute path or ".." would write outside the folder.
         $outside = $arguments -match '(^|=)([\\/]|[A-Za-z]:)|\.\.'

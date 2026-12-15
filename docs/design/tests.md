@@ -54,6 +54,8 @@ bullet, never another one: parallel PRs then change different lines and do not c
   sheet of variants, byte-identical on re-run; refuses a strip image whose size differs from
   the one its data gives, as `check_frames.py` does; `--track` draws the path on the onion skin.
 - `tools/icon.py`: the plugin icon matches what it draws.
+- `tools/render-examples.ps1`: on a copy of `examples/`, writes the outputs of each folder's
+  `render.json`, a folder it does not know included, and exits non-zero when a command fails.
 - Plugin manifests: both name the author, the marketplace has a description, and no
   `CLAUDE.md` sits at the plugin root.
 - `check.py` (`setup`): reports present, missing and too old prerequisites and which
@@ -132,9 +134,10 @@ The functional run is not a unit test: it compares pixels with the images commit
 An image a doc shows (the README examples) is committed with its script and palette, or, for
 an agy example, with its prompt file: `tests/test_plugin.py` fails on a local link or image
 that does not exist, and on a `plugin install` line that does not match the manifests.
-Unattended runs cannot render
-any committed image, doc images and the plugin icon included (`toolchain.allow` has only
-`./tools/test.ps1`): a ticket that adds or changes one is done in an interactive session, or
-split so that its runner part commits no rendered image. The plugin icon cannot be split:
+Unattended runs rebuild the
+`examples/<name>/` assets declared in a `render.json` with `./tools/render-examples.ps1`. They
+cannot render any other committed image, the plugin icon included: a ticket that adds or
+changes one is done in an interactive session, or split so that its runner part commits no
+rendered image. The plugin icon cannot be split:
 `tests/test_icon.py` fails as soon as `tools/icon.py` or its palette no longer matches the PNG,
 so an icon change is done with its new PNG in an interactive session.

@@ -17,10 +17,17 @@ class RenderExamplesTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             examples = Path(folder) / "examples"
             shutil.copytree(ROOT / "examples", examples)
-            output = examples / "explosion" / "explosion.gif"
-            output.unlink()
+            outputs = [examples / name for name in (
+                "explosion/explosion.png", "explosion/explosion.json", "explosion/explosion.gif",
+                "potion/potion.png",
+                "pixel-potion/pixel-potion.png", "pixel-potion/pixel-potion-preview.png")]
+            for output in outputs:
+                output.unlink()
+            # A folder the script does not know is rendered from its render.json alone.
+            shutil.copytree(examples / "potion", examples / "added")
+            outputs.append(examples / "added" / "potion.png")
             run = render(examples)
             self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
-            self.assertTrue(output.is_file())
+            self.assertEqual([output for output in outputs if not output.is_file()], [])
             (examples / "potion" / "palette.json").write_text("{}", encoding="utf-8")
             self.assertNotEqual(render(examples).returncode, 0)
