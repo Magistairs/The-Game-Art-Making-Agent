@@ -1,11 +1,12 @@
-"""Checks that the assets of a project agree on scale, outline and palette.
+"""Checks that the assets of a project agree on scale, outline and palette, and that each passes
+the checks of check_asset.py.
 
 Usage: python kit_check.py <contract.json> <kit.json>
 
 The kit list is a JSON array of {"file": ..., "kind": ...} objects, the paths relative to the
-list (docs/style-contract.md). An animation sheet gives one row per row of the sheet, measured
-on its first frame. Reads the contract, its palette, the list and the assets;
-writes nothing.
+list (docs/style-contract.md). An animation sheet gives one table row per row of the sheet,
+measured on its first frame; its frames are checked one by one. Reads the contract, its palette,
+the list and the assets; writes nothing.
 
 Exit codes:
   0  every asset was measured and none failed
@@ -52,7 +53,11 @@ def measure(contract, palette, folder, file, kind):
     image = check_asset.read_asset(path).convert("RGBA")
     rows = check_asset.read_sheet(path)
     if rows is None:
+        results = check_asset.check(contract, palette, contract["kinds"][kind], image)
         rows = [(None, [image])]
+    else:
+        results = check_asset.check_sheet(contract, palette, contract["kinds"][kind], rows)
+    own = [(name, detail) for passed, name, detail in results if not passed]
     measures = []
     for index, (variant, frames) in enumerate(rows):
         name = check_asset.row_name(variant, index, len(rows))
@@ -71,7 +76,7 @@ def measure(contract, palette, folder, file, kind):
                         else check_asset.outline_share(opaque, palette[outline])),
             "palette": check_asset.palette_share(opaque, palette),
         })
-    return measures
+    return measures, own
 
 
 def failures(unit, assets):
@@ -123,18 +128,22 @@ def main(argv=None):
     except UsageError as error:
         print(error, file=sys.stderr)
         return 2
-    assets, errors = [], []
+    assets, errors, own = [], [], []
     for entry, (file, kind) in enumerate(entries):
         try:
-            for asset in measure(contract, palette, arguments.kit.parent, file, kind):
-                assets.append({**asset, "entry": entry})
+            measures, failed_checks = measure(contract, palette, arguments.kit.parent, file, kind)
         except UsageError as error:
             errors.append(f"error {style.shown(file)}: {style.shown(str(error))}")
+            continue
+        for asset in measures:
+            assets.append({**asset, "entry": entry})
+        own += [(name, {"file": style.shown(file), "entry": entry}, detail)
+                for name, detail in failed_checks]
     table = [HEADER] + [row(asset) for asset in assets]
     widths = [max(map(len, column)) for column in zip(*table)]
     for cells in table:
         print("  ".join(cell.ljust(width) for cell, width in zip(cells, widths)).rstrip())
-    found = failures(contract["unit"], assets)
+    found = failures(contract["unit"], assets) + own
     for line in errors:
         print(line)
     for name, asset, detail in found:

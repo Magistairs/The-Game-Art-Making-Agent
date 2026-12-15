@@ -381,7 +381,9 @@ differs. `--check` writes nothing and exits with 1 when an asset would change, s
 use it as a test that its committed assets match their scripts; it still runs the drawing
 scripts. An asset with an off-palette pixel (`palette-only`) or a failed frame check is `failed`
 and not written. For an animation it rewrites the strip and its `.json`, but no GIF (a
-`preview=<file>.gif` is `failed`): use `draw.py --preview`.
+`preview=<file>.gif` is `failed`): use `draw.py --preview`. When the project has a kit list,
+run `kit_check.py` on it after the batch command: it checks every asset against the style
+contract (see [setup](../setup/SKILL.md)), so what a change of style broke shows at once.
 
 The batch also covers the [transition sets](../transition-tiles/SKILL.md): after the drawings,
 it builds again each `*-transitions.json` that holds a `recipe` from its two tiles as they are
