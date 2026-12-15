@@ -26,6 +26,11 @@ and Pillow. The README and the setup assistant check and say so.
   source package. A fresh worktree runs it first.
 - **test**: `./tools/test.ps1` (never `pwsh -File`, which agent permissions do not match)
   runs `unittest` with the `.venv` Python; a failed test exits non-zero.
+- **render examples**: `./tools/render-examples.ps1` rebuilds the example assets. It runs the
+  commands of each `examples/<name>/render.json` from that folder: a script of
+  `processes/<id>/scripts/` and its arguments. It never calls agy: it refuses, before running
+  anything, a script whose `processes/<id>/process.json` is missing or declares
+  `"backend": "agy"`, so a new agy process is refused without changing the script.
 - **build, headless, capture, serve, play**: `null` (a plugin has no build or game).
 - Machine prerequisites: `python3` 3.11+ with `venv` (Debian/Ubuntu: `python3-venv`),
   and `pwsh` 7 for contributors only (users of the plugin need Python and Pillow, not
