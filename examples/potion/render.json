@@ -1,0 +1,5 @@
+{
+  "commands": [
+    ["processes/code-drawn/scripts/draw.py", "potion.py", "palette.json", "potion.png"]
+  ]
+}
