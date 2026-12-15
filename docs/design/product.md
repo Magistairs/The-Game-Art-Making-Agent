@@ -268,7 +268,10 @@ under First use):
   strip (or a sheet of variants, one block per row) as one column per frame: the frames and
   their silhouettes at 1x, both again enlarged (the longer side near 256 pixels, zoom 2 to 8),
   then an onion skin of all frames; `--track x,y` draws on it the path of the opaque pixel
-  nearest that point in each frame. On the `--ground` colour (grey without it), byte-identical
+  nearest that point in each frame. It reads the strip and its data with the reader of
+  `check_frames.py` (#274), so it refuses every strip and data file that reader refuses (an
+  image not exactly the size the data gives is a usage error), and also data without a whole
+  `frameMs` of at least 1. On the `--ground` colour (grey without it), byte-identical
   on re-run, exit 2 on a usage error. It judges nothing: the `code-drawn` skill reads it
   against the motion checklist.
 - Shades of a material (#159): `processes/setup/scripts/ramp.py make` builds `<name>-1` to
