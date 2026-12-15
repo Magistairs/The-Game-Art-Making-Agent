@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import asset_data
 import check_asset
 from check_asset import UsageError, style
+from check_frames import read_strip
 from contact_sheet import GAP, hex_colour, ink
 
 GROUND = (128, 128, 128)  # without --ground
@@ -33,25 +34,6 @@ ZOOMED, MIN_ZOOM, MAX_ZOOM = 256, 2, 8
 ONION_OPACITY = 0.35
 TRACK = (255, 0, 255)
 TRACK_START = (0, 255, 255)
-
-
-def read_frames(image_path, data_path):
-    """The rows of frames of a strip or a sheet of variants, and its frame duration in ms."""
-    image = check_asset.read_asset(image_path).convert("RGBA")
-    data = check_asset.read_json(data_path, "the strip data")
-    if not isinstance(data, dict):
-        raise UsageError(f"{data_path}: the strip data must be a JSON object")
-    for key in ("frames", "frameWidth", "frameHeight", "frameMs"):
-        if not style.whole(data.get(key), 1):
-            raise UsageError(f"{data_path}: {key} must be a whole number, 1 or more")
-    count, width, height = data["frames"], data["frameWidth"], data["frameHeight"]
-    rows = data.get("rows", [{"y": 0}])
-    if not (count * width <= image.width and isinstance(rows, list) and rows and all(
-            isinstance(row, dict) and style.whole(row.get("y"), 0)
-            and row["y"] + height <= image.height for row in rows)):
-        raise UsageError(f"{data_path}: the frames do not fit in {image.width}x{image.height}")
-    return [[image.crop((i * width, row["y"], (i + 1) * width, row["y"] + height))
-             for i in range(count)] for row in rows], data["frameMs"]
 
 
 def read_point(text):
@@ -70,8 +52,7 @@ def nearest(frame, point):
 
 def silhouette(frame, colour):
     shape = Image.new("RGBA", frame.size)
-    shape.paste(colour, mask=frame.getchannel("A").point(
-        lambda alpha: 255 if alpha >= check_asset.OPAQUE_ALPHA else 0))
+    shape.paste(colour, mask=check_asset.opaque_mask(frame))
     return shape
 
 
@@ -130,7 +111,10 @@ def main(argv=None):
     arguments = parser.parse_args(argv)
     try:
         track = None if arguments.track is None else read_point(arguments.track)
-        rows, frame_ms = read_frames(arguments.strip, arguments.data)
+        data, strips = read_strip(arguments.strip, arguments.data)
+        if not style.whole(data.get("frameMs"), 1):
+            raise UsageError(f"{arguments.data}: frameMs must be a whole number of at least 1")
+        rows = [frames for _, frames in strips]
         width, height = rows[0][0].size
         if track and not (track[0] < width and track[1] < height):
             raise UsageError(f"--track {arguments.track}: outside the {width}x{height} frame")
@@ -144,7 +128,7 @@ def main(argv=None):
     except UsageError as error:
         print(style.shown(str(error)), file=sys.stderr)
         return 2
-    print(f"{len(rows[0])} frames of {width}x{height}, {frame_ms} ms each, zoom {zoom}")
+    print(f"{len(rows[0])} frames of {width}x{height}, {data['frameMs']} ms each, zoom {zoom}")
     return 0
 
 
