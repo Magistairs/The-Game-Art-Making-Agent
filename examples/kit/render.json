@@ -8,6 +8,6 @@
     ["processes/code-drawn/scripts/draw.py", "sand.py", "palette.json", "sand.png", "--palette-only"],
     ["processes/transition-tiles/scripts/transitions.py", "sand.png", "grass.png", ".",
      "--name", "shore", "--pixel-art"],
-    ["processes/setup/scripts/scene.py", "contract.json", "scene.json", "scene.png", "--scale", "3"]
+    ["processes/setup/scripts/scene.py", "contract.json", "scene.json", "scene.png", "--scale", "2"]
   ]
 }

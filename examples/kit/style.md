@@ -4,16 +4,22 @@ An invented project: a calm top-down game about a sailor on a coast. It is the s
 of this example only, not a default: every project writes its own.
 
 - **View:** three-quarter, seen from slightly above: characters face the viewer, buildings show
-  their front and their roof, and everything stands on the ground.
+  a lit front wall, a right wall in shade and a roof with its slopes, and everything stands on
+  the ground and drops a shadow on it.
 - **Pixel art:** yes. "Modern, not 8-bit: soft volumes, many shades, a face I can read."
-- **Unit:** 32 pixels. A ground tile is one unit, the sailor is one unit high, the cottage two,
-  the hall three: the same number of pixels per unit everywhere, which `kit_check.py` measures.
-- **Sailor:** the young sailor of `examples/pixel-meadow/`, 32x32: wide straw hat with a blue
-  band, short coral jacket open over a cream shirt, leather satchel, rolled-up blue trousers,
-  brown boots. He walks down, left, right and up, 4 frames each.
-- **Buildings:** a cottage (64x64, terracotta roof, cream plaster, timber shutters, stone base) and
-  a hall (96x96, slate roof with a clock tower, cream plaster, stone base). Same plaster, stone and
-  timber for both, so that they read as one village.
+- **Unit:** 32 pixels. A ground tile is one unit, the sailor is about 1.75 units high, the
+  cottage 3, the hall 5: the same number of pixels per unit everywhere, which `kit_check.py`
+  measures.
+- **Sailor:** the sailor of `examples/sailor/walk-sheet.jpg` (a visual reference only), 48x64,
+  about 36 x 57 pixels: woven straw hat with a blue band, face with cheeks and a smile, coral
+  jacket open over a cream shirt, leather satchel and strap, rolled-up blue jeans, brown boots.
+  He walks down, left, right and up, 4 frames each.
+- **Buildings:** a cottage (128x112, hip roof in terracotta, cream plaster, timber shutters,
+  stone base and chimney) and a hall (192x160, hip roof in slate with dormers and a clock tower,
+  cream plaster, stone base). Oblique projection: the front wall is lit, the right wall is two
+  shades darker, the roof's front slope is lit and its right hip is shaded, the eaves cast a
+  shadow on the wall, doors and windows sink into the wall, sills and steps stand out. Same
+  plaster, stone and timber for both, so that they read as one village.
 - **Ground:** grass and sand, 32x32 each, seamless, with the 16 transition tiles between them
   (`shore-transitions.png`, grass over sand).
 - **Shades:** five per material, the dark ones cooler or redder, the light ones warmer.

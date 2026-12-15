@@ -6,9 +6,9 @@
   "ground": "grass-3",
   "outline": { "colour": "ink", "width": 1 },
   "kinds": {
-    "character": { "size": [32, 32], "anchor": "bottom-centre", "heightUnits": 1 },
-    "small-building": { "size": [64, 64], "anchor": "bottom-centre", "heightUnits": 2 },
-    "large-building": { "size": [96, 96], "anchor": "bottom-centre", "heightUnits": 3 },
+    "character": { "size": [48, 64], "anchor": "bottom-centre", "heightUnits": 1.75 },
+    "small-building": { "size": [128, 112], "anchor": "bottom-centre", "heightUnits": 3 },
+    "large-building": { "size": [192, 160], "anchor": "bottom-centre", "heightUnits": 5 },
     "ground": { "size": [32, 32], "anchor": "centre", "groundTile": true }
   }
 }

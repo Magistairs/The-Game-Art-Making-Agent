@@ -1,8 +1,8 @@
 {
   "image": "sailor.png",
   "frames": 4,
-  "frameWidth": 32,
-  "frameHeight": 32,
+  "frameWidth": 48,
+  "frameHeight": 64,
   "frameMs": 150,
   "rows": [
     {
@@ -15,19 +15,19 @@
       "variant": {
         "direction": "left"
       },
-      "y": 32
+      "y": 64
     },
     {
       "variant": {
         "direction": "right"
       },
-      "y": 64
+      "y": 128
     },
     {
       "variant": {
         "direction": "up"
       },
-      "y": 96
+      "y": 192
     }
   ]
 }

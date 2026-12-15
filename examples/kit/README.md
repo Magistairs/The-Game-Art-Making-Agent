@@ -6,9 +6,9 @@ meant to look like one game. [style.md](style.md) is its style document,
 
 | Asset | Script | Output |
 |---|---|---|
-| The sailor, walking down, left, right and up, 4 frames each (32x32) | [sailor.py](sailor.py) | `sailor.png`, `sailor.json`, `sailor.gif` |
-| A cottage, the small building (64x64) | [cottage.py](cottage.py) | `cottage.png` |
-| A hall, the large building (96x96) | [hall.py](hall.py) | `hall.png` |
+| The sailor, walking down, left, right and up, 4 frames each (48x64) | [sailor.py](sailor.py) | `sailor.png`, `sailor.json`, `sailor.gif` |
+| A cottage, the small building (128x112) | [cottage.py](cottage.py) | `cottage.png` |
+| A hall, the large building (192x160) | [hall.py](hall.py) | `hall.png` |
 | Grass and sand, seamless ground tiles (32x32) | [grass.py](grass.py), [sand.py](sand.py) | `grass.png`, `sand.png` |
 | The 16 transition tiles from sand to grass | `transitions.py` | `shore-transitions.png`, `.json`, `-preview.png` |
 | The scene | [scene.json](scene.json), `scene.py` | `scene.png` |
@@ -35,7 +35,7 @@ python3 ../../processes/code-drawn/scripts/draw.py hall.py palette.json hall.png
 python3 ../../processes/code-drawn/scripts/draw.py grass.py palette.json grass.png --palette-only
 python3 ../../processes/code-drawn/scripts/draw.py sand.py palette.json sand.png --palette-only
 python3 ../../processes/transition-tiles/scripts/transitions.py sand.png grass.png . --name shore --pixel-art
-python3 ../../processes/setup/scripts/scene.py contract.json scene.json scene.png --scale 3
+python3 ../../processes/setup/scripts/scene.py contract.json scene.json scene.png --scale 2
 ```
 
 ## Check everything

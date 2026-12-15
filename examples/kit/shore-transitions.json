@@ -7,5 +7,11 @@
     "topRight": 2,
     "bottomLeft": 4,
     "bottomRight": 8
+  },
+  "recipe": {
+    "lower": "sand.png",
+    "upper": "grass.png",
+    "seed": 0,
+    "pixelArt": true
   }
 }

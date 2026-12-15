@@ -269,7 +269,8 @@ class TestRedraw(unittest.TestCase):
                         # rig-walk/base.py is drawn by render.json, which also poses it.
                         "skipped rig-walk/base.py: no draw: line, add to its docstring: "
                         "draw: palette=<path> output=<path> [preview=<path>] [scale=N] [palette-only]",
-                        "0 changed, 10 unchanged, 0 failed, 1 skipped")
+                        "unchanged kit/shore-transitions.json",
+                        "0 changed, 11 unchanged, 0 failed, 1 skipped")
         # The ground tile of the meadow passes the check of tiles.py.
         script = runpy.run_path(str(meadow / "meadow.py"))
         palette = json.loads((meadow / "palette.json").read_text(encoding="utf-8"))

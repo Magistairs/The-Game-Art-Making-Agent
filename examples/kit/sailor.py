@@ -57,11 +57,11 @@ def hat(c, face, shade):
 
 def leg_front(c, flip, lift):
     """A leg seen from the front or the back, drawn as the left one; the foot comes up when it steps."""
-    leg = c.part("rectangle", (15, 48, 22, 56 - lift), flip=flip)
+    leg = c.part("rectangle", (15, 48, 23, 56 - lift), flip=flip)
     c.add(leg, "trousers", 2)
-    c.paint(c.part("rectangle", (15, 55 - lift, 22, 56 - lift), flip=flip), "trousers-5")  # rolled up
+    c.paint(c.part("rectangle", (15, 55 - lift, 23, 56 - lift), flip=flip), "trousers-5")  # rolled up
     c.paint(c.part("line", (18, 49, 18, 53 - lift), flip=flip), "trousers-2")  # the seam
-    boot = c.part("rounded_rectangle", (13, 57 - lift, 22, 62 - lift), radius=2, flip=flip)
+    boot = c.part("rounded_rectangle", (13, 57 - lift, 23, 62 - lift), radius=2, flip=flip)
     c.add(boot, "leather", 2)
 
 

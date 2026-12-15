@@ -63,7 +63,7 @@ class TestKit(unittest.TestCase):
             result = run(command, self.kit)
             self.assertEqual(result.returncode, 0, f"{command}\n{result.stdout}{result.stderr}")
         with Image.open(self.kit / "hall.png") as hall:
-            hall.resize((48, 48), Image.Resampling.NEAREST).save(self.kit / "hall.png")
+            hall.resize((96, 80),Image.Resampling.NEAREST).save(self.kit / "hall.png")
         result = run(CHECKS[-2], self.kit)
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn("fail scale hall.png", result.stdout)
