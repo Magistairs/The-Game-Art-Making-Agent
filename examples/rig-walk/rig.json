@@ -1,0 +1,32 @@
+{
+  "size": [32, 38],
+  "outline": { "colour": "ink", "width": 1 },
+  "parts": [
+    { "name": "torso", "rect": [10, 0, 8, 11], "pivot": [13.5, 9], "at": [15.5, 23], "parent": null, "order": 8 },
+    { "name": "head", "rect": [0, 0, 9, 8], "pivot": [4, 7], "at": [16, 14], "parent": "torso", "order": 9 },
+    { "name": "upper_arm", "rect": [19, 0, 4, 6], "pivot": [20.5, 1], "at": [15.5, 16], "parent": "torso", "order": 10 },
+    { "name": "forearm", "rect": [24, 0, 4, 7], "pivot": [25.5, 1], "at": [15.5, 19], "parent": "upper_arm", "order": 11 },
+    { "name": "upper_arm_far", "rect": [29, 0, 4, 6], "pivot": [30.5, 1], "at": [15.5, 16], "parent": "torso", "order": 0 },
+    { "name": "forearm_far", "rect": [34, 0, 4, 7], "pivot": [35.5, 1], "at": [15.5, 19], "parent": "upper_arm_far", "order": 1 },
+    { "name": "thigh", "rect": [0, 12, 4, 8], "pivot": [1.5, 13], "at": [15.5, 23], "parent": "torso", "order": 5 },
+    { "name": "shin", "rect": [5, 12, 4, 6], "pivot": [6.5, 13], "at": [15.5, 28], "parent": "thigh", "order": 6, "end": [6.5, 17], "bend": 1 },
+    {
+      "name": "foot", "rect": [0, 20, 7, 3], "pivot": [1.5, 20], "at": [15.5, 32], "parent": "shin", "order": 7,
+      "looks": [
+        { "rect": [8, 20, 5, 4], "pivot": [9.5, 20] },
+        { "rect": [14, 20, 6, 3], "pivot": [15.5, 20] },
+        { "rect": [21, 20, 5, 3], "pivot": [22.5, 20] }
+      ]
+    },
+    { "name": "thigh_far", "rect": [12, 12, 4, 8], "pivot": [13.5, 13], "at": [15.5, 23], "parent": "torso", "order": 2 },
+    { "name": "shin_far", "rect": [17, 12, 4, 6], "pivot": [18.5, 13], "at": [15.5, 28], "parent": "thigh_far", "order": 3, "end": [18.5, 17], "bend": 1 },
+    {
+      "name": "foot_far", "rect": [0, 27, 7, 3], "pivot": [1.5, 27], "at": [15.5, 32], "parent": "shin_far", "order": 4,
+      "looks": [
+        { "rect": [8, 27, 5, 4], "pivot": [9.5, 27] },
+        { "rect": [14, 27, 6, 3], "pivot": [15.5, 27] },
+        { "rect": [21, 27, 5, 3], "pivot": [22.5, 27] }
+      ]
+    }
+  ]
+}

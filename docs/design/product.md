@@ -230,6 +230,9 @@ under First use):
   on any edge with the same two corners, and blended over a few pixels unless `--pixel-art`,
   which takes every pixel from one of the two tiles. Free, and the same bytes on re-run.
   It reuses the tile helpers of `agy-tiles/scripts/tiles.py`.
+- `rig` (#266): `scripts/rig.py` poses a drawing of a character's rigid parts (rig and pose
+  files in JSON, two-bone limbs with target points) into a strip and its data file, adds the
+  outline and passes `check_frames.py`; for characters seen from one side, never the default.
 - Style contract (#147, M3): [docs/style-contract.md](../style-contract.md) defines one JSON
   file per project holding the checkable facts of its style document (palette path, view
   among `side`, `top-down` and `three-quarter`, pixel art or not, pixels per game unit,
@@ -295,7 +298,7 @@ under First use):
   virtual environment of the game project, then `claude plugin marketplace add` and
   `claude plugin install tgma-art@the-game-making-agent-art`; what each
   process needs (agy optional); a table summing up the declarations and the "no external
-  tool" example (only `backend: none` remains, so `code-drawn` and `transition-tiles`). `pwsh`
+  tool" example (only `backend: none` remains, so `code-drawn`, `rig` and `transition-tiles`). `pwsh`
   is needed only to run this repository's tests. Unit tests check that the README install
   commands match the manifests and that the declarations alone select those two in that
   example.
@@ -383,8 +386,8 @@ Linux and Windows in GitHub Actions.
 - Sources: code-drawn, agy backend, free tiers; post-processing; checks by script against the
   style contract; a scene mock-up.
 - **Beyond the scope**: standalone illustrations (splash screens, key art); pixel art through
-  agy or by converting an image (downscaling, palette reduction); 3D models, textures and
-  skeletal animation, video, a hosted service, buying assets, APIs billed per use.
+  agy or by converting an image (downscaling, palette reduction); 3D models and textures, 3D
+  rigs and skeletal animation, video, a hosted service, buying assets, APIs billed per use.
 
 ## First milestone
 
