@@ -5,13 +5,16 @@ Usage: python transitions.py <lower> <upper> <folder> --name <name> [--pixel-art
 Both tiles are square and of the same size. Writes to <folder>:
 - <name>-transitions.png, 4 x 4 tiles: tile n (0 to 15, row by row) has the upper ground in
   the corners whose bit is set (1 top-left, 2 top-right, 4 bottom-left, 8 bottom-right);
-- <name>-transitions.json, what a game needs to pick a tile;
+- <name>-transitions.json, what a game needs to pick a tile, and under "recipe" the two tile
+  paths (relative to that file), the seed and the pixel-art option: redraw.py builds the set
+  again from them;
 - <name>-transitions-preview.png, a small map built from the set, to look at.
 The irregular border comes from the seed. It is blended over a few pixels, unless --pixel-art:
 then every pixel is one of the two tiles'. Exits 2 when a tile cannot be used.
 """
 import argparse
 import json
+import os
 import random
 import sys
 from pathlib import Path
@@ -97,7 +100,8 @@ def preview(tiles):
     return enlarge(image, side)
 
 
-def build(lower, upper, folder, name, pixel_art, seed):
+def make(lower, upper, pixel_art, seed):
+    """(the 4 x 4 sheet, the 16 tiles) between two RGBA tiles of one size."""
     side = lower.width
     field = noise_field(side, seed)
     tiles = [Image.composite(upper, lower, mask(number, field, pixel_art)) for number in range(16)]
@@ -105,12 +109,23 @@ def build(lower, upper, folder, name, pixel_art, seed):
     for number, tile in enumerate(tiles):
         row, column = divmod(number, 4)
         sheet.paste(tile, (column * side, row * side))
+    return sheet, tiles
+
+
+def set_json(image, side, recipe):
+    """The text of the set's JSON file. The recipe, with the tile paths relative to that file,
+    is all that redraw.py needs to build the set again."""
+    data = {"image": image, "tileSize": side, "columns": 4, "cornerBits": BITS, "recipe": recipe}
+    return json.dumps(data, indent=2) + "\n"
+
+
+def build(lower, upper, folder, name, pixel_art, seed, recipe):
+    sheet, tiles = make(lower, upper, pixel_art, seed)
     folder.mkdir(parents=True, exist_ok=True)
     stem = f"{name}-transitions"
     sheet.save(folder / f"{stem}.png")
-    data = {"image": f"{stem}.png", "tileSize": side, "columns": 4, "cornerBits": BITS}
-    (folder / f"{stem}.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8",
-                                         newline="\n")
+    (folder / f"{stem}.json").write_text(set_json(f"{stem}.png", lower.width, recipe),
+                                         encoding="utf-8", newline="\n")
     preview(tiles).save(folder / f"{stem}-preview.png")
 
 
@@ -136,7 +151,14 @@ def main():
     if lower.size != upper.size:
         refuse(f"tiles of different sizes: {lower.width}x{lower.height} and "
                f"{upper.width}x{upper.height}")
-    build(lower, upper, options.folder, options.name, options.pixel_art, options.seed)
+    try:  # relative to the JSON file, which is in the output folder
+        paths = [Path(os.path.relpath(path, options.folder)).as_posix()
+                 for path in (options.lower, options.upper)]
+    except ValueError:  # another drive on Windows
+        refuse("a tile and the output folder are on different drives: no relative path for the recipe")
+    recipe = {"lower": paths[0], "upper": paths[1], "seed": options.seed,
+              "pixelArt": options.pixel_art}
+    build(lower, upper, options.folder, options.name, options.pixel_art, options.seed, recipe)
 
 
 if __name__ == "__main__":
