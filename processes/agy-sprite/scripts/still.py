@@ -5,7 +5,7 @@ Usage: python still.py <image> <output.png> <contract.json> --kind <name>
 The image is on a transparent or a flat magenta background. The subject is cut out and scaled,
 keeping its proportions, to the kind's heightUnits x unit pixels of height (as much as the
 kind's size allows without heightUnits, or when that is smaller). A bottom-centre kind stands on
-the bottom edge, with MARGIN empty pixels on the left, right and top; a centre kind is centred
+the bottom edge, with sheet.MARGIN empty pixels on the left, right and top; a centre kind is centred
 and may fill its size.
 
 Exit codes:
@@ -24,25 +24,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "setup" / "scripts"))
 import check_asset
-from sheet import cut_out, solid
-
-MARGIN = 1  # check_asset.py refuses a bottom-centre subject that touches the other edges
-
-
-def scaled(subject, kind, unit):
-    """The cut-out subject on a transparent image of the kind's size."""
-    width, height = kind["size"]
-    standing = kind["anchor"] == "bottom-centre"
-    margin = MARGIN if standing else 0
-    ratio = min(max(1, width - 2 * margin) / subject.width,
-                max(1, height - margin) / subject.height)
-    if "heightUnits" in kind:
-        ratio = min(ratio, kind["heightUnits"] * unit / subject.height)
-    size = (max(1, round(subject.width * ratio)), max(1, round(subject.height * ratio)))
-    canvas = Image.new("RGBA", (width, height))
-    top = height - size[1] if standing else (height - size[1]) // 2
-    canvas.paste(subject.resize(size, Image.Resampling.LANCZOS), ((width - size[0]) // 2, top))
-    return canvas
+from sheet import cut_out, scaled, solid
 
 
 def main(argv=None):

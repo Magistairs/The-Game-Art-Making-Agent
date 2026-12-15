@@ -127,8 +127,9 @@ python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check_asset.py" <contract
 the kind's `heightUnits` (else to its size). Commit only once both exit 0. When one does not,
 commit nothing, and put the failing lines (exit 1) or the message (exit 2, usage error) in your
 report. Do not edit the image, and do not run agy again unless the user asks: each run uses the
-user's quota. Animation strips are not checked by `check_asset.py` yet: say so in your report.
-Without a contract, there is no conversion and no check.
+user's quota. Without a contract, or with no kind and no user to ask, there is no conversion
+and no check: say so in your report. An animation strip is converted and checked the same way
+(see *Sprite sheet*).
 
 Commit the sprite, its `.agy` image if there is one and `<name>.prompt.md` together. If you
 changed what you asked of agy before accepting the image, add those changes to the prompt file
@@ -185,16 +186,33 @@ figure and no line; its colours are only markers, the character keeps its own.
 Windows):
 
 ```
-python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/sheet.py" <asset folder>/<name>.<png or jpg> <asset folder>/<name> --frames <N> --height <pixels> --ground "#rrggbb" --walk
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/sheet.py" <asset folder>/<name>.<png or jpg> <asset folder>/<name> --frames <N> --contract <contract.json> --kind <kind> --ground "#rrggbb" --walk
 ```
 
-`--height` is the character's height in the game and `--ground` a ground colour of the
+With a style contract and the sprite's kind (step 2), pass `--contract` and `--kind`: the strip
+and its `.json` are then written at the kind's size, with one ratio for all frames (the tallest
+has the kind's height), and the previews are at that size too. The checks still measure the
+sheet at its full size. Without a contract, or with no kind and no user to ask, pass
+`--height <pixels>` (the character's height in the game) instead of both: nothing is converted
+and no check follows; say so in your report. `--ground` is a ground colour of the
 project's palette. Keep `--walk` for a 4-frame walk cycle only. The script keeps the alpha
 of a transparent PNG or keys out flat magenta, cuts the frames on empty columns, aligns them
 (same scale, feet on one baseline) and writes `<name>-frame1.png`..., `<name>-strip.png`,
 `<name>-strip.json` and previews at x1 and x2 (`.gif` and `.png`). The game reads
 `<name>-strip.json` instead of hard-coding the frame count and size. It prints one line per check and exits with 1 when
-one fails. It does not change the sheet.
+one fails; an invalid contract or an unknown kind is one line and exit 2, with nothing written.
+It does not change the sheet. A long stride wider than the kind shrinks the whole strip: report
+that the contract's kind is too narrow rather than editing anything.
+
+**Check the strip.** With a contract, once the motion review below holds, run on each strip
+(`<name>-strip.png`, or `<name>-<row>-strip.png` for each row) (`python` on Windows):
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check_asset.py" <contract.json> <asset folder>/<name>-strip.png --kind <kind>
+```
+
+Commit only when every strip exits 0. On a failure, commit nothing, report the failing lines
+(exit 1) or the message (exit 2), and do not run agy again unless the user asks.
 
 Keying takes purple and pink close to the silhouette for background colour, and no check
 sees it: when the palette has such colours, compare the frames with the sheet before you
@@ -222,8 +240,9 @@ python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/motion_sheet.py" <asset f
 ```
 
 Answer each item of the [motion checklist](../code-drawn/motion-checklist.md) in your report,
-naming the item and the frames. The strip is at the sheet's scale, not the game's: answer
-"Silhouette readable at 1x" from `<asset folder>/<name>-x1.png`, which is at game size.
+naming the item and the frames. With a contract the strip is at the game's size, as is
+`<asset folder>/<name>-x1.png`; without one the strip is at the sheet's scale, so answer
+"Silhouette readable at 1x" from `<name>-x1.png`, which is at game size.
 
 An item that does not hold is reported as a failed check. Let the user accept or reject the
 sheet (commit it only if accepted; with no user to answer, commit nothing). Never edit a
