@@ -79,6 +79,7 @@ class TestPlugin(unittest.TestCase):
     def test_drawing_skills_check_each_asset(self):
         # A failed check blocks the commit, of a drawn asset and of an agy sprite alike.
         for process, rule in (("code-drawn", "commit only once the check exits 0"),
+                              ("rig", "commit the strip only once the check exits 0"),
                               ("agy-sprite", "Commit only once both exit 0. When one does not, "
                                              "commit nothing, and put the failing lines")):
             skill = (ROOT / "processes" / process / "SKILL.md").read_text(encoding="utf-8")
