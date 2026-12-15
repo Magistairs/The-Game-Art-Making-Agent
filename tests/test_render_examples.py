@@ -20,6 +20,7 @@ class RenderExamplesTest(unittest.TestCase):
             examples = Path(folder) / "examples"
             shutil.copytree(ROOT / "examples", examples)
             outputs = [examples / name for name in (
+                "courier/courier-walk.png", "courier/courier-walk.json", "courier/courier-walk.gif",
                 "explosion/explosion.png", "explosion/explosion.json", "explosion/explosion.gif",
                 "potion/potion.png",
                 "pixel-potion/pixel-potion.png", "pixel-potion/pixel-potion-preview.png")]

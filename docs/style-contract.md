@@ -132,7 +132,7 @@ its paths relative to it:
 
 | Field | Definition |
 |---|---|
-| `tiles` | One character to the PNG of a tile, `unit` x `unit` pixels (the contract's `unit`). |
+| `tiles` | One character to a tile, `unit` x `unit` pixels (the contract's `unit`): the PNG of a tile, or `{"file": "<sheet>.png", "tile": <number>}` for one tile of a sheet such as a transition set. The number counts from 0, row by row from the top left; the tile size (`tileSize`) and `columns` come from the data file of the sheet, next to it. |
 | `map` | Rows of the ground, top first: strings of those characters, all of the same length. |
 | `objects` | `file` (a PNG), `kind` (a kind name of the contract) and `cell` (`[column, row]`, from 0 at the top left), and no other field. |
 
@@ -147,8 +147,8 @@ picture is cut off.
 It prints one line per object, in list order: file, kind, drawn height (that of its opaque
 box) in pixels and in game units (height / `unit`), such as `house.png building: 53 px,
 3.31 units`. The same inputs give the same bytes. An unknown tile character, rows of
-different lengths, a missing or unreadable file, a tile of another size, an unknown kind or a
-cell outside the map gives one error line and exit 2, and nothing is written.
+different lengths, a missing or unreadable file (a sheet's data file included), a tile number
+outside the sheet, a tile of another size, an unknown kind or a cell outside the map gives one error line and exit 2, and nothing is written.
 
 ## Fields
 
