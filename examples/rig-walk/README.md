@@ -12,7 +12,9 @@ A courier seen from the right side, walking in place in 6 frames of 32x38, made 
 
 ## Make the strip and the GIF
 
-From this folder (`python3` instead of `python` on Linux):
+`render.json` declares the first two commands below, so `./tools/render-examples.ps1` writes
+`base.png`, `walk.png` and `walk.json`. By hand, from this folder (`python3` instead of
+`python` on Linux):
 
 ```
 python ../../processes/code-drawn/scripts/draw.py base.py palette.json base.png --palette-only

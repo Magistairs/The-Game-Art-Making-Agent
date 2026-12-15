@@ -140,38 +140,112 @@ Techniques above:
 - **Palette colours only.** Shades, lights and dithering are palette entries placed pixel by
   pixel. Do not blend (`alpha_composite`, `Image.blend`), which makes new colours.
 
-A text grid, one character per pixel, shows the shape in the script:
+The look (grid size, shades, light, outline, dithering) comes from the style document: none
+has a default. The shades of a material are the palette entries `<material>-1` (darkest) to
+`<material>-N`, which `setup` builds with `ramp.py`.
+A small sprite or a detail is typed as a text grid, one character per pixel:
 
 ```python
+import random
 from PIL import Image, ImageDraw
 
 COLOURS = {"o": "outline", "g": "gold"}  # "." stays transparent
-GRID = (
-    ".oo.",
-    "oggo",
-    "oggo",
-    ".oo.",
-)
+GRID = (".oo.", "oggo", "oggo", ".oo.")
+
+def stamp(pen, grid, left, top, colours):  # "." leaves what is under
+    for y, row in enumerate(grid):
+        for x, key in enumerate(row):
+            if key != ".":
+                pen.point((left + x, top + y), fill=colours[key])
 
 def draw(palette):
     image = Image.new("RGBA", (len(GRID[0]), len(GRID)))
-    pen = ImageDraw.Draw(image)
-    for y, row in enumerate(GRID):
-        for x, key in enumerate(row):
-            if key != ".":
-                pen.point((x, y), fill=palette[COLOURS[key]])
+    colours = {key: palette[name] for key, name in COLOURS.items()}
+    stamp(ImageDraw.Draw(image), GRID, 0, 0, colours)
     return image
 ```
 
-A complete 16x16 sprite is in
-`${CLAUDE_PLUGIN_ROOT}/examples/pixel-potion/pixel-potion.py`.
+**Larger than a typed grid:** shapes first, then pixel passes. Each part is a set of pixels
+drawn at the final size. Paint and shade the parts from back to front, `stamp` the typed
+details (eyes, buckles) over them, and outline last.
 
-Look at the result with the nearest-neighbour preview of the next section; any other
+```python
+def part(size, shape, box, **options):  # part((24, 32), "ellipse", (4, 2, 19, 15))
+    mask = Image.new("1", size)  # a "1" image is never anti-aliased
+    getattr(ImageDraw.Draw(mask), shape)(box, fill=1, **options)
+    return {(x, y) for x in range(size[0]) for y in range(size[1]) if mask.getpixel((x, y))}
+```
+
+**Shading from one light,** the same for the whole project: a middle shade, the rim facing
+the light one step lighter, a wider band away from it one step darker (with two shades, remove
+from the loop the step your palette lacks). With more, add bands and cast shadows. Dither between
+two bands only if the style document wants it (every other pixel: `(x + y) % 2`).
+
+```python
+LIGHT = (-1, -1)  # towards the light, as the style document says (here the upper left)
+
+def rim(pixels, dx, dy):  # the pixels whose neighbour (dx, dy) away is outside the part
+    return {(x, y) for x, y in pixels if (x + dx, y + dy) not in pixels}
+
+def shade(pen, palette, pixels, material, middle, depth):
+    for step, band in ((middle, pixels), (middle + 1, rim(pixels, *LIGHT)),
+                       (middle - 1, rim(pixels, -LIGHT[0] * depth, -LIGHT[1] * depth))):
+        for xy in band:
+            pen.point(xy, fill=palette[f"{material}-{step}"])
+```
+
+**Groups of pixels:** draw clusters. A lone pixel, with no neighbour of its colour, even
+diagonal, reads as noise: keep only those you mean (the glint of an eye). Print them as you work:
+
+```python
+def lone(image):
+    pixels, (width, height) = image.load(), image.size
+    return [(x, y) for x in range(width) for y in range(height) if pixels[x, y][3] and not any(
+        pixels[i, j] == pixels[x, y] and (i, j) != (x, y)
+        for i in range(max(x - 1, 0), min(x + 2, width))
+        for j in range(max(y - 1, 0), min(y + 2, height)))]
+```
+
+**Outline,** as the style document says: all round, only on the side away from the light, or
+none (do not call this). It goes outside the shapes, so leave a margin.
+
+```python
+def outline(pixels, dark_side_only):
+    steps = ((1, 0), (-1, 0), (0, 1), (0, -1))
+    around = {(x + i, y + j) for x, y in pixels for i, j in steps} - pixels
+    if dark_side_only:
+        around = {(x, y) for x, y in around
+                  if (x + LIGHT[0], y) in pixels or (x, y + LIGHT[1]) in pixels}
+    return around  # paint these in the outline colour
+```
+
+**A ground tile without a visible repeat:** wrap every coordinate with `%`, put one detail at
+a random place in each cell of a grid (no clump, no bare area), one step from the base shade,
+and nothing that can be counted (a stone or a flower is an object the game places).
+
+```python
+def ground(palette, material, middle, details, size, cell, seed):  # size: a multiple of cell
+    rng = random.Random(seed)
+    image = Image.new("RGBA", (size, size), palette[f"{material}-{middle}"])
+    pen = ImageDraw.Draw(image)
+    for top in range(0, size, cell):
+        for left in range(0, size, cell):
+            x, y = left + rng.randrange(cell), top + rng.randrange(cell)
+            for dx, dy, step in rng.choice(details):  # one detail: a cluster of (dx, dy, step)
+                pen.point(((x + dx) % size, (y + dy) % size), fill=palette[f"{material}-{step}"])
+    return image
+```
+
+Check it: `python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-tiles/scripts/tiles.py" check <tile.png> --preview-folder <temporary folder>`.
+A pass is not enough: look at the 3x3 preview, and if a pattern shows, lower the contrast of
+the shades or try other seeds.
+Look at every result with the nearest-neighbour preview of the next section; any other
 resampling blurs the pixels. Add `--palette-only` to its draw command: it writes nothing and
 lists the off-palette colours if a pixel is not a palette colour. Add `palette-only` to its
-`draw:` line too, so that the batch command checks it.
-
-Check that a ground tile repeats: `python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-tiles/scripts/tiles.py" check <tile.png> --preview-folder <temporary folder>`
+`draw:` line too, so that the batch command checks it. Complete examples, under
+`${CLAUDE_PLUGIN_ROOT}`: `examples/pixel-potion/` (a typed grid) and `examples/pixel-meadow/`
+(a character and a ground tile built from shapes; copy its techniques, not its layout: write
+one script per asset).
 
 ## Animation
 
@@ -293,10 +367,13 @@ python3 "${CLAUDE_PLUGIN_ROOT}/processes/code-drawn/scripts/redraw.py" <project 
 ```
 
 It draws each script that has a `draw:` line, rewrites only the PNGs whose pixels differ, and
-prints `changed`, `unchanged` or `failed` for each, then a count. A drawing script without
+prints `changed`, `unchanged` or `failed` for each, then a count. It does not look into hidden
+folders, `node_modules`, `vendor` or virtual environments: a script there is neither run nor
+listed. A drawing script without
 the line is listed as `skipped` and not run: add the line. An asset is `changed` when its PNG
 or its `preview` differs. `--check` writes nothing and exits with 1 when an asset would change,
-so a project can use it as a test that its committed assets match their scripts. An asset whose
+so a project can use it as a test that its committed assets match their scripts; it still runs
+the drawing scripts it finds. An asset whose
 line has `palette-only` and whose image has an off-palette pixel is `failed`, and neither its PNG
 nor its `preview` is written. For an animation it rewrites the strip and its `.json`, and a
 failed frame check is `failed` too; it writes no GIF (a `preview=<file>.gif` is `failed`): use

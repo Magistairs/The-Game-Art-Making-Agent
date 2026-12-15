@@ -40,6 +40,9 @@ pick from: ask open questions, a few at a time, and skip what the project alread
   its centre for what floats or sits in the interface) and, for what stands in the world,
   its height in game units (a house three characters tall, for instance).
 - Shapes, outline (colour and width in pixels, or none), shading and lighting direction.
+- When the game is pixel art, ask the light and the outline of the line above once, as open
+  questions with no list to pick from (where the light comes from, what kind of outline they
+  want if any), and also how many shades a material has and whether they want dithering.
 - What must stand out from what (player, dangers, pickups, background), and the colour of
   the ground the assets stand on.
 - The colours and the role of each. With shading, include the shade and light colours.
@@ -71,7 +74,22 @@ user to confirm or change them. Show the content of each, then write after they 
   colour names from the palette file, and one entry per kind with its size, anchor and,
   when the user gave one, its height in game units. Every field but `heightUnits` is
   required and has no default: ask for any the answers left open before writing it. Light,
-  shading and mood stay in the style document.
+  shading and mood stay in the style document. `check_asset.py` only knows an outline that
+  goes all round: for any other kind, set `outline.colour` to `null`; the style document
+  keeps the rule.
+
+**Shades, for pixel art:** build each material that has two shades or more with `ramp.py`
+(Python 3.11+ and Pillow; if one is missing, tell the user how step 4 says to install it, and
+stop). On a palette file the user already had, ask before adding shades to it.
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/ramp.py" make <material> --from "#rrggbb" --steps <N> --light <MIN> <MAX> --hue-shift <DEGREES>
+```
+
+`N` is the user's number of shades. Propose the colour, the lightness range and the hue shift
+from their words, show the shades it prints and let them correct. Once they agree, run it
+again with `--write <palette path>`, after the palette file is written: it adds
+`<material>-1` (darkest) to `<material>-N`. A contract colour may be one of these names.
 
 Read the palette file back and check that it has this form. Then check the contract:
 
@@ -173,8 +191,31 @@ Call its process's skill, `tgma-art:<process id>`, and follow it to the
 end, with the entry's name, size, colours and description. When the asset is made and
 committed as that skill says, set `Done` to `yes` for this entry and change nothing else in
 the plan. If the process stops without an asset, leave `no` and report why; do not switch to
-another process unless the user changes the plan. In both cases, commit the plan, with the
-style document, the palette file and the style contract if they are not committed yet.
+another process unless the user changes the plan.
+
+**Check the kit** after each entry marked `yes`, when the plan has a `Contract:` line (without
+one, there is no kit list and no kit check). The kit list is a JSON file next to the plan, in
+the [kit list format](../../docs/style-contract.md#check-the-kit), its paths relative to it.
+A JSON file next to the plan in that format is the kit list; use it. If there is none, propose
+`kit.json`, wait for the user to confirm or change the name, and put in it the assets of the
+entries already `yes` too. Add one `{"file": ..., "kind": ...}` object, with the entry's kind,
+for each PNG made for the game that holds one still image (not a preview, a guide or an `.agy`
+image), and never list a file twice. `kit_check.py` measures a file as one image, so leave out
+those that hold several (animation strips, variant sheets, transition sheets, the `agy-tiles`
+grid) and animation frames, and name in your report the ones you left out.
+
+Once the list holds at least two assets, run (on Windows, `python`):
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/kit_check.py" <contract path> <kit list>
+```
+
+Give the user its output, with each `fail` and `error` line (on exit 2, its message). On a
+failure, the new asset stays committed and `yes`: do not redraw or edit it or any other asset
+unless the user asks.
+
+In every case, commit the plan and the kit list, with the style document, the palette file and
+the style contract if they are not committed yet.
 
 Make only this asset. The user asks for the others one at a time: make each the same way, as
 step 6 does for the entry they name.

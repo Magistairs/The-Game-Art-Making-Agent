@@ -145,18 +145,28 @@ under First use):
   (`<output>.json`, the keys of `agy-sprite`'s) and on request a looping GIF on a `--ground`
   colour, and writes nothing when a frame has another size, is empty (the last one may be) or,
   with `GROUNDED`, moves its lowest opaque row, or when `setup`'s `scripts/check_frames.py`
-  finds a hole, a detached island or a size jump (that script also checks any other strip,
-  off-palette colours included). A script that defines `VARIANTS` (axis names to
+  finds a hole, a detached island or a size jump (#264; that script also checks any other
+  strip, off-palette colours included). A script whose defect is meant (an effect) turns one
+  check off with `HOLE_PIXELS = 0`, `ISLAND_SIZE = 1` or `MAX_JUMP = 1`, written to the frame
+  data as `holePixels`, `islandSize` and `maxJump` (the explosion example sets all three).
+  Once the strip passes, the skill renders its review sheet with `setup`'s
+  `scripts/motion_sheet.py` (see below) and answers each item of
+  `processes/code-drawn/motion-checklist.md` (arcs, weight and squash, planted feet, silhouette
+  readable at 1x, timing per frame, loop seam) in its report, fixing and redrawing until each
+  holds or reporting why one does not; an animation is not done before that (#265). A script
+  that defines `VARIANTS` (axis names to
   lists of values) is drawn once per combination into one sheet, one row each, with `rows`
   (variant and `y`) in the data file; `--only <axis>=<value>` limits the preview to some rows.
   `scripts/redraw.py <project folder> [--check]`
   redraws in one batch every script whose docstring holds a `draw:` line, and reports which
   assets changed; `palette-only` on that line gives the same check, and the asset is reported
-  `failed` and not written. For an animation the batch writes the strip and its frame data,
-  not its GIF preview. When the project has a style contract, the skill runs `check_asset.py`
+  `failed` and not written. For an animation the batch runs the same frame checks (integrity
+  included, with the script's limits), writes the strip and its frame data, not its GIF
+  preview. When the project has a style contract, the skill runs `check_asset.py`
   on the asset after the last fix round, with the kind of its kit plan entry (asked, or the
   check skipped and reported when no user can answer), and commits only once it exits 0;
-  animation strips and `VARIANTS` sheets are not checked yet.
+  animation strips and `VARIANTS` sheets are not checked by `check_asset.py` yet (animations
+  have the frame checks above).
 - Examples in `examples/` (shown in the README), drawn by `code-drawn`: a potion icon, an
   8-frame explosion animation (sprite strip, frame data and enlarged GIF preview), and a
   16x16 pixel-art potion with its 8x preview.
@@ -257,12 +267,26 @@ under First use):
   with `--palette`, the share of opaque pixels off the palette. It judges nothing: a review
   aid that the README shows under "Verify your assets", not committed with the assets by
   default. No skill calls it yet.
+- Motion review sheet (#265): `processes/setup/scripts/motion_sheet.py` lays out an animation
+  strip (or a sheet of variants, one block per row) as one column per frame: the frames and
+  their silhouettes at 1x, both again enlarged (the longer side near 256 pixels, zoom 2 to 8),
+  then an onion skin of all frames; `--track x,y` draws on it the path of the opaque pixel
+  nearest that point in each frame. It reads the strip and its data with the reader of
+  `check_frames.py` (#274), so it refuses every strip and data file that reader refuses (an
+  image not exactly the size the data gives is a usage error), and also data without a whole
+  `frameMs` of at least 1. On the `--ground` colour (grey without it), byte-identical
+  on re-run, exit 2 on a usage error. It judges nothing: the `code-drawn` skill reads it
+  against the motion checklist.
 - Shades of a material (#159): `processes/setup/scripts/ramp.py make` builds `<name>-1` to
   `<name>-N` from a base colour and the project's own numbers (steps, lightness range, hue
   shift; no default), refuses shades whose WCAG relative luminance does not rise, and with
   `--write` adds them to the palette file without replacing any name. `ramp.py check` fails a
   set of `<name>-<number>` entries whose luminance does not rise or whose neighbours are under
-  the given WCAG contrast ratio. No skill calls it yet.
+  the given WCAG contrast ratio. `setup` calls `make` for a pixel-art project (#160).
+- Pixel-art craft (#160): `setup` asks in open questions for the shades per material, the light,
+  the outline and the dithering, and the `code-drawn` skill teaches shading, pixel clusters,
+  outlines, sprites built from shapes and ground tiles without a visible repeat.
+  `examples/pixel-meadow/` shows a 32x32 character and ground tile of an invented project.
 - Lit variants (#267): `processes/setup/scripts/light.py` moves every pixel of a PNG along its
   ramp: `--shift N` steps up or down, `--light x,y,radius` one step up inside the circle and one
   down outside with an ordered dither at the edge (both add up), `--emissive` ramps never
@@ -332,7 +356,10 @@ user names included, and never makes an entry it reports), makes the asset of th
 done (`plan.py next`) with that process's skill and marks it done; the other assets are made
 later, one at a time. If that process stops without an asset, the row stays
 not done and the assistant switches to no other process. An existing kit plan is kept and
-changed only as the user asks.
+changed only as the user asks. With a contract, the assistant also keeps a kit list next to
+the plan (`kit.json` by default; still images only) and, once it holds two assets, runs
+`kit_check.py` after each entry it marks done; it reports the failures and changes no asset on
+its own (#272).
 
 With no user to answer, the assistant writes no style document, palette, contract or plan: it reports
 what is missing and the backend check, then stops, since the plan's path needs the user's
@@ -349,8 +376,9 @@ Linux and Windows in GitHub Actions.
 
 - Game assets that work together in play, pixel art first: coherent kits (characters,
   buildings, tiles) at one scale, checked against the project's style contract; 2D
-  animation (strips and sheets drawn by code, agy sheets of several rows); ground tiles and
-  their transitions. Views: top-down and 3/4.
+  animation (strips and sheets drawn by code, agy sheets of several rows, 2D rigs of rigid
+  parts), all checked by the same frame checks, review sheets and motion checklist; ground
+  tiles and their transitions. Views: top-down and 3/4.
 - Pixel art is drawn by code (`code-drawn`, whichever model writes the script): the project's
   grid, no anti-aliasing, palette colours only (see [decisions.md](decisions.md)). Other 2D
   styles (flat shapes, simple illustration) stay covered, after pixel art.

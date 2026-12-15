@@ -1,0 +1,6 @@
+{
+  "commands": [
+    ["processes/code-drawn/scripts/draw.py", "pixel-potion.py", "palette.json", "pixel-potion.png",
+     "--preview", "pixel-potion-preview.png", "--palette-only"]
+  ]
+}

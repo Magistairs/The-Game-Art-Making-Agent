@@ -18,8 +18,50 @@ constraints. It states:
 - how its output is verified.
 
 **Pixel art** is a style of `code-drawn` only: a script draws it on your pixel grid, with your
-palette colours. Pixel sprites from agy and pixel post-processing (downscaling or palette
+palette colours. agy can imitate the look, off any exact grid: true pixel sprites from agy and pixel post-processing (downscaling or palette
 reduction of generated images) are out of scope.
+
+## Two ways to animate a character
+
+The same need, a walk cycle, made by two different processes of this plugin:
+
+| `agy-sprite`: a generated sprite sheet | `code-drawn`: a script that draws each frame |
+|---|---|
+| <img src="examples/sailor/walk.gif" alt="An animated young sailor with a wide straw hat and a red jacket, walking toward the viewer" height="256"> | <img src="examples/courier/courier-walk.gif" alt="An animated pixel-art courier with a red cap and a blue tunic, walking in four directions: down, left, right and up" height="384"> |
+| [reference drawing](examples/sailor/frame1.jpg) and its [prompt](examples/sailor/frame1.prompt.md), [sheet from agy](examples/sailor/walk-sheet.jpg) and its [prompt](examples/sailor/walk-sheet.prompt.md) | [script](examples/courier/courier-walk.py), [palette](examples/courier/palette.json), [sprite sheet](examples/courier/courier-walk.png), [frame data](examples/courier/courier-walk.json) |
+
+**Generated sprite sheet (the sailor).** An image generator draws, a script cuts and checks.
+
+1. agy draws the character once, standing. That drawing is the reference.
+2. agy gets the reference and a prompt that describes every frame (which leg steps, how the arms
+   swing, when the body rises), and returns the four frames in one image, so the character stays
+   the same from one frame to the next.
+3. [`sheet.py`](processes/agy-sprite/scripts/sheet.py) removes the magenta background, cuts the
+   frames, aligns them on their feet, scales them to the game's size and checks them.
+
+It gives a detailed, rounded character. It uses your agy quota, each direction needs its own
+sheet, and a new run gives the same style, not the same image. The sailor looks like pixel art,
+but its pixels follow no exact grid or palette.
+
+**Drawn by code (the courier).** No generator: Claude writes a Python script.
+
+1. The script holds the character as small grids of letters, one letter per pixel and one
+   palette colour per letter: one head and body per view (front, back, side) and a few leg poses.
+2. Each frame is assembled from them: the legs change, the body drops by one pixel on each step,
+   and the left side is the right one mirrored.
+3. [`draw.py`](processes/code-drawn/scripts/draw.py) runs the script, checks the frames and writes
+   the sprite sheet, its frame data and the GIF.
+
+It gives true pixel art, 16x24 here, with exact palette colours. It is free, and the same script
+gives the same pixels on every run, so a colour or a pose is a one-line edit. At this size the
+shapes stay simpler and blockier.
+
+Re-run either from the repository root (agy is not needed to cut the sheet again):
+
+```
+python processes/agy-sprite/scripts/sheet.py examples/sailor/walk-sheet.jpg sailor-walk --frames 4 --height 96 --ground "#8fc15c" --walk
+python processes/code-drawn/scripts/draw.py examples/courier/courier-walk.py examples/courier/palette.json courier-walk.png --palette-only --preview courier-walk.gif --scale 8 --ground "#8fc15c"
+```
 
 ## Prerequisites
 
@@ -123,6 +165,10 @@ Without agy, use `code-drawn`.
 
 To judge whether your assets look alike, `python <plugin>/processes/setup/scripts/contact_sheet.py <asset folder> <output.png> --ground "#rrggbb"` (`<plugin>` is this plugin's folder) puts them side by side on your game's ground colour (`--scale N` enlarges them, `--palette <palette.json>` also counts the pixels off your palette). This contact sheet is a review aid: do not commit it with the assets unless your project wants it.
 
+To check that the assets of a project with a style contract agree on scale, outline and palette, `python <plugin>/processes/setup/scripts/kit_check.py <contract.json> <kit.json>` measures every asset of a [kit list](docs/style-contract.md#check-the-kit); `setup` keeps that list and runs the check as it makes your assets.
+
+To judge them as the player sees them, `python <plugin>/processes/setup/scripts/scene.py <contract.json> <scene.json> <output.png>` places your tiles and objects on a grid at their real size, from a [scene file](docs/style-contract.md#mock-up-of-a-game-screen) that you write.
+
 ## Examples
 
 Drawn by the code-drawn process: with the same Pillow version (12.3.0 here), a Python script
@@ -150,6 +196,12 @@ Re-draw the pixel potion and its preview from `examples/pixel-potion/`:
 ```
 python ../../processes/code-drawn/scripts/draw.py pixel-potion.py palette.json pixel-potion.png --preview pixel-potion-preview.png
 ```
+
+A richer pixel-art example, a 32x32 character and ground tile built from shapes with shades of
+each material, is in `examples/pixel-meadow/`: [style document](examples/pixel-meadow/style.md),
+[script](examples/pixel-meadow/meadow.py), [palette](examples/pixel-meadow/palette.json). Run
+`python meadow.py` there to draw its PNG files, one of them a mock-up of the character on a
+repeated ground (`meadow-scene.png`).
 
 Made with agy (the agy-sprite process), on 2026-12-13, for two games. An agy run is not
 replayable to the pixel: a new run of the same prompt gives the same style, not the same image.

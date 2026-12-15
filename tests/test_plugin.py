@@ -46,6 +46,12 @@ class TestPlugin(unittest.TestCase):
         # The kit plan template, and the fallback without a game design document.
         self.assertIn("| Done | Name | Kind | Size | Process | Colours | Description |", skill)
         self.assertRegex(skill, r"With no game design document\W+ask\s+the user for the list of assets")
+        # Pixel art: the four open questions, and the shades built by ramp.py.
+        questions = " ".join(skill.split("## 2.")[1].split("## 3.")[0].split())
+        for asked in ("no list to pick from", "how many shades a material has",
+                      "where the light comes from", "what kind of outline", "dithering"):
+            self.assertIn(asked, questions)
+        self.assertIn('scripts/ramp.py" make <material>', skill)
 
     def test_agy_sprite_links_to_readme_process_requirements(self):
         skill = (ROOT / "processes/agy-sprite/SKILL.md").read_text(encoding="utf-8")
