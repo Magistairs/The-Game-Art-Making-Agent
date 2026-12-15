@@ -122,6 +122,8 @@ empty, and for each process say whether it can run now and what is missing:
 - every one of them needs the style document and the palette file, in the form of step 3
   (the style contract is not needed to run, but a project without one cannot check its assets),
   except `transition-tiles`, which needs two ground tiles instead (plan its asset after them);
+  `rig` also needs a drawing of the character's parts, and is never the default for an
+  animation ([when to choose it](../rig/SKILL.md#rig-or-frame-by-frame));
 - a process folder with `scripts/` needs Python 3.11+ and Pillow;
 - a `backend` other than `none` needs the command of that name on PATH (`agy`). Finding it
   does not show that it is signed in: say so;

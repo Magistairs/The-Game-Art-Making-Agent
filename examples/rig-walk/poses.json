@@ -1,0 +1,39 @@
+{
+  "frameMs": 120,
+  "frames": [
+    {
+      "offset": [0, 2],
+      "angles": { "upper_arm": 30, "forearm": -10, "upper_arm_far": -30, "forearm_far": -40 },
+      "targets": { "shin": [21, 32], "shin_far": [10, 31] },
+      "looks": { "foot": 3, "foot_far": 1 }
+    },
+    {
+      "offset": [0, 1],
+      "angles": { "upper_arm": 12, "forearm": -15, "upper_arm_far": -12, "forearm_far": -30 },
+      "targets": { "shin": [17.5, 32], "shin_far": [12.5, 29] },
+      "looks": { "foot": 0, "foot_far": 1 }
+    },
+    {
+      "angles": { "upper_arm": -12, "forearm": -30, "upper_arm_far": 12, "forearm_far": -20 },
+      "targets": { "shin": [13.5, 32], "shin_far": [16.5, 28] },
+      "looks": { "foot": 0, "foot_far": 2 }
+    },
+    {
+      "offset": [0, 2],
+      "angles": { "upper_arm": -30, "forearm": -40, "upper_arm_far": 30, "forearm_far": -10 },
+      "targets": { "shin": [10, 31], "shin_far": [21, 32] },
+      "looks": { "foot": 1, "foot_far": 3 }
+    },
+    {
+      "offset": [0, 1],
+      "angles": { "upper_arm": -12, "forearm": -30, "upper_arm_far": 12, "forearm_far": -15 },
+      "targets": { "shin": [12.5, 29], "shin_far": [17.5, 32] },
+      "looks": { "foot": 1, "foot_far": 0 }
+    },
+    {
+      "angles": { "upper_arm": 12, "forearm": -20, "upper_arm_far": -12, "forearm_far": -30 },
+      "targets": { "shin": [16.5, 28], "shin_far": [13.5, 32] },
+      "looks": { "foot": 2, "foot_far": 0 }
+    }
+  ]
+}

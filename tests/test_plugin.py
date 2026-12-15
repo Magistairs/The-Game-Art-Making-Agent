@@ -110,7 +110,7 @@ class TestPlugin(unittest.TestCase):
         ]
         # assetKinds is empty for setup, which makes no asset.
         selected = [d["id"] for d in declarations if d["assetKinds"] and d["backend"] == "none"]
-        self.assertEqual(sorted(selected), ["code-drawn", "transition-tiles"])
+        self.assertEqual(sorted(selected), ["code-drawn", "rig", "transition-tiles"])
 
     def test_changelog_version_matches_plugin_version(self):
         # The newest version section in CHANGELOG.md (ignoring Unreleased) must match
