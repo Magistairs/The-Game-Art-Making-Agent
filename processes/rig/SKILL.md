@@ -69,6 +69,7 @@ of these holds:
 | `parts[].parent` | The part it follows, or `null`. |
 | `parts[].order` | Draw order: the smallest first, so the largest is in front. |
 | `parts[].end`, `bend` | Only on the lower part of a two-bone limb (its parent is the upper one): `end` is the point of the base drawing (sole, hand) that a target places; `bend` is `1` when the lower part turns clockwise from the upper one (knee of a figure facing right), `-1` otherwise (its elbow). |
+| `parts[].looks` | Optional other drawings of the part, `[{"rect": [x, y, w, h], "pivot": [x, y]}]`, numbered from 1 (look 0 is the part's own `rect` and `pivot`). A pose picks one. |
 
 Positions are those of pixels, from 0 at the top left; a half (`1.5`) falls between two pixels.
 
@@ -88,6 +89,11 @@ Positions are those of pixels, from 0 at the top left; a half (`1.5`) falls betw
 - `targets`: the frame position the `end` of a lower part must reach. It sets the angles of
   that part and of its parent, which then take no `angles`. A target out of reach stops the
   run.
+- `looks`: `{"foot": 2}` draws the part as its look 2 (0: its own drawing) instead of turning
+  it. The look is upright, whatever its parent does, and the part takes no `angles` or target
+  that frame. Use it where nearest-neighbour turning of a small part turns it ragged, such as
+  a foot: draw one small foot per angle that the walk needs (flat, toe pushing off, heel
+  first) and let each pose pick one; a target places the ankle, the end of the shin.
 - `offset`: moves the parts without a parent, for the bob of a walk. Targets stay where they
   are, so planted feet do not move with it.
 - `frameMs`: duration of one frame, 100 when absent.

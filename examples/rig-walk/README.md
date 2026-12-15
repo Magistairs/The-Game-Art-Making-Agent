@@ -7,8 +7,8 @@ A courier seen from the right side, walking in place in 6 frames of 32x38, made 
 |---|---|
 | `base.py` | Draws the base drawing `base.png`: the parts side by side, without outline. |
 | `palette.json` | The colours. |
-| `rig.json` | The parts, their pivots, parents, draw order and the two legs' ends. |
-| `poses.json` | The 6 poses: arm angles, foot targets and the bob. |
+| `rig.json` | The parts, their pivots, parents, draw order, the two legs' ends and the 4 drawings of each foot. |
+| `poses.json` | The 6 poses: arm angles, ankle targets, the drawing of each foot and the bob. |
 
 ## Make the strip and the GIF
 

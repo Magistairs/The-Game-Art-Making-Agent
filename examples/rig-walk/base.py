@@ -66,14 +66,12 @@ PARTS = (
                "rrrr",
                "rrrr",
                ".rr.")),
-    ((5, 12), (".rr..",  # near shin and boot
-               "rrrr.",
-               "rrrr.",
-               "rrrr.",
-               "bbbb.",
-               "bbbb.",
-               "bbbbb",
-               "BBBBB")),
+    ((5, 12), (".rr.",  # near shin, down to the top of the boot
+               "rrrr",
+               "rrrr",
+               "rrrr",
+               "bbbb",
+               "bbbb")),
     ((12, 12), (".RR.",  # far thigh
                 "RRRR",
                 "RRRR",
@@ -82,22 +80,47 @@ PARTS = (
                 "RRRR",
                 "RRRR",
                 ".RR.")),
-    ((17, 12), (".RR..",  # far shin and boot
-                "RRRR.",
-                "RRRR.",
-                "RRRR.",
-                "BBBB.",
-                "BBBB.",
-                "BBBBB",
-                "BBBBB")),
+    ((17, 12), (".RR.",  # far shin
+                "RRRR",
+                "RRRR",
+                "RRRR",
+                "BBBB",
+                "BBBB")),
 )
+
+# The feet are drawn, not rotated: one drawing per pose, each with its ankle (4 pixels wide, on
+# top) at the top left. The near foot is at y 20, the far one at y 27; same x for both.
+FEET = (
+    (0, ("bbbb...",  # flat on the ground
+         "bbbbbb.",
+         "OOOOOOO")),
+    (8, ("bbbb.",  # heel up, the toe pushing off
+         ".bbbb",
+         "..bbO",
+         "...OO")),
+    (14, ("bbbb..",  # swinging, the toe dropping
+          ".bbbbb",
+          "..OOOO")),
+    (21, ("bbbb.",  # heel first, the toe up
+          "bbbbb",
+          "OOOO.")),
+)
+FOOT_SHADES = ((20, {"b": "b", "O": "B"}), (27, {"b": "B", "O": "B"}))
 
 
 def draw(palette):
-    image = Image.new("RGBA", (40, 20))
-    for (left, top), rows in PARTS:
+    image = Image.new("RGBA", (40, 32))
+
+    def paint(left, top, rows, shades=None):
         for y, row in enumerate(rows):
             for x, key in enumerate(row):
                 if key != ".":
-                    image.putpixel((left + x, top + y), (*bytes.fromhex(palette[COLOURS[key]][1:]), 255))
+                    colour = palette[COLOURS[shades[key] if shades else key]]
+                    image.putpixel((left + x, top + y), (*bytes.fromhex(colour[1:]), 255))
+
+    for (left, top), rows in PARTS:
+        paint(left, top, rows)
+    for top, shades in FOOT_SHADES:
+        for left, rows in FEET:
+            paint(left, top, rows, shades)
     return image

@@ -88,6 +88,19 @@ class TestRig(unittest.TestCase):
                          part("blue", [8, 0, 4, 4], [4, 4], order=blue)]
                 self.assertEqual(self.frames(self.rig(boxes, parts, [{}, {}]))[0].getpixel((5, 5)), shown)
 
+    def test_a_look_replaces_the_rotation(self):
+        # A red bar with a blue look drawn beside it: the look is drawn upright, not turned.
+        boxes = [((0, 0, 4, 1), RED), ((8, 0, 12, 1), BLUE)]
+        parts = [part("bar", [0, 0, 4, 1], [4, 4], looks=[{"rect": [8, 0, 4, 1], "pivot": [8, 0]}])]
+        poses = [{"looks": {"bar": 0}}, {"looks": {"bar": 1}}, {"angles": {"bar": 90}}]
+        flat, blue, turned = self.frames(self.rig(boxes, parts, poses))
+        self.assertEqual(self.cells(flat, RED), {(x, 4) for x in range(4, 8)})
+        self.assertEqual(self.cells(blue, BLUE), {(x, 4) for x in range(4, 8)})
+        self.assertEqual(self.cells(turned, RED), {(4, y) for y in range(4, 8)})
+        result = self.rig(boxes, parts, [{}, {"looks": {"bar": 2}}])
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("look of 'bar' must be", result.stderr)
+
     def test_joint_holes_outline_and_strip_data(self):
         # A blue frame-shaped child leaves one enclosed pixel; its parent is red.
         boxes = [((0, 0, 3, 3), RED), ((8, 0, 11, 3), BLUE), ((9, 1, 10, 2), CLEAR)]

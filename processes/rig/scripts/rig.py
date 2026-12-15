@@ -12,7 +12,8 @@ base.png holds the parts, drawn without the outline, in palette colours only. Th
               "at": [x, y],                     where that joint is in the frame at rest
               "parent": "thigh",                or null
               "order": 3,                       drawn from the smallest order to the largest
-              "end": [x, y], "bend": 1}]}       optional, on the lower part of a two-bone limb
+              "end": [x, y], "bend": 1,         optional, on the lower part of a two-bone limb
+              "looks": [{"rect": [x, y, w, h], "pivot": [x, y]}]}]}  other drawings of the part
 
 A position is that of a pixel, from 0 at the top left; a half falls between two pixels. "end" is
 the point of base.png that a target of the poses puts somewhere (a sole, a hand); "bend" is 1
@@ -22,6 +23,7 @@ the other way. The pose file:
   {"frameMs": 120,                              100 when absent
    "frames": [{"angles": {"thigh": -20},        degrees, clockwise, from the parent; 0 when absent
                "targets": {"shin": [x, y]},     in the frame: solves the shin and its parent
+               "looks": {"foot": 2},            draws the part as its look 2 (0: its own rect), upright
                "offset": [0, 1]}]}              moves the parts without a parent
 
 Rotation samples the nearest pixel. In each frame, an enclosed transparent region of 1 to 4
@@ -78,6 +80,14 @@ def pair(value, where):
     return value
 
 
+def rect_inside(rect, base, where):
+    require(isinstance(rect, list) and len(rect) == 4 and all(style.whole(v, 0) for v in rect)
+            and rect[2] and rect[3] and rect[0] + rect[2] <= base.width
+            and rect[1] + rect[3] <= base.height,
+            f"{where}: rect must be [x, y, width, height] inside the "
+            f"{base.width}x{base.height} base drawing")
+
+
 def read_rig(path, base, palette):
     """The frame size, the outline (RGBA, width) and the parts by name, in the file's order."""
     data = check_asset.read_json(path, "the rig")
@@ -98,17 +108,18 @@ def read_rig(path, base, palette):
     parts = {}
     for index, part in enumerate(data["parts"]):
         where = f"{path}: parts[{index}]"
-        fields(part, where, PART_FIELDS, ("end", "bend"))
+        fields(part, where, PART_FIELDS, ("end", "bend", "looks"))
         name = part["name"]
         require(isinstance(name, str) and name and name not in parts,
                 f"{where}: name must be a new, non-empty string")
-        rect = part["rect"]
-        require(isinstance(rect, list) and len(rect) == 4 and all(style.whole(v, 0) for v in rect)
-                and rect[2] and rect[3] and rect[0] + rect[2] <= base.width
-                and rect[1] + rect[3] <= base.height,
-                f"{where}: rect must be [x, y, width, height] inside the "
-                f"{base.width}x{base.height} base drawing")
+        rect_inside(part["rect"], base, where)
         pair(part["pivot"], f"{where}: pivot")
+        looks = part.get("looks", [])
+        require(isinstance(looks, list), f"{where}: looks must be a list")
+        for number_, look in enumerate(looks, 1):
+            fields(look, f"{where}: look {number_}", ("rect", "pivot"))
+            rect_inside(look["rect"], base, f"{where}: look {number_}")
+            pair(look["pivot"], f"{where}: look {number_}: pivot")
         pair(part["at"], f"{where}: at")
         require(type(part["order"]) is int, f"{where}: order must be a whole number")
         require(("end" in part) == ("bend" in part), f"{where}: end and bend go together")
@@ -143,10 +154,11 @@ def read_poses(path, parts):
     poses = []
     for index, pose in enumerate(data["frames"]):
         where = f"{path}: frame {index}"
-        fields(pose, where, (), ("offset", "angles", "targets"))
+        fields(pose, where, (), ("offset", "angles", "targets", "looks"))
         offset = pair(pose.get("offset", [0, 0]), f"{where}: offset")
         angles, targets = pose.get("angles", {}), pose.get("targets", {})
-        for key, given in (("angles", angles), ("targets", targets)):
+        looks = pose.get("looks", {})
+        for key, given in (("angles", angles), ("targets", targets), ("looks", looks)):
             require(isinstance(given, dict), f"{where}: {key} must be a JSON object")
             for name in given:
                 require(name in parts, f"{where}: {key} names an unknown part {name!a}")
@@ -159,7 +171,12 @@ def read_poses(path, parts):
         require(len(set(solved)) == len(solved), f"{where}: two targets move the same part")
         for name in solved:
             require(name not in angles, f"{where}: part {name!a} has an angle and a target")
-        poses.append((offset, angles, targets))
+        for name, look in looks.items():
+            require(type(look) is int and 0 <= look <= len(parts[name].get("looks", [])),
+                    f"{where}: look of {name!a} must be 0 or the number of one of its looks")
+            require(name not in angles and name not in solved,
+                    f"{where}: part {name!a} has a look and an angle or a target")
+        poses.append((offset, angles, targets, looks))
     return frame_ms, poses
 
 
@@ -195,7 +212,7 @@ def solve(shoulder, target, upper, lower):
 
 def place(parts, pose):
     """{name: (angle, x, y)}: the turn of each part and the frame position of its pivot."""
-    offset, angles, targets = pose
+    offset, angles, targets, looks = pose
     limbs = {parts[name]["parent"]: name for name in targets}
     placed, solved = {}, {}
 
@@ -216,6 +233,8 @@ def place(parts, pose):
             angle, solved[lower] = solve((x, y), targets[lower], part, parts[lower])
         else:
             angle = solved.get(name, angle + angles.get(name, 0))
+        if name in looks:  # a drawn look is upright
+            angle = 0
         placed[name] = (angle, x, y)
         return placed[name]
 
@@ -242,6 +261,11 @@ def posed_pixels(base, part, position):
             if left <= u < left + width and top <= v < top + height and source[u, v][3]:
                 pixels[column, row] = source[u, v]
     return pixels
+
+
+def with_look(part, number_):
+    """The part drawn as its look number_ (0: its own drawing)."""
+    return part if number_ == 0 else {**part, **part["looks"][number_ - 1]}
 
 
 def small_holes(canvas, size):
@@ -277,7 +301,8 @@ def pose_frame(base, size, outline, parts, pose):
     """The RGBA image of one pose."""
     colour, width = outline
     placed = place(parts, pose)
-    layers = {name: posed_pixels(base, part, placed[name]) for name, part in parts.items()}
+    layers = {name: posed_pixels(base, with_look(part, pose[3].get(name, 0)), placed[name])
+              for name, part in parts.items()}
     canvas = {}
     for name in sorted(parts, key=lambda name: parts[name]["order"]):  # ties: the file's order
         require(all(width <= x < size[0] - width and width <= y < size[1] - width
