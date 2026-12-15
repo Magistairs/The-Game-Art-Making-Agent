@@ -17,7 +17,7 @@ bullet, never another one: parallel PRs then change different lines and do not c
   skipping those with an empty `assetKinds`, select `code-drawn`, `rig` and `transition-tiles`
   for "no external tool".
 - `rig.py`: a part rotates around its pivot; a two-bone limb reaches its target and an
-  unreachable one stops the run; parts are drawn in their order; a joint gap takes the parent's
+  unreachable one stops the run; parts are drawn in their order; a look is drawn upright; a joint gap takes the parent's
   edge colour, the outline is added and the strip and data file are byte-identical on re-run; a
   bad rig writes nothing; `examples/rig-walk/` renders and passes the frame checks.
 - Code-drawn fixtures: coin and shaded character are re-drawn and compared to their
@@ -42,10 +42,13 @@ bullet, never another one: parallel PRs then change different lines and do not c
 - `redraw.py`: reports changed, unchanged, failed and skipped assets on a temporary project;
   writes nothing with `--check` or for a `palette-only` asset with an off-palette pixel;
   writes an animation's strip and frame data (failing a failed frame check or a GIF preview);
-  the committed `examples/` PNGs and frame data match their scripts.
+  never runs or lists a script in `node_modules` or `vendor`; the committed `examples/` PNGs
+  and frame data match their scripts, except `examples/rig-walk/`, whose `base.py` has no
+  `draw:` line (it is rendered again, but not compared with the committed images).
 - `kit_check.py` (`setup`): passes a coherent kit; fails a building at half scale, an asset
   without the outline of its kind and one off the palette; gives one error line for a missing
-  file or an unknown kind.
+  file, an unknown kind or a sheet whose data does not match; measures an animation sheet row
+  by row and names the row that fails.
 - `check_frames.py` (`setup`): reports each defect of a strip drawn in the test with its frame
   and position, passes a clean one, follows the limits of the data file and `--island-size`,
   and gives JSON or a usage error.
@@ -53,7 +56,8 @@ bullet, never another one: parallel PRs then change different lines and do not c
   footprint and a strip, byte-identical on re-run, and writes nothing on an error.
 - `scene.py` (`setup`): gives a picture of the map's size times the scale, byte-identical on
   re-run; places bottom-centre, centre, data-file and strip anchors on their cell; draws the
-  lower object in front; writes nothing on an error.
+  lower object in front; takes one tile of a sheet and refuses a tile number outside it;
+  writes nothing on an error.
 - `contact_sheet.py`: lays out a grid of equal cells on the ground colour, skips previews,
   intermediate outputs and `.agy.png` images, gives the same bytes for the same folder, fails on an empty one,
   and prints size, opaque colours and palette share.
@@ -62,7 +66,8 @@ bullet, never another one: parallel PRs then change different lines and do not c
   the one its data gives, as `check_frames.py` does; `--track` draws the path on the onion skin.
 - `tools/icon.py`: the plugin icon matches what it draws.
 - `tools/render-examples.ps1`: on a copy of `examples/`, writes the outputs of each folder's
-  `render.json`, a folder it does not know included, and exits non-zero when a command fails.
+  `render.json`, a folder it does not know included, exits non-zero when a command fails, and refuses
+  an agy process before running anything.
 - Plugin manifests: both name the author, the marketplace has a description, and no
   `CLAUDE.md` sits at the plugin root.
 - `check.py` (`setup`): reports present, missing and too old prerequisites and which
@@ -77,7 +82,9 @@ bullet, never another one: parallel PRs then change different lines and do not c
   kinds, reports a kind or size the contract does not give, and exits 2 on an unreadable or
   invalid contract.
 - `check_asset.py` (`setup`): passes and fails each of its checks on small images drawn in
-  the test, and exits 2 on a usage error.
+  the test, and exits 2 on a usage error; checks an animation sheet frame by frame, naming the
+  row and frame that fail; skips contrast, outline and margin for a ground tile, which must be
+  opaque.
 - `agy-sprite` skill: asks agy for one image and no shell command; gives the pose guide to
   agy for layout and poses only; commits a still sprite only once `check_asset.py` passes, as
   the `code-drawn` skill does.
@@ -104,7 +111,8 @@ bullet, never another one: parallel PRs then change different lines and do not c
   byte from its seed, adds no colour with `--pixel-art`, and refuses tiles of different sizes
   or not square.
 - `contract.py`: accepts the fixture contract with one line per kind, and reports a missing
-  field (every one but `heightUnits`), a wrong value, an unknown field, a palette not in the
+  field (every one but `heightUnits` and `groundTile`), a wrong value, a ground tile that is
+  not `unit` x `unit`, an unknown field, a palette not in the
   setup form and a file that is not a JSON object, each as one line starting with its field
   (or the path), exit 1.
 - Functional run: compares outputs by pixel content and reports a missing or damaged one.
@@ -133,10 +141,12 @@ test: a test never skips. Every script takes an explicit seed when it uses rando
 The exceptions are `tests/test_icon.py` (the plugin icon, `.claude-plugin/icon.png`, is the
 file under test, so its pixels are compared with what `tools/icon.py` draws) and
 `redraw.py --check` on `examples/`, which fails when an example no longer matches its script
-(pixels, not bytes).
+(pixels, not bytes); the same test compares the three PNG files of `examples/pixel-meadow/`
+with what `meadow.py` draws.
 
 The functional run is not a unit test: it compares pixels with the images committed in
-`tests/functional/project/`.
+`tests/functional/project/`. `transition-tiles` and `rig` (the `examples/rig-walk/` walk) have
+no reference there yet: only their exit code is checked.
 
 An image a doc shows (the README examples) is committed with its script and palette, or, for
 an agy example, with its prompt file: `tests/test_plugin.py` fails on a local link or image
