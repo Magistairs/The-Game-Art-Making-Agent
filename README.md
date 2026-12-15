@@ -167,13 +167,13 @@ To judge whether your assets look alike, `python <plugin>/processes/setup/script
 
 To check that the assets of a project with a style contract agree on scale, outline and palette, `python <plugin>/processes/setup/scripts/kit_check.py <contract.json> <kit.json>` measures every asset of a [kit list](docs/style-contract.md#check-the-kit); `setup` keeps that list and runs the check as it makes your assets.
 
-To judge them as the player sees them, `python <plugin>/processes/setup/scripts/scene.py <contract.json> <scene.json> <output.png>` places your tiles and objects on a grid at their real size, from a [scene file](docs/style-contract.md#mock-up-of-a-game-screen) that you write.
+To judge them as the player sees them, `python <plugin>/processes/setup/scripts/scene.py <contract.json> <scene.json> <output.png>` places your tiles and objects on a grid at their real size, from a [scene file](docs/style-contract.md#mock-up-of-a-game-screen); `setup` proposes that file once your kit has a ground tile and an object, then adds each new asset to it.
 
 To let your game load where an asset's feet are and which tiles it blocks, instead of hard-coding them, `python <plugin>/processes/setup/scripts/asset_data.py <contract.json> <asset.png> --kind <name> [--footprint <columns>x<rows>]` writes `<asset>.json` next to the PNG, in the [asset data format](docs/style-contract.md#asset-data-for-a-game). `setup` runs it for each asset of a kind with `heightUnits`; run it again, with the same `--footprint`, when you redraw the image.
 
 ## Examples
 
-Drawn by the code-drawn process: with the same Pillow version (12.3.0 here), a Python script
+Drawn by the code-drawn process: with the same Pillow version (13.0.0 here), a Python script
 and a palette file give the same PNG on every run, with no generator, account or key.
 
 | Potion icon (128x128) | Explosion, 8 frames (preview 4x) | Pixel-art potion, 16x16 (preview 8x) |
