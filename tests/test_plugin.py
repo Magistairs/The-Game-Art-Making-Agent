@@ -69,6 +69,13 @@ class TestPlugin(unittest.TestCase):
         self.assertIn("#ff00ff", template)
         self.assertNotIn("Not verified yet", skill)
 
+    def test_agy_sprite_reviews_the_motion_of_a_sheet(self):
+        skill = (ROOT / "processes/agy-sprite/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn('processes/setup/scripts/motion_sheet.py"', skill)
+        self.assertIn("](../code-drawn/motion-checklist.md)", skill)
+        self.assertTrue((ROOT / "processes/code-drawn/motion-checklist.md").is_file())
+        self.assertIn("motion review", (ROOT / "processes/agy-sprite/process.json").read_text(encoding="utf-8"))
+
     def test_drawing_skills_check_each_asset(self):
         # A failed check blocks the commit, of a drawn asset and of an agy sprite alike.
         for process, rule in (("code-drawn", "commit only once the check exits 0"),
