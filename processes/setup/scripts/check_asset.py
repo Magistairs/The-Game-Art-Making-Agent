@@ -144,6 +144,17 @@ def check(contract, palette, kind, image):
     else:
         report(False, "anchor", "no opaque pixel")
 
+    ground_tile = kind.get("groundTile", False)
+    if ground_tile:
+        # A tile repeats: its edge is no silhouette and its colour is the ground's.
+        clear = width * height - image.getchannel("A").histogram()[255]
+        report(not clear, "opaque", f"{clear} pixels not fully opaque")
+        for name in ("margin", "contrast", "outline"):
+            report(True, name, "does not apply to a ground tile (skipped)")
+        report(True, "palette share",
+               f"{palette_share(opaque, palette):.1%} of the opaque pixels (report only)")
+        return results
+
     if anchor == "bottom-centre":
         cut = sum(x in (0, width - 1) or y == 0 for x, y in opaque)
         report(not cut, "margin", f"{cut} opaque pixels on the left, right or top edge")
