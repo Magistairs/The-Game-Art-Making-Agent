@@ -16,7 +16,8 @@
     "serve": null,
     "play": null,
     "allow": [
-      "./tools/test.ps1"
+      "./tools/test.ps1",
+      "./tools/render-examples.ps1"
     ]
   },
   "sensitivePaths": [
