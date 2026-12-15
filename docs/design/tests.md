@@ -48,7 +48,9 @@ bullet, never another one: parallel PRs then change different lines and do not c
   and frame data match their scripts, except `examples/rig-walk/`, whose `base.py` has no
   `draw:` line (it is rendered again, but not compared with the committed images).
 - `kit_check.py` (`setup`): passes a coherent kit; fails a building at half scale, an asset
-  without the outline of its kind and one off the palette; gives one error line for a missing
+  without the outline of its kind and one off the palette; also runs the checks of
+  `check_asset.py`: names the one asset with too little contrast and counts it once, names the
+  frame of a sheet that touches the top edge; gives one error line for a missing
   file, an unknown kind or a sheet whose data does not match; measures an animation sheet row
   by row and names the row that fails.
 - `check_frames.py` (`setup`): reports each defect of a strip drawn in the test with its frame
