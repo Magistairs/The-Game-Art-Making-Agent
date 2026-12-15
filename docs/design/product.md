@@ -244,8 +244,9 @@ under First use):
   A gap of 1 to 4 pixels takes the edge colour of the parent part of the nearest joint. It
   refuses an off-palette base drawing, a part that leaves the frame and a target out of reach
   (exit 2), and writes nothing then or when a frame check fails (exit 1). The skill draws the
-  parts with a `code-drawn` script and reviews the strip with the motion sheet and checklist;
-  it does not run `check_asset.py`. `examples/rig-walk/` is a complete 6-frame walk.
+  parts with a `code-drawn` script, reviews the strip with the motion sheet and checklist,
+  then (#311) runs `check_asset.py` on the finished strip when the project has a contract and
+  commits it only when that exits 0; the base drawing is not checked. `examples/rig-walk/` is a complete 6-frame walk.
 - Style contract (#147, M3): [docs/style-contract.md](../style-contract.md) defines one JSON
   file per project holding the checkable facts of its style document (palette path, view
   among `side`, `top-down` and `three-quarter`, pixel art or not, pixels per game unit,
@@ -270,15 +271,22 @@ under First use):
   the tiles the object blocks in the contract's unit. For a strip it keeps the frame data and
   measures the first frame, and a `code-drawn` redraw keeps its keys. It never overwrites a
   JSON file that is not asset data, and writes nothing on an error (exit 2). The `code-drawn`
-  skill only says to run it again when an animation's drawing changes. The `setup` skill
+  skill says to run it again when an animation's drawing changes. Step 6 of `setup` (#313)
+  runs it for each asset whose kind has `heightUnits`, before the kit check: it asks the user
+  once which tiles the asset blocks (an answer of none is valid, never guessed), passes
+  `--footprint` only then, and commits the data file with the asset. An icon, an interface
+  asset or a ground tile gets none. The `setup` skill
   writes the contract with the user (#148), and `code-drawn`, `agy-sprite` and `agy-tiles`
   take the size, view and grid from it when the project has one.
 - Scene mock-up (#157): `processes/setup/scripts/scene.py` places the project's tiles and
   objects on an orthogonal grid at their real size, each object's anchor (from its asset data
   file, else measured) on its cell, lower ones in front, and prints each object's height in
   pixels and game units. A ground tile is a whole PNG or one numbered tile of a sheet that has
-  a data file (`tileSize`, `columns`), such as a set of `transition-tiles`. No skill calls it
-  yet.
+  a data file (`tileSize`, `columns`), such as a set of `transition-tiles`. Step 6 of `setup`
+  (#310) runs it once the kit list holds a ground tile and an object: it proposes a
+  `scene.json` next to the kit list (a small map, with the cells from the game design
+  documents) for the user to confirm, then adds each new asset to it, gives the user the
+  picture and the height lines, and commits the scene file but not the picture.
 - Contact sheet (#134): `processes/setup/scripts/contact_sheet.py` lays out every PNG of a
   folder (recursively, sorted by path, skipping the processes' previews, strips and frames,
   and agy's own `.agy.png` image of a still sprite, #250; each opened as PNG only, #236)
