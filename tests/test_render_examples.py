@@ -1,3 +1,4 @@
+import json
 import shutil
 import subprocess
 import tempfile
@@ -31,3 +32,19 @@ class RenderExamplesTest(unittest.TestCase):
             self.assertEqual([output for output in outputs if not output.is_file()], [])
             (examples / "potion" / "palette.json").write_text("{}", encoding="utf-8")
             self.assertNotEqual(render(examples).returncode, 0)
+
+    def test_refuses_an_agy_process_before_running_anything(self):
+        with tempfile.TemporaryDirectory() as folder:
+            examples = Path(folder) / "examples"
+            # A valid folder sorts first: its output must not exist, as nothing ran.
+            shutil.copytree(ROOT / "examples" / "potion", examples / "a-first")
+            (examples / "a-first" / "potion.png").unlink()
+            (examples / "b-agy").mkdir()
+            (examples / "b-agy" / "render.json").write_text(json.dumps(
+                {"commands": [["processes/agy-sprite/scripts/still.py"]]}), encoding="utf-8")
+            run = subprocess.run(
+                ["pwsh", "-NoProfile", "-File", str(ROOT / "tools" / "render-examples.ps1"),
+                 "-Examples", str(examples)], capture_output=True, text=True)
+            self.assertNotEqual(run.returncode, 0)
+            self.assertIn("agy process refused", run.stdout + run.stderr)
+            self.assertFalse((examples / "a-first" / "potion.png").exists())
