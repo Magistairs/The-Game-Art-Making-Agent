@@ -4,6 +4,7 @@
   "frameWidth": 48,
   "frameHeight": 64,
   "frameMs": 150,
+  "holePixels": 1,
   "rows": [
     {
       "variant": {

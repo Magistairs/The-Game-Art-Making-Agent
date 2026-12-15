@@ -1,9 +1,11 @@
 {
   "commands": [
     ["processes/code-drawn/scripts/draw.py", "sailor.py", "palette.json", "sailor.png",
-     "--palette-only", "--preview", "sailor.gif", "--scale", "6", "--ground", "#2b5c31"],
+     "--palette-only", "--preview", "sailor.gif", "--scale", "6", "--ground", "#27552d"],
+    ["processes/code-drawn/scripts/draw.py", "keeper.py", "palette.json", "keeper.png",
+     "--palette-only", "--preview", "keeper.gif", "--scale", "6", "--ground", "#27552d"],
     ["processes/code-drawn/scripts/draw.py", "cottage.py", "palette.json", "cottage.png", "--palette-only"],
-    ["processes/code-drawn/scripts/draw.py", "hall.py", "palette.json", "hall.png", "--palette-only"],
+    ["processes/code-drawn/scripts/draw.py", "shop.py", "palette.json", "shop.png", "--palette-only"],
     ["processes/code-drawn/scripts/draw.py", "grass.py", "palette.json", "grass.png", "--palette-only"],
     ["processes/code-drawn/scripts/draw.py", "sand.py", "palette.json", "sand.png", "--palette-only"],
     ["processes/transition-tiles/scripts/transitions.py", "sand.png", "grass.png", ".",

@@ -1,20 +1,39 @@
-# Kit: a sailor, two buildings and two grounds, drawn by code
+# Kit: two characters and two buildings from agy, two grounds drawn by code
 
-One small kit made only by code, free and replayable: its character, buildings and ground are
-meant to look like one game. [style.md](style.md) is its style document,
+One small kit that looks like one game: agy, an image generator, drew the characters and the
+buildings, and a script drew the ground. Rebuilding it is free: the scripts read the committed
+agy images and never call agy. [style.md](style.md) is its style document,
 [palette.json](palette.json) its palette and [contract.json](contract.json) its style contract.
 
 | Asset | Script | Output |
 |---|---|---|
-| The sailor, walking down, left, right and up, 4 frames each (48x64) | [sailor.py](sailor.py) | `sailor.png`, `sailor.json`, `sailor.gif` |
-| A cottage, the small building (128x112) | [cottage.py](cottage.py) | `cottage.png` |
-| A hall, the large building (192x160) | [hall.py](hall.py) | `hall.png` |
+| The sailor, walking down, left, right and up, 4 frames each (48x64) | [sailor.py](sailor.py), from the sheets [down](../sailor/walk-sheet.jpg), [right](../sailor/walk-side.jpg) and [up](../sailor/walk-up.jpg) | `sailor.png`, `sailor.json`, `sailor.gif` |
+| The shopkeeper, walking down, 4 frames (48x64) | [keeper.py](keeper.py), from [keeper.jpg](keeper.jpg) | `keeper.png`, `keeper.json`, `keeper.gif` |
+| A cottage (208x160) | [cottage.py](cottage.py), from [cottage.jpg](cottage.jpg) | `cottage.png` |
+| A fishing shop (208x160) | [shop.py](shop.py), from [shop.jpg](shop.jpg) | `shop.png` |
 | Grass and sand, seamless ground tiles (32x32) | [grass.py](grass.py), [sand.py](sand.py) | `grass.png`, `sand.png` |
 | The 16 transition tiles from sand to grass | `transitions.py` | `shore-transitions.png`, `.json`, `-preview.png` |
 | The scene | [scene.json](scene.json), `scene.py` | `scene.png` |
 
-All the scripts use [shapes.py](shapes.py). Look at `scene.png` at its real scale, and at
-`sailor.gif`, which shows the four walks at once.
+Each agy image has its prompt next to it (`<name>.prompt.md`). In such an image one drawn pixel
+covers a block of image pixels, about 9 for the characters and 4.5 for the buildings. [agy.py](agy.py)
+turns each block into exactly one pixel, so nothing is blurred or scaled and every asset has the same
+pixel size; the colours are then brought to the palette. The sailor walking left is the mirror of
+the one walking right.
+
+A prompt alone does not fix the pixel size. [shop.guide.png](shop.guide.png), a reference image made
+by a script, holds the real sailor and a plain block for the building on one exact grid: agy then
+drew the shop on that same grid. It did not keep the size of the block (140 pixels wide, the shop has
+178), probably because it copied the cottage that the prompt gives as the style.
+
+The same grid is not enough either: in a first cottage, [cottage-front.jpg](cottage-front.jpg), agy drew
+the roof in blocks of 2x2 equal pixels, so it looked half as fine as the shop. In
+[cottage.guide.png](cottage.guide.png) that roof is a flat colour, and agy drew its tiles again with the
+shop as the reference. The first cottage stays here only because the shop's prompt refers to it. The sailor in the
+images of the buildings is there for scale only, and the scripts leave him out.
+
+The ground scripts share [shapes.py](shapes.py). Look at `scene.png` at its real scale, and at
+`sailor.gif` (the four walks at once) and `keeper.gif`.
 
 ## Draw everything
 
@@ -29,9 +48,10 @@ It runs the commands of [render.json](render.json), from this folder, and rebuil
 image of the kit. The same commands by hand, from `examples/kit/` (`python` on Windows):
 
 ```
-python3 ../../processes/code-drawn/scripts/draw.py sailor.py palette.json sailor.png --palette-only --preview sailor.gif --scale 6 --ground "#2b5c31"
+python3 ../../processes/code-drawn/scripts/draw.py sailor.py palette.json sailor.png --palette-only --preview sailor.gif --scale 6 --ground "#27552d"
+python3 ../../processes/code-drawn/scripts/draw.py keeper.py palette.json keeper.png --palette-only --preview keeper.gif --scale 6 --ground "#27552d"
 python3 ../../processes/code-drawn/scripts/draw.py cottage.py palette.json cottage.png --palette-only
-python3 ../../processes/code-drawn/scripts/draw.py hall.py palette.json hall.png --palette-only
+python3 ../../processes/code-drawn/scripts/draw.py shop.py palette.json shop.png --palette-only
 python3 ../../processes/code-drawn/scripts/draw.py grass.py palette.json grass.png --palette-only
 python3 ../../processes/code-drawn/scripts/draw.py sand.py palette.json sand.png --palette-only
 python3 ../../processes/transition-tiles/scripts/transitions.py sand.png grass.png . --name shore --pixel-art
@@ -45,15 +65,16 @@ From `examples/kit/`; each command exits 0:
 ```
 python3 ../../processes/setup/scripts/contract.py contract.json
 python3 ../../processes/setup/scripts/check_asset.py contract.json sailor.png --kind character
-python3 ../../processes/setup/scripts/check_asset.py contract.json cottage.png --kind small-building
-python3 ../../processes/setup/scripts/check_asset.py contract.json hall.png --kind large-building
+python3 ../../processes/setup/scripts/check_asset.py contract.json keeper.png --kind character
+python3 ../../processes/setup/scripts/check_asset.py contract.json cottage.png --kind building
+python3 ../../processes/setup/scripts/check_asset.py contract.json shop.png --kind building
 python3 ../../processes/setup/scripts/check_asset.py contract.json grass.png --kind ground
 python3 ../../processes/setup/scripts/check_asset.py contract.json sand.png --kind ground
 python3 ../../processes/setup/scripts/kit_check.py contract.json kit.json
 python3 ../../processes/agy-tiles/scripts/tiles.py check grass.png sand.png
 ```
 
-`check_asset.py` measures every frame of the sailor's sheet, `kit_check.py` compares the scale,
-the outline and the palette of the five assets, and `tiles.py check` measures the seams of the two
+`check_asset.py` measures every frame of the characters' sheets, `kit_check.py` compares the scale
+and the palette of the six assets, and `tiles.py check` measures the seams of the two
 ground tiles. `./tools/test.ps1` runs all of these, and compares a redraw of the kit with the
 committed images.

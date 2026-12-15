@@ -18,22 +18,23 @@
     "f": { "file": "shore-transitions.png", "tile": 15 }
   },
   "map": [
-    "ffffffffff5000000000",
-    "ffffffffff5000000000",
-    "ffffffffff5000000000",
-    "ffffffffffd400000000",
-    "fffffffffffd40000000",
-    "ffffffffffff50000000",
-    "ffffffffffffd4000000",
-    "ffffffffffff71000000",
-    "fffffffffff7108ccccc",
-    "ffffffffff7100afffff",
-    "fffffffff71000afffff",
-    "fffffffff50000afffff"
+    "fffffff5000affffffff",
+    "fffffff5000affffffff",
+    "fffffff5000affffffff",
+    "fffffff5000affffffff",
+    "fffffff5000affffffff",
+    "fffffff5000affffffff",
+    "fffffff5000affffffff",
+    "fffffff50002bfffffff",
+    "fffff731000023bfffff",
+    "fff7310000000023bfff",
+    "f73100000000000023bf",
+    "31000000000000000023"
   ],
   "objects": [
-    { "file": "hall.png", "kind": "large-building", "cell": [6, 5] },
-    { "file": "cottage.png", "kind": "small-building", "cell": [4, 9] },
-    { "file": "sailor.png", "kind": "character", "cell": [13, 8] }
+    { "file": "cottage.png", "kind": "building", "cell": [3, 7] },
+    { "file": "shop.png", "kind": "building", "cell": [15, 7] },
+    { "file": "sailor.png", "kind": "character", "cell": [8, 8] },
+    { "file": "keeper.png", "kind": "character", "cell": [10, 9] }
   ]
 }

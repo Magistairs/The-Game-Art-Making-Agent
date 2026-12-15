@@ -4,11 +4,10 @@
   "pixelArt": true,
   "unit": 32,
   "ground": "grass-3",
-  "outline": { "colour": "ink", "width": 1 },
+  "outline": { "colour": null, "width": 0 },
   "kinds": {
     "character": { "size": [48, 64], "anchor": "bottom-centre", "heightUnits": 1.75 },
-    "small-building": { "size": [128, 112], "anchor": "bottom-centre", "heightUnits": 3 },
-    "large-building": { "size": [192, 160], "anchor": "bottom-centre", "heightUnits": 5 },
+    "building": { "size": [208, 160], "anchor": "bottom-centre", "heightUnits": 4.8 },
     "ground": { "size": [32, 32], "anchor": "centre", "groundTile": true }
   }
 }
