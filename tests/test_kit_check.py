@@ -73,12 +73,15 @@ class TestKitCheck(unittest.TestCase):
         kit.write_text(json.dumps(entries + list(extra)), encoding="utf-8")
         return [str(contract), str(kit)]
 
-    def check(self, assets, extra=()):
-        """The exit code and the lines printed."""
+    def run_main(self, arguments):
+        """The exit code and the lines printed for a command line."""
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
-            code = kit_check.main(self.arguments(assets, extra))
+            code = kit_check.main(arguments)
         return code, output.getvalue().splitlines()
+
+    def check(self, assets, extra=()):
+        return self.run_main(self.arguments(assets, extra))
 
     def failures(self, lines):
         return [line.split(": ")[0] for line in lines if line.startswith(("fail ", "error "))]
@@ -104,11 +107,10 @@ class TestKitCheck(unittest.TestCase):
         self.assertIn("unit is 16", failure)
         self.assertEqual(lines[-1], "3 assets: 2 ok, 1 failed")
 
-    def test_outline_under_half_the_median_of_its_kind(self):
+    def test_asset_without_the_contract_outline_fails_once(self):
         kit = {"hero": character(), "ally": character(), "enemy": character(outline=STONE)}
         code, lines = self.check(kit)
-        # One fault, two true lines (against its kind and against the contract): one failed asset.
-        self.assertEqual((code, self.failures(lines)), (1, ["fail outline enemy.png"] * 2), lines)
+        self.assertEqual((code, self.failures(lines)), (1, ["fail outline enemy.png"]), lines)
         self.assertEqual(lines[-1], "3 assets: 2 ok, 1 failed")
         self.contract["outline"] = {"colour": None, "width": 0}
         code, lines = self.check(kit)
@@ -133,10 +135,7 @@ class TestKitCheck(unittest.TestCase):
             "frames": 2, "frameWidth": 16, "frameHeight": 25,
             "rows": [{"y": 25 * i, "variant": {"dir": name}} for i, name in enumerate(heights)],
         }), encoding="utf-8")
-        output = io.StringIO()
-        with contextlib.redirect_stdout(output):
-            code = kit_check.main(arguments)
-        lines = output.getvalue().splitlines()
+        code, lines = self.run_main(arguments)
         self.assertEqual([line.split()[0:2] for line in lines[1:5]], [
             ["hero.png", "(dir=down)"], ["hero.png", "(dir=left)"], ["hero.png", "(dir=up)"],
             ["house.png", "building"]])
@@ -145,10 +144,7 @@ class TestKitCheck(unittest.TestCase):
         # Data that does not match the image is one error line, a failed asset.
         (self.folder / "hero.json").write_text(json.dumps(
             {"frames": 3, "frameWidth": 16, "frameHeight": 25}), encoding="utf-8")
-        output = io.StringIO()
-        with contextlib.redirect_stdout(output):
-            code = kit_check.main(arguments)
-        lines = output.getvalue().splitlines()
+        code, lines = self.run_main(arguments)
         self.assertEqual((code, self.failures(lines)), (1, ["error hero.png"]), lines)
 
     def test_asset_failing_a_check_of_check_asset_is_named_alone_and_counted_once(self):
@@ -166,10 +162,7 @@ class TestKitCheck(unittest.TestCase):
         arguments = self.arguments({"hero": ("character", sheet)})
         (self.folder / "hero.json").write_text(json.dumps(
             {"frames": 2, "frameWidth": 16, "frameHeight": 25}), encoding="utf-8")
-        output = io.StringIO()
-        with contextlib.redirect_stdout(output):
-            code = kit_check.main(arguments)
-        lines = output.getvalue().splitlines()
+        code, lines = self.run_main(arguments)
         self.assertEqual((code, self.failures(lines)), (1, ["fail margin (frame 1) hero.png"]), lines)
 
     def test_missing_file_and_unknown_kind_are_one_error_line_each(self):

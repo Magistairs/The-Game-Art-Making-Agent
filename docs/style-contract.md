@@ -107,8 +107,6 @@ outline share (blank when `outline.colour` is `null`) and palette share, both me
 `check_asset.py`. Then come the failures:
 
 - `fail scale`: the pixels per game unit differ from `unit` by more than 10 %;
-- `fail outline`: the outline share is under half the median of the assets of the same kind
-  (skipped when `outline.colour` is `null`);
 - `fail palette`: the palette share is more than 10 points under the median of the kit;
 - `fail <check>`: any check of `check_asset.py` that applies to the asset (`size`, `alpha`,
   `anchor`, `margin`, `contrast`, `outline`, and `opaque` for a ground tile), with its thresholds.
@@ -124,12 +122,10 @@ the first frame of the row and failed by name; it counts as one asset in the las
 `check_asset.py` checks run frame by frame, and a `fail` line names the row and frame. Data
 that does not match the image is an `error` line.
 
-An asset with several failures is one failed asset in the last line. The `outline` of
-`check_asset.py` and the `outline` above can both fail for one fault: both lines are true.
+An asset with several failures is one failed asset in the last line.
 
-The outline and palette checks compare the assets with each other: a kind with one asset
-cannot fail `outline` against its kind, and a fault shared by most of the kit does not show
-there; the `check_asset.py` checks do not depend on the other assets.
+The palette check compares the assets with each other: a fault shared by most of the kit does
+not show there; the `check_asset.py` checks do not depend on the other assets.
 
 ## Mock-up of a game screen
 
