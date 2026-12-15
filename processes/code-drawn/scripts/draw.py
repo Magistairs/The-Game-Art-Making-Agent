@@ -275,12 +275,18 @@ def render(script, palette):
     checks = check_rows(rows, namespace.get("GROUNDED") is True, limits)
     sheet = None
     if all(passed for _, passed, _ in checks):
-        width, height = rows[0][1][0].size
-        sheet = Image.new("RGBA", (width * count, height * len(rows)))
-        for row, (_, frames) in enumerate(rows):
-            for i, frame in enumerate(frames):
-                sheet.paste(frame, (i * width, row * height))
+        sheet = paste_sheet(rows)
     return sheet, rows, frame_ms, checks, limits
+
+
+def paste_sheet(rows):
+    """The sheet of the rows: the frames of a row side by side, the rows one under the other."""
+    width, height = rows[0][1][0].size
+    sheet = Image.new("RGBA", (width * len(rows[0][1]), height * len(rows)))
+    for row, (_, frames) in enumerate(rows):
+        for i, frame in enumerate(frames):
+            sheet.paste(frame, (i * width, row * height))
+    return sheet
 
 
 def frame_data(output_path, rows, frame_ms, limits):
@@ -357,7 +363,14 @@ def main(script, palette, output, preview=None, scale=8, palette_only=False, gro
         if found:
             report_off_palette(found)
             sys.exit(1)
-    output_path = Path(output)
+    checked = ", palette check passed" if palette_only else ""
+    write_outputs(image, rows, frame_ms, limits, Path(output), preview, scale, gif, ground, kept, checked)
+
+
+def write_outputs(image, rows, frame_ms, limits, output_path, preview, scale, gif, ground,
+                  kept=None, checked=""):
+    """Writes the sheet, its .json file (when frame_ms is set) and the preview, then says so."""
+    count = len(rows[0][1])
     output_path.parent.mkdir(parents=True, exist_ok=True)
     image.save(output_path, "PNG")
     if frame_ms is not None:
@@ -374,7 +387,6 @@ def main(script, palette, output, preview=None, scale=8, palette_only=False, gro
                       preview_path, scale, ground, frame_ms)
         else:
             enlarge(shown, scale).save(preview_path, "PNG")
-    checked = ", palette check passed" if palette_only else ""
     print(f"{output_path.name} written ({image.width}x{image.height}){checked}")
 
 
