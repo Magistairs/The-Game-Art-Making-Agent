@@ -1,8 +1,10 @@
-"""The sailor of the kit walking in four directions, 32x32, 4 frames each. Drawn with Pillow 13.0.0.
+"""The sailor of the kit walking in four directions, 48x64, 4 frames each. Drawn with Pillow 13.0.0.
 
-One row per direction: down, left, right, up. It starts from the sailor of
-examples/pixel-meadow/meadow.py, redrawn with an outline all round and seen from the side and
-from behind. Left is right mirrored with the light kept on the upper left.
+One row per direction: down, left, right, up. The figure is about 36 x 57 pixels, drawn on the
+pixel grid of examples/sailor/walk-sheet.jpg (a visual reference only: nothing here is traced or
+resampled): woven straw hat with a blue band, face with cheeks and a smile, open coral jacket over
+a cream shirt, leather satchel and strap, rolled-up jeans, boots. Left is right mirrored, with the
+light kept on the upper left.
 
 Re-run from this folder; the GIF shows the four rows at once, on the grass:
     python ../../processes/code-drawn/scripts/draw.py sailor.py palette.json sailor.png --palette-only --preview sailor.gif --scale 6 --ground "#2b5c31"
@@ -20,103 +22,130 @@ FRAMES = 4
 FRAME_MS = 150
 GROUNDED = True
 VARIANTS = {"direction": ["down", "left", "right", "up"]}
-SIZE = (32, 32)
+SIZE = (48, 64)
 
-DETAILS = {"k": "ink", "w": "glint", "c": "jacket-4", "m": "skin-1", "e": "skin-2",
-           "h": "straw-5", "l": "leather-5"}
-# Side view, per frame: the near leg's foot and lift, then the far leg's. The body drops by one
-# pixel on the frames that step (odd frames).
-SIDE_LEGS = ((0, 0, -2, 0), (3, 0, -3, 2), (0, 0, 2, 0), (-3, 2, 3, 0))
+DETAILS = {"k": "ink", "w": "glint", "h": "straw-5", "b": "band-5", "a": "skin-2", "m": "skin-1",
+           "l": "hair-2", "g": "straw-3"}
+# Down and up: the height each foot is lifted, left then right, per frame.
+LIFTS = ((0, 0), (2, 0), (0, 0), (0, 2))
 SWING = (0, 1, 0, -1)  # the arms: one goes down while the other goes up
+# Side view, per frame: the near leg's foot and lift, then the far leg's.
+SIDE_LEGS = ((0, 0, -3, 0), (4, 0, -4, 3), (0, 0, 3, 0), (-4, 3, 4, 0))
+SIDE_ARM = (0, -3, 0, 3)
 
 
-def leg_front(c, left, raised):
-    """A leg seen from the front or the back: the foot comes up when it steps."""
-    c.add(c.part("rectangle", (left, 22, left + 3, 27 - raised)), "trousers", 1)
-    c.add(c.part("rounded_rectangle", (left - 1, 28 - raised, left + 4, 30 - raised), radius=1),
-          "leather", 1)
-    c.paint(c.part("rectangle", (left, 27 - raised, left + 3, 27 - raised)), "trousers-5")  # rolled up
+def pair(c, shape, box, **options):
+    """A part and its mirror image: the sailor seen from the front or the back is symmetrical."""
+    return c.part(shape, box, **options) | c.part(shape, box, flip=True, **options)
+
+
+def hat(c, face, shade):
+    """The straw hat with its woven brim and crown and its blue band, the same from every side."""
+    brim = c.part("ellipse", (6, 14, 41, 24))
+    c.cast(brim, face, shade, 2)
+    c.add(brim, "straw", 2)
+    c.weave(brim, "straw-4", "straw-2", 19)
+    crown = c.part("ellipse", (14, 8, 33, 24)) & c.part("rectangle", (0, 0, 47, 18))
+    c.add(crown, "straw", 2)
+    c.weave(crown, "straw-4")
+    c.stamp(("hhh",), 18, 9, DETAILS)
+    band = c.part("rectangle", (13, 15, 34, 18))
+    c.add(band, "band", 1)
+    c.cast(band, brim, "straw", 2)
+    c.stamp(("bbb",), 16, 16, DETAILS)
+
+
+def leg_front(c, flip, lift):
+    """A leg seen from the front or the back, drawn as the left one; the foot comes up when it steps."""
+    leg = c.part("rectangle", (15, 48, 22, 56 - lift), flip=flip)
+    c.add(leg, "trousers", 2)
+    c.paint(c.part("rectangle", (15, 55 - lift, 22, 56 - lift), flip=flip), "trousers-5")  # rolled up
+    c.paint(c.part("line", (18, 49, 18, 53 - lift), flip=flip), "trousers-2")  # the seam
+    boot = c.part("rounded_rectangle", (13, 57 - lift, 22, 62 - lift), radius=2, flip=flip)
+    c.add(boot, "leather", 2)
+
+
+def arms_front(c, swing):
+    for flip, s in ((False, swing), (True, -swing)):
+        arm = c.part("rounded_rectangle", (7, 37 + s, 11, 47 + s), radius=2, flip=flip)
+        c.add(arm, "jacket", 1)
+        c.paint(c.part("line", (7, 45 + s, 11, 45 + s), flip=flip), "jacket-2")  # the cuff
+        hand = c.part("ellipse", (7, 46 + s, 11, 50 + s), flip=flip)
+        c.add(hand, "skin", 1)
+
+
+def ears(c):
+    for flip in (False, True):
+        c.add(c.part("ellipse", (13, 28, 16, 32), flip=flip), "skin", 1)
+        c.paint(c.part("rectangle", (14, 30, 14, 31), flip=flip), "skin-2")
+
+
+def front(c, frame):
+    for flip, lift in zip((False, True), LIFTS[frame]):
+        leg_front(c, flip, lift)
+    c.dy = frame % 2
+    jacket = c.part("rounded_rectangle", (11, 36, 36, 49), radius=3)
+    c.add(jacket, "jacket", 2)
+    shirt = c.part("rectangle", (20, 37, 27, 49))
+    c.add(shirt, "shirt", 1)
+    c.paint(c.part("line", (19, 38, 19, 48)), "jacket-2")  # the open edges of the jacket
+    c.paint(c.part("line", (28, 38, 28, 48)), "jacket-4")
+    c.paint(c.part("line", (17, 36, 20, 39)) | c.part("line", (30, 36, 27, 39)), "jacket-4")  # the collar
+    c.paint(c.part("line", (13, 45, 17, 45)) | c.part("line", (30, 45, 34, 45)), "jacket-2")  # the pockets
+    arms_front(c, SWING[frame])
+    c.paint(c.part("line", (33, 37, 17, 45)) & jacket, "leather-1")  # the strap
+    c.paint(c.part("line", (33, 38, 17, 46)) & shirt, "leather-2")
+    satchel = c.part("rounded_rectangle", (10, 44, 18, 53), radius=1)
+    c.add(satchel, "leather", 1)
+    c.paint(c.part("line", (11, 48, 17, 48)), "leather-1")  # the flap
+    c.stamp(("g", "g"), 14, 48, DETAILS)
+    ears(c)
+    face = c.part("rounded_rectangle", (15, 20, 32, 35), radius=5)
+    c.add(face, "skin", 2)
+    c.cast(face, shirt, "shirt", 1)
+    hat(c, face, "skin")
+    c.paint(c.part("rectangle", (16, 25, 31, 26)) & face, "hair-2")  # the fringe under the hat
+    c.stamp(("lll..l.ll.l..lll",), 16, 27, DETAILS)
+    for left in (19, 27):
+        c.stamp(("wk", "kk", "kk"), left, 28, DETAILS)  # the eyes
+    for left in (16, 29):
+        c.stamp(("aaa", "aaa"), left, 31, DETAILS)  # the cheeks
+    c.stamp(("aa",), 23, 32, DETAILS)  # the nose
+    c.stamp(("m....m", ".mmmm."), 21, 33, DETAILS)  # the smile
+
+
+def back(c, frame):
+    for flip, lift in zip((False, True), LIFTS[frame]):
+        leg_front(c, flip, lift)
+    c.dy = frame % 2
+    jacket = c.part("rounded_rectangle", (11, 36, 36, 49), radius=3)
+    c.add(jacket, "jacket", 2)
+    c.paint(c.part("line", (24, 39, 24, 48)), "jacket-2")  # the seam
+    c.paint(c.part("line", (17, 36, 30, 36)), "jacket-4")  # the collar's edge
+    c.paint(c.part("line", (13, 45, 17, 45), flip=True) | c.part("line", (30, 45, 34, 45), flip=True), "jacket-2")
+    arms_front(c, SWING[frame])
+    c.paint(c.part("line", (33, 37, 17, 45), flip=True) & jacket, "leather-1")  # the strap
+    satchel = c.part("rounded_rectangle", (10, 44, 18, 53), radius=1, flip=True)
+    c.add(satchel, "leather", 1)
+    c.paint(c.part("line", (11, 48, 17, 48), flip=True), "leather-1")
+    c.stamp(("g", "g"), 14, 48, DETAILS, flip=True)
+    c.add(c.part("rectangle", (20, 34, 27, 37)), "skin", 1)  # the neck
+    ears(c)
+    head = c.part("rounded_rectangle", (15, 20, 32, 35), radius=5)
+    c.add(head, "hair", 2)
+    c.weave(head, "hair-4", "hair-2", 30)
+    hat(c, head, "hair")
 
 
 def leg_side(c, foot, lift, far):
     """A leg seen from the side: the hip stays under the body, the foot moves."""
-    bottom = 27 - lift
-    trousers = c.part("polygon", [(13, 22), (16, 22), (16 + foot, bottom), (13 + foot, bottom)])
-    c.add(trousers, "trousers", 1)
-    boot = c.part("rounded_rectangle", (12 + foot, 28 - lift, 19 + foot, 30 - lift), radius=1)
-    c.add(boot, "leather", 1)
-    cuff = c.part("line", (13 + foot, bottom, 16 + foot, bottom))
-    if far:  # the far leg is in the shade of the body: one flat dark shade
-        c.paint(trousers, "trousers-2")
-        c.paint(boot, "leather-2")
-    c.paint(cuff, "trousers-3" if far else "trousers-5")  # rolled up
-
-
-def arms_front(c, swing):
-    for arm, hand, sign in (((7, 17, 10, 22), (7, 21, 10, 24), 1),
-                            ((21, 17, 24, 22), (21, 21, 24, 24), -1)):
-        s = swing * sign
-        c.add(c.part("rounded_rectangle", (arm[0], arm[1] + s, arm[2], arm[3] + s), radius=2), "jacket", 1)
-        c.add(c.part("ellipse", (hand[0], hand[1] + s, hand[2], hand[3] + s)), "skin", 1)
-
-
-def hat(c, head, shade, brim_box, crown_left):
-    """The straw hat with its blue band, the same from every side."""
-    brim = c.part("ellipse", brim_box)
-    c.cast(brim, head, shade)
-    c.add(brim, "straw", 1)
-    crown = c.part("rounded_rectangle", (crown_left, 2, crown_left + 11, 7), radius=3)
-    c.add(crown, "straw", 2)
-    band = c.part("rectangle", (crown_left, 5, crown_left + 11, 6))
-    c.add(band, "band", 1)
-    c.cast(band, brim, "straw")
-    c.stamp((".hhh", "hh.."), crown_left + 2, 3, DETAILS)
-    c.stamp(("hhhh",), brim_box[0] + 3, 7, DETAILS)
-
-
-def front(c, frame):
-    for number, left in enumerate((11, 17)):
-        leg_front(c, left, 2 if frame == (1, 3)[number] else 0)
-    c.dy = frame % 2
-    arms_front(c, SWING[frame])
-    c.add(c.part("rounded_rectangle", (10, 16, 21, 23), radius=1), "jacket", 2)
-    shirt = c.part("rectangle", (14, 16, 17, 22))
-    c.add(shirt, "shirt", 1)
-    c.paint(c.part("line", (18, 17, 18, 23)), "jacket-1")  # the open edge, in shadow
-    face = c.part("rounded_rectangle", (9, 5, 22, 16), radius=4)
-    c.add(face, "skin", 1)
-    c.cast(face, shirt, "shirt")
-    hat(c, face, "skin", (4, 4, 27, 10), 10)
-    c.paint(c.part("line", (19, 17, 11, 21)) & c.part("rounded_rectangle", (10, 16, 21, 23), radius=1),
-            "leather-1")  # the strap
-    satchel = c.part("rounded_rectangle", (8, 20, 12, 24), radius=1)
-    c.add(satchel, "leather", 1)
-    c.cast(satchel, c.part("rectangle", (11, 22, 14, 25)), "trousers")
-    for left in (12, 18):
-        c.stamp(("wk", "kk"), left, 12, DETAILS)
-    for left in (10, 20):
-        c.stamp(("cc",), left, 14, DETAILS)
-    c.stamp(("m..m", ".mm."), 14, 14, DETAILS)
-    c.stamp(("ll",), 10, 22, DETAILS)
-
-
-def back(c, frame):
-    for number, left in enumerate((11, 17)):
-        leg_front(c, left, 2 if frame == (1, 3)[number] else 0)
-    c.dy = frame % 2
-    arms_front(c, SWING[frame])
-    torso = c.part("rounded_rectangle", (10, 16, 21, 23), radius=1)
-    c.add(torso, "jacket", 2)
-    c.paint(c.part("line", (12, 17, 19, 17)), "jacket-4")  # the collar's edge
-    head = c.part("rounded_rectangle", (9, 5, 22, 16), radius=4)
-    c.add(head, "hair", 1)
-    hat(c, head, "hair", (4, 4, 27, 10), 10)
-    c.add(c.part("rectangle", (13, 15, 18, 16)), "skin", 1)  # the neck
-    c.paint(c.part("line", (19, 17, 11, 21), flip=True) & torso, "leather-1")  # the strap
-    satchel = c.part("rounded_rectangle", (8, 20, 12, 24), radius=1, flip=True)
-    c.add(satchel, "leather", 1)
-    c.cast(satchel, c.part("rectangle", (11, 22, 14, 25), flip=True), "trousers")
-    c.stamp(("ll",), 10, 22, DETAILS, flip=True)
+    tone = 2 if far else 3
+    leg = c.part("polygon", [(17, 48), (24, 48), (24 + foot, 56 - lift), (17 + foot, 56 - lift)])
+    c.add(leg, "trousers", 2, tone=tone)
+    c.paint(c.part("rectangle", (17 + foot, 55 - lift, 24 + foot, 56 - lift)),
+            "trousers-3" if far else "trousers-5")  # rolled up
+    boot = c.part("rounded_rectangle", (16 + foot, 57 - lift, 27 + foot, 62 - lift), radius=2)
+    c.add(boot, "leather", 2, tone=tone)
 
 
 def side(c, frame):
@@ -125,29 +154,34 @@ def side(c, frame):
     leg_side(c, far_foot, far_lift, far=True)
     leg_side(c, near_foot, near_lift, far=False)
     c.dy = frame % 2
-    swing = (0, 2, 0, -2)[frame]
-    far_arm = c.part("rounded_rectangle", (14 - swing, 17, 17 - swing, 22), radius=2)
-    far_hand = c.part("ellipse", (14 - swing, 21, 17 - swing, 24))
-    c.add(far_arm, "jacket", 1)
-    c.add(far_hand, "skin", 1)
-    c.paint(far_arm, "jacket-2")
-    c.paint(far_hand, "skin-2")
-    torso = c.part("rounded_rectangle", (11, 16, 20, 23), radius=1)
+    swing = SIDE_ARM[frame]
+    far_arm = c.part("rounded_rectangle", (21 - swing, 37, 25 - swing, 47), radius=2)
+    c.add(far_arm, "jacket", 1, tone=2)
+    c.add(c.part("ellipse", (21 - swing, 46, 25 - swing, 50)), "skin", 1, tone=2)
+    torso = c.part("rounded_rectangle", (16, 36, 31, 49), radius=3)
     c.add(torso, "jacket", 2)
-    c.add(c.part("rectangle", (18, 17, 19, 22)), "shirt", 1)
-    c.paint(c.part("line", (17, 17, 11, 21)) & torso, "leather-1")  # the strap
-    satchel = c.part("rounded_rectangle", (9, 20, 13, 25), radius=1)
+    shirt = c.part("rectangle", (29, 37, 31, 48)) & torso
+    c.add(shirt, "shirt", 1)
+    c.paint(c.part("line", (28, 38, 28, 48)), "jacket-2")  # the jacket's edge
+    c.paint(c.part("line", (28, 37, 17, 45)) & torso, "leather-1")  # the strap
+    satchel = c.part("rounded_rectangle", (13, 44, 21, 53), radius=1)
     c.add(satchel, "leather", 1)
-    c.add(c.part("rounded_rectangle", (14 + swing, 17, 17 + swing, 22), radius=2), "jacket", 1)
-    c.add(c.part("ellipse", (14 + swing, 21, 17 + swing, 24)), "skin", 1)
-    face = c.part("rounded_rectangle", (11, 5, 22, 16), radius=4)
-    c.add(face, "skin", 1)
-    c.add(c.part("rectangle", (23, 11, 23, 12)), "skin", 1)  # the nose
-    hat(c, face, "skin", (6, 4, 27, 10), 11)
-    c.stamp(("wk", "kk"), 18, 12, DETAILS)
-    c.stamp(("e", "e"), 13, 12, DETAILS)  # the ear
-    c.stamp(("cc",), 16, 14, DETAILS)
-    c.stamp(("m",), 21, 15, DETAILS)
+    c.paint(c.part("line", (14, 48, 20, 48)), "leather-1")
+    c.stamp(("g", "g"), 17, 48, DETAILS)
+    near_arm = c.part("rounded_rectangle", (21 + swing, 37, 25 + swing, 47), radius=2)
+    c.add(near_arm, "jacket", 1)
+    c.paint(c.part("line", (21 + swing, 45, 25 + swing, 45)), "jacket-2")
+    c.add(c.part("ellipse", (21 + swing, 46, 25 + swing, 50)), "skin", 1)
+    face = c.part("rounded_rectangle", (15, 20, 31, 35), radius=5)
+    c.add(face, "skin", 2)
+    c.add(c.part("rectangle", (32, 29, 32, 31)), "skin", 1)  # the nose
+    c.add(c.part("rounded_rectangle", (15, 24, 22, 34), radius=3) & face, "hair", 1, tone=2)
+    c.add(c.part("ellipse", (19, 28, 22, 32)), "skin", 1, tone=2)  # the ear, over the hair
+    hat(c, face, "skin")
+    c.paint(c.part("rectangle", (22, 25, 31, 26)) & face, "hair-2")  # the fringe under the hat
+    c.stamp(("wk", "kk", "kk"), 27, 28, DETAILS)  # the eye
+    c.stamp(("aaa", "aaa"), 25, 31, DETAILS)  # the cheek
+    c.stamp(("mmm",), 28, 33, DETAILS)  # the smile
 
 
 def draw(palette, direction, frame):

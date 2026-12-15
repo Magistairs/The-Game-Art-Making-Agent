@@ -50,17 +50,18 @@ class Canvas:
         for xy in pixels:
             self.pen.point(xy, fill=self.palette[colour])
 
-    def add(self, pixels, material, depth=2):
-        """Base shade, a lit rim towards the light, a shaded band away from it."""
-        self.paint(pixels, f"{material}-3")
-        self.paint(rim(pixels, *LIGHT), f"{material}-4")
-        self.paint(rim(pixels, -LIGHT[0] * depth, -LIGHT[1] * depth), f"{material}-2")
+    def add(self, pixels, material, depth=2, tone=3):
+        """Base shade `tone`, a lit rim towards the light, a shaded band away from it. A face that
+        the light does not reach takes a lower tone, so that two faces of a volume read apart."""
+        self.paint(pixels, f"{material}-{tone}")
+        self.paint(rim(pixels, *LIGHT), f"{material}-{min(tone + 1, 5)}")
+        self.paint(rim(pixels, -LIGHT[0] * depth, -LIGHT[1] * depth), f"{material}-{max(tone - 1, 1)}")
         self.silhouette |= pixels
 
-    def cast(self, over, under, material, depth=1):
+    def cast(self, over, under, material, depth=1, tone=2):
         """The shadow a part drops on what lies under it."""
         self.paint({(x, y) for x, y in under - over
-                    if any((x, y - i) in over for i in range(1, depth + 1))}, f"{material}-2")
+                    if any((x, y - i) in over for i in range(1, depth + 1))}, f"{material}-{tone}")
 
     def courses(self, pixels, top, material, height, width):
         """Rows of tiles or stones: a shadow line under each row, and a joint every `width`
@@ -70,6 +71,13 @@ class Canvas:
             if step == height - 1 or (x + width // 2 * (row % 2)) % width == 0:
                 self.pen.point((x, y), fill=self.palette[f"{material}-2"])
 
+    def weave(self, pixels, light, dark=None, split=0):
+        """A woven texture inside a part, away from its edge: dashes of two pixels, a row's dashes
+        half a period from the one above. Rows from `split` down take the colour `dark`."""
+        for x, y in pixels:
+            if all((x + i, y + j) in pixels for i, j in NEIGHBOURS) and (x + 3 * (y % 2)) % 6 < 2:
+                self.pen.point((x, y), fill=self.palette[dark if dark and y >= split else light])
+
     def stamp(self, grid, left, top, colours, flip=None):
         """A detail typed as a small grid of palette names; "." leaves what is under it."""
         for y, row in enumerate(grid):
@@ -78,12 +86,17 @@ class Canvas:
                     self.pen.point((self.column(left + x, flip), top + y + self.dy),
                                    fill=self.palette[colours[key]])
 
-    def finish(self, tidy_lone=True):
-        """The ink outline all round the silhouette, then the image."""
+    def finish(self, tidy_lone=True, shadow=None, shadow_colour=None):
+        """The ink outline all round the silhouette, then the image. `shadow`, the pixels of the
+        ground in the building's shade, is painted last, on what is still empty and without outline."""
         around = {(x + i, y + j) for x, y in self.silhouette for i, j in NEIGHBOURS} - self.silhouette
         self.paint(around, "ink")
         if tidy_lone:
             tidy(self.image, keep=ImageColor.getcolor(self.palette["glint"], "RGBA"))
+        if shadow:
+            empty = {xy for xy in shadow - self.silhouette - around
+                     if 0 <= xy[0] < self.size[0] and 0 <= xy[1] < self.size[1]}
+            self.paint(empty, shadow_colour)
         return self.image
 
 
