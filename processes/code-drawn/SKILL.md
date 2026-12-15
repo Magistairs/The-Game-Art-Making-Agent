@@ -352,6 +352,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check_asset.py" <contract
 `<kind>` is the kind of the kit plan entry being made; without one, ask the user. With no user
 to ask, skip the check and say so in your report: do not guess a kind.
 On exit 1, fix the script, run it again and check again: commit only once the check exits 0.
+For a `groundTile` kind the check skips `contrast`, `outline` and `margin` and prints so;
+mention it in your report.
 On exit 2 (usage error), commit nothing and report the message. An animation strip and a
 `VARIANTS` sheet are checked the same way: the script writes `<asset>.json` with `frames`, so
 `check_asset.py` measures each frame, and each `fail` line names its row and frame (the frame

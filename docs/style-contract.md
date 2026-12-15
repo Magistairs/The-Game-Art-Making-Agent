@@ -179,6 +179,7 @@ cell outside the map gives one error line and exit 2, and nothing is written.
 | `kinds.<name>.size` | `[width, height]` | Size of the asset in pixels, two positive whole numbers. |
 | `kinds.<name>.anchor` | string | Point of the image placed on the game position: `bottom-centre` or `centre`. |
 | `kinds.<name>.heightUnits` | positive number, optional | Height of the drawn subject, in game units. |
+| `kinds.<name>.groundTile` | true or false, optional | Whether the kind is a ground tile that repeats (absent: no). Its `size` must be `unit` x `unit`. `check_asset.py` then checks `size` and that every pixel is fully opaque, and skips `contrast`, `outline` and `margin` (it prints that they do not apply): a tile has the colour of the ground and no silhouette. Seams are checked by `tiles.py check`. |
 
 ## Example
 
