@@ -219,8 +219,24 @@ Give the user its output, with each `fail` and `error` line (on exit 2, its mess
 failure, the new asset stays committed and `yes`: do not redraw or edit it or any other asset
 unless the user asks.
 
-In every case, commit the plan and the kit list, with the style document, the palette file and
-the style contract if they are not committed yet.
+**Show the kit as one scene** after the kit check, once the kit list holds at least one asset of
+a kind with `groundTile` and one of a kind with `heightUnits` (before that, say nothing of a
+scene). The scene file is next to the kit list, in the
+[scene file format](../../docs/style-contract.md#mock-up-of-a-game-screen). If there is none,
+propose its path (`scene.json`) and a small map, with the cell of each object from the game
+design documents, and write it once the user confirms both. If there is one, keep it and only
+add the new asset (its tile or its object). Place as objects only the kinds with `heightUnits`,
+never an icon or an interface asset. Run (on Windows, `python`):
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/scene.py" <contract path> <scene file> <picture path>
+```
+
+Give the user the picture's path and the height lines it prints, or its error line on exit 2.
+Change no asset unless the user asks. The picture is not committed, like a contact sheet.
+
+In every case, commit the plan and the kit list (and the scene file, when there is one), with
+the style document, the palette file and the style contract if they are not committed yet.
 
 Make only this asset. The user asks for the others one at a time: make each the same way, as
 step 6 does for the entry they name.
