@@ -22,5 +22,12 @@ set: 1 top-left, 2 top-right, 4 bottom-left, 8 bottom-right), `<name>-transition
 `<name>-transitions-preview.png`. Use `--pixel-art` for pixel art: no colour is added.
 Another `--seed` draws another border.
 
+The JSON file also holds a `recipe` (the two tile paths relative to it, the seed, the pixel-art
+option): after a palette change, the [code-drawn](../code-drawn/SKILL.md) batch command
+(`redraw.py`) builds the set again from its new tiles, with no preview map. Build a set made
+before this once more with this command to give it a recipe; until then the batch lists it as
+`skipped`. Keep the tiles and the output folder on one drive (Windows): the recipe needs a
+relative path.
+
 Look at the preview map next to the project's style document. Commit the sheet and the JSON
 file with the two tiles and the command, not the preview.

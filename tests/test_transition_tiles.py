@@ -142,7 +142,9 @@ class TestTransitionTiles(unittest.TestCase):
         self.assertEqual(pairs, [
             ("image", "shore-transitions.png"), ("tileSize", SIDE), ("columns", 4),
             ("cornerBits", [("topLeft", 1), ("topRight", 2),
-                            ("bottomLeft", 4), ("bottomRight", 8)])])
+                            ("bottomLeft", 4), ("bottomRight", 8)]),
+            ("recipe", [("lower", "../lower.png"), ("upper", "../upper.png"),
+                        ("seed", 0), ("pixelArt", False)])])
 
     def test_preview_is_an_enlarged_map_with_an_island_and_a_hole(self):
         output = self.build(solid(LOW), solid(UP), "--pixel-art")

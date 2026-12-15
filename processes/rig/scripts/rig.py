@@ -363,22 +363,8 @@ def main(argv=None):
         print("{} {}: {}".format("ok  " if passed else "FAIL", name, detail))
     if not all(passed for _, passed, _ in checks):
         return 1
-    width, height = frames[0].size
-    strip = Image.new("RGBA", (width * len(frames), height))
-    for index, frame in enumerate(frames):
-        strip.paste(frame, (index * width, 0))
-    output = arguments.output
-    output.parent.mkdir(parents=True, exist_ok=True)
-    strip.save(output, "PNG")
-    output.with_suffix(".json").write_text(
-        draw.frame_data(output, rows, frame_ms, {}), encoding="utf-8", newline="\n")
-    if arguments.preview:
-        arguments.preview.parent.mkdir(parents=True, exist_ok=True)
-        if gif:
-            draw.write_gif(frames, arguments.preview, arguments.scale, arguments.ground, frame_ms)
-        else:
-            draw.enlarge(strip, arguments.scale).save(arguments.preview, "PNG")
-    print(f"{output.name} written ({strip.width}x{strip.height})")
+    draw.write_outputs(draw.paste_sheet(rows), rows, frame_ms, {}, arguments.output,
+                       arguments.preview, arguments.scale, gif, arguments.ground)
     return 0
 
 

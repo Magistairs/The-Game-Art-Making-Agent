@@ -11,6 +11,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 REDRAW = ROOT / "processes" / "code-drawn" / "scripts" / "redraw.py"
+TRANSITIONS = ROOT / "processes" / "transition-tiles" / "scripts" / "transitions.py"
 SCRIPT = '''"""A dot.
 
 draw: palette=art/palette.json output="art/{name}.png"
@@ -181,6 +182,60 @@ class TestRedraw(unittest.TestCase):
             self.assertEqual(result.returncode, 1, result.stderr)
             self.assertTrue(result.stdout.startswith("failed art/dot.py: " + reason), result.stdout)
             self.assertFalse((self.art / "dot.gif").exists())
+
+    def make_set(self, *options):
+        """Two drawn tiles, dot (ink) and up (leaf), and their transition set, built by the CLI."""
+        (self.art / "palette.json").write_text('{"ink": "#ff0000", "leaf": "#00aa00"}', encoding="utf-8")
+        (self.art / "up.py").write_text(SCRIPT.format(name="up").replace('"ink"', '"leaf"'), encoding="utf-8")
+        redraw(self.project)
+        built = subprocess.run(
+            [sys.executable, str(TRANSITIONS), str(self.art / "dot.png"), str(self.art / "up.png"),
+             str(self.art), "--name", "shore", *options], capture_output=True, text=True)
+        self.assertEqual(built.returncode, 0, built.stderr)
+        (self.art / "shore-transitions-preview.png").unlink()
+
+    def sheet(self):
+        with Image.open(self.art / "shore-transitions.png") as image:
+            return image.convert("RGBA").getpixel((0, 0)), image.convert("RGBA").getpixel((6, 6))
+
+    def test_transition_set_is_rebuilt_from_its_new_tiles(self):
+        self.make_set()
+        counts = "{} changed, {} unchanged, 0 failed, 0 skipped"
+        self.assert_run(redraw(self.project), 0, "unchanged art/dot.png", "unchanged art/up.png",
+                        "unchanged art/shore-transitions.json", counts.format(0, 3))
+        self.assertEqual(self.sheet(), ((255, 0, 0, 255), (0, 170, 0, 255)))
+        json_before = (self.art / "shore-transitions.json").read_bytes()
+        # --check sees the set go stale from the tile it would redraw, and writes nothing.
+        (self.art / "palette.json").write_text('{"ink": "#0000ff", "leaf": "#00aa00"}', encoding="utf-8")
+        self.assert_run(redraw(self.project, "--check"), 1, "changed art/dot.png", "unchanged art/up.png",
+                        "changed art/shore-transitions.json", counts.format(2, 1))
+        self.assertEqual(self.sheet()[0], (255, 0, 0, 255))
+        self.assert_run(redraw(self.project), 0, "changed art/dot.png", "unchanged art/up.png",
+                        "changed art/shore-transitions.json", counts.format(2, 1))
+        self.assertEqual(self.sheet()[0], (0, 0, 255, 255))
+        self.assertEqual((self.art / "shore-transitions.json").read_bytes(), json_before)
+        self.assertFalse((self.art / "shore-transitions-preview.png").exists())
+        self.assert_run(redraw(self.project, "--check"), 0, "unchanged art/dot.png",
+                        "unchanged art/up.png", "unchanged art/shore-transitions.json", counts.format(0, 3))
+
+    def test_set_with_a_missing_tile_fails_and_one_without_recipe_is_skipped(self):
+        self.make_set("--pixel-art", "--seed", "3")
+        recipe = json.loads((self.art / "shore-transitions.json").read_text(encoding="utf-8"))["recipe"]
+        self.assertEqual(recipe, {"lower": "dot.png", "upper": "up.png", "seed": 3, "pixelArt": True})
+        data = json.loads((self.art / "shore-transitions.json").read_text(encoding="utf-8"))
+        del data["recipe"]
+        (self.art / "old-transitions.json").write_text(json.dumps(data), encoding="utf-8")
+        (self.art / "up.py").unlink()
+        (self.art / "up.png").unlink()
+        sheet = (self.art / "shore-transitions.png").read_bytes()
+        result = redraw(self.project)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("skipped art/old-transitions.json: no recipe, build the set again with "
+                      "transitions.py", result.stdout)
+        self.assertIn("failed art/shore-transitions.json: ValueError: not a readable image",
+                      result.stdout)
+        self.assertIn("1 unchanged, 1 failed, 1 skipped", result.stdout)
+        self.assertEqual((self.art / "shore-transitions.png").read_bytes(), sheet)
 
     def test_examples_match_their_scripts(self):
         examples = self.project / "examples"

@@ -1,7 +1,6 @@
 import json
 import shutil
 import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -23,7 +22,8 @@ class RenderExamplesTest(unittest.TestCase):
                 "courier/courier-walk.png", "courier/courier-walk.json", "courier/courier-walk.gif",
                 "explosion/explosion.png", "explosion/explosion.json", "explosion/explosion.gif",
                 "potion/potion.png",
-                "pixel-potion/pixel-potion.png", "pixel-potion/pixel-potion-preview.png")]
+                "pixel-potion/pixel-potion.png", "pixel-potion/pixel-potion-preview.png",
+                "rig-walk/base.png", "rig-walk/walk.png", "rig-walk/walk.json")]
             for output in outputs:
                 output.unlink()
             # A folder the script does not know is rendered from its render.json alone.
@@ -34,25 +34,6 @@ class RenderExamplesTest(unittest.TestCase):
             self.assertEqual([output for output in outputs if not output.is_file()], [])
             (examples / "potion" / "palette.json").write_text("{}", encoding="utf-8")
             self.assertNotEqual(render(examples).returncode, 0)
-
-    def test_rig_walk_renders_a_strip_that_passes_the_frame_checks(self):
-        with tempfile.TemporaryDirectory() as folder:
-            examples = Path(folder) / "examples"
-            shutil.copytree(ROOT / "examples" / "rig-walk", examples / "rig-walk")
-            outputs = [examples / "rig-walk" / name for name in ("base.png", "walk.png", "walk.json")]
-            for output in outputs:
-                output.unlink(missing_ok=True)
-            run = subprocess.run(
-                ["pwsh", "-NoProfile", "-File", str(ROOT / "tools" / "render-examples.ps1"),
-                 "-Examples", str(examples)], capture_output=True, text=True)
-            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
-            self.assertEqual([output for output in outputs if not output.is_file()], [])
-            walk = examples / "rig-walk"
-            checked = subprocess.run(
-                [sys.executable, str(ROOT / "processes" / "setup" / "scripts" / "check_frames.py"),
-                 str(walk / "walk.png"), str(walk / "walk.json"), str(walk / "palette.json")],
-                capture_output=True, text=True)
-            self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
 
     def test_refuses_an_agy_process_before_running_anything(self):
         with tempfile.TemporaryDirectory() as folder:
