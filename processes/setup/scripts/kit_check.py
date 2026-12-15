@@ -26,8 +26,6 @@ from check_asset import UsageError, style
 
 # Largest gap between an asset's pixels per game unit and the contract's unit, as a share of it.
 SCALE_TOLERANCE = 0.10
-# An outline share under this part of the median of its kind fails.
-OUTLINE_MEDIAN_PART = 0.5
 # Most percentage points a palette share may be under the median of the kit.
 PALETTE_GAP_POINTS = 10
 
@@ -84,24 +82,14 @@ def failures(unit, assets):
     if not assets:
         return []
     palette_median = statistics.median(asset["palette"] for asset in assets)
-    outline_medians = {
-        kind: statistics.median(a["outline"] for a in assets if a["kind"] == kind)
-        for kind in {a["kind"] for a in assets if a["outline"] is not None}
-    }
     found = []
     for asset in assets:
-        scale, outline, palette = asset["scale"], asset["outline"], asset["palette"]
+        scale, palette = asset["scale"], asset["palette"]
         # Both gaps are rounded: float noise must not fail an asset exactly at a limit.
         if scale is not None and round(abs(scale - unit), 6) > SCALE_TOLERANCE * unit:
             found.append(("scale", asset,
                           f"{scale:.1f} pixels per game unit, the contract's unit is {unit} "
                           f"(at most {SCALE_TOLERANCE:.0%} apart)"))
-        if outline is not None:
-            median = outline_medians[asset["kind"]]
-            if outline < OUTLINE_MEDIAN_PART * median:
-                found.append(("outline", asset,
-                              f"{outline:.1%} of the edge pixels, under half the median "
-                              f"of its kind ({median:.1%})"))
         if round((palette_median - palette) * 100, 6) > PALETTE_GAP_POINTS:
             found.append(("palette", asset,
                           f"{palette:.1%}, more than {PALETTE_GAP_POINTS} points under the "

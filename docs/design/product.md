@@ -263,9 +263,8 @@ under First use):
   size, alpha and margin are checked on every frame, the other checks on the first frame of
   each row, so that a later pose may lean.
   `processes/setup/scripts/kit_check.py` (#150) measures a list of assets the same way (a sheet
-  row by row, on the first frame of each) and
-  reports those off the contract's scale, or far under the median outline share of their kind
-  or the median palette share of the kit. `processes/setup/scripts/asset_data.py` (#156)
+  row by row, on the first frame of each), runs the checks of `check_asset.py` on each asset and
+  reports those off the contract's scale or far under the median palette share of the kit. `processes/setup/scripts/asset_data.py` (#156)
   writes `<asset>.json` next to a PNG, the file a game loads instead of hard-coding numbers:
   size, anchor (from the kind's anchor in the contract), opaque box and, with `--footprint`,
   the tiles the object blocks in the contract's unit. For a strip it keeps the frame data and
