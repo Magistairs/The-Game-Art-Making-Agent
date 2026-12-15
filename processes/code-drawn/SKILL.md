@@ -354,9 +354,11 @@ to ask, skip the check and say so in your report: do not guess a kind.
 On exit 1, fix the script, run it again and check again: commit only once the check exits 0.
 For a `groundTile` kind the check skips `contrast`, `outline` and `margin` and prints so;
 mention it in your report.
-On exit 2 (usage error), commit nothing and report the message. Animation strips and
-`VARIANTS` sheets are not checked by `check_asset.py` yet (animations have the frame checks
-above): say so in your report. Without a contract, `check_asset.py` is not run.
+On exit 2 (usage error), commit nothing and report the message. An animation strip and a
+`VARIANTS` sheet are checked the same way: the script writes `<asset>.json` with `frames`, so
+`check_asset.py` measures each frame, and each `fail` line names its row and frame (the frame
+checks above still apply). `<kind>` is then the kind of one frame. Without a contract,
+`check_asset.py` is not run.
 
 To redo an asset (palette or script changed), run the command of its docstring again, with
 `<plugin>` replaced by the plugin's folder. The same Pillow version and unchanged inputs

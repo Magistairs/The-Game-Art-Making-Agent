@@ -111,6 +111,35 @@ class TestKitCheck(unittest.TestCase):
         asset = {"kind": "character", "outline": None, "scale": 17.6, "palette": 0.8}
         self.assertEqual(kit_check.failures(16, [asset, asset, {**asset, "palette": 0.7}]), [])
 
+    def test_animation_sheet_has_one_row_per_row_and_a_half_height_row_fails_scale(self):
+        heights = {"down": 24, "left": 12, "up": 24}  # frames of 16x24, two per row
+        sheet = Image.new("RGBA", (32, 24 * len(heights)))
+        for index, height in enumerate(heights.values()):
+            for frame in range(2):
+                sheet.paste(sprite((16, 24), height), (frame * 16, index * 24))
+        arguments = self.arguments({"hero": ("character", sheet), "house": building()})
+        (self.folder / "hero.json").write_text(json.dumps({
+            "frames": 2, "frameWidth": 16, "frameHeight": 24,
+            "rows": [{"y": 24 * i, "variant": {"dir": name}} for i, name in enumerate(heights)],
+        }), encoding="utf-8")
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = kit_check.main(arguments)
+        lines = output.getvalue().splitlines()
+        self.assertEqual([line.split()[0:2] for line in lines[1:5]], [
+            ["hero.png", "(dir=down)"], ["hero.png", "(dir=left)"], ["hero.png", "(dir=up)"],
+            ["house.png", "building"]])
+        self.assertEqual((code, self.failures(lines)), (1, ["fail scale hero.png (dir=left)"]), lines)
+        self.assertEqual(lines[-1], "2 assets: 1 ok, 1 failed")
+        # Data that does not match the image is one error line, a failed asset.
+        (self.folder / "hero.json").write_text(json.dumps(
+            {"frames": 3, "frameWidth": 16, "frameHeight": 24}), encoding="utf-8")
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = kit_check.main(arguments)
+        lines = output.getvalue().splitlines()
+        self.assertEqual((code, self.failures(lines)), (1, ["error hero.png"]), lines)
+
     def test_missing_file_and_unknown_kind_are_one_error_line_each(self):
         code, lines = self.check({"hero": character(), "beast": ("dragon", sprite((16, 24), 24))},
                                  [{"file": "absent.png", "kind": "character"}])

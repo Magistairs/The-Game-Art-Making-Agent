@@ -31,6 +31,15 @@ contrast, palette share, outline) and exits 1 when one fails, 2 on a usage error
 kind, invalid contract or unreadable file. Palette share is a report and never fails. It
 writes nothing. The thresholds are the constants at the top of the script.
 
+**Animation sheet.** A PNG whose `<asset>.json` holds `frames` (with `frameWidth`,
+`frameHeight` and, for several rows, `rows`: the data `code-drawn` writes) is a sheet, and the
+kind's `size` is the size of one frame. `size`, `alpha` and `margin` are checked on every
+frame; `anchor`, `contrast`, `palette share` and `outline` on the first frame of each row, the
+frame `asset_data.py` measures, so that an attack or a long step may lean to one side. Each
+line names its row (its variant, else `row <n>` when there are several) and its frame, such
+as `fail margin (dir=left, frame 1)`. Data that does not match the image gives one error line
+and exit 2. A PNG without `frames` is checked as one image.
+
 ## Asset data for a game
 
 ```
@@ -106,6 +115,10 @@ A missing or unreadable file, an unknown kind or an image with no opaque pixel i
 line and counts as a failed asset; the others are still measured. The last line gives the
 counts. It exits 1 when an asset fails, 0 otherwise, and 2 on a usage error: invalid contract
 or kit list. It writes nothing. The thresholds are the constants at the top of the script.
+
+An animation sheet (see above) gives one table row per row, named `file (row)`, measured on
+the first frame of the row and failed by name; it counts as one asset in the last line. Data
+that does not match the image is an `error` line.
 
 The outline and palette checks compare the assets with each other: a kind with one asset
 cannot fail `outline`, and a fault shared by most of the kit does not show. Run

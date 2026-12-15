@@ -3,7 +3,8 @@
 Usage: python kit_check.py <contract.json> <kit.json>
 
 The kit list is a JSON array of {"file": ..., "kind": ...} objects, the paths relative to the
-list (docs/style-contract.md). Reads the contract, its palette, the list and the assets;
+list (docs/style-contract.md). An animation sheet gives one row per row of the sheet, measured
+on its first frame. Reads the contract, its palette, the list and the assets;
 writes nothing.
 
 Exit codes:
@@ -43,24 +44,34 @@ def read_kit(path):
 
 
 def measure(contract, palette, folder, file, kind):
-    """The measures of one asset, with check_asset.py's own definitions."""
+    """The measures of an asset, with check_asset.py's own definitions: a list of one dict, or
+    of one per row of an animation sheet, measured on the first frame of the row."""
     if kind not in contract["kinds"]:
         raise UsageError(f"unknown kind {kind!a}")
-    image = check_asset.read_asset(folder / file).convert("RGBA")
-    opaque = check_asset.opaque_pixels(image)
-    if not opaque:
-        raise UsageError("no opaque pixel")
-    left, top, right, bottom = check_asset.opaque_box(opaque)
-    height_units = contract["kinds"][kind].get("heightUnits")
-    outline = contract["outline"]["colour"]
-    return {
-        "file": style.shown(file),
-        "kind": kind,
-        "box": (right - left, bottom - top),
-        "scale": None if height_units is None else (bottom - top) / height_units,
-        "outline": None if outline is None else check_asset.outline_share(opaque, palette[outline]),
-        "palette": check_asset.palette_share(opaque, palette),
-    }
+    path = folder / file
+    image = check_asset.read_asset(path).convert("RGBA")
+    rows = check_asset.read_sheet(path)
+    if rows is None:
+        rows = [(None, [image])]
+    measures = []
+    for index, (variant, frames) in enumerate(rows):
+        name = check_asset.row_name(variant, index, len(rows))
+        opaque = check_asset.opaque_pixels(frames[0])
+        if not opaque:
+            raise UsageError(f"{name}: no opaque pixel" if name else "no opaque pixel")
+        left, top, right, bottom = check_asset.opaque_box(opaque)
+        height_units = contract["kinds"][kind].get("heightUnits")
+        outline = contract["outline"]["colour"]
+        measures.append({
+            "file": style.shown(f"{file} ({name})" if name else file),
+            "kind": kind,
+            "box": (right - left, bottom - top),
+            "scale": None if height_units is None else (bottom - top) / height_units,
+            "outline": (None if outline is None
+                        else check_asset.outline_share(opaque, palette[outline])),
+            "palette": check_asset.palette_share(opaque, palette),
+        })
+    return measures
 
 
 def failures(unit, assets):
@@ -113,9 +124,10 @@ def main(argv=None):
         print(error, file=sys.stderr)
         return 2
     assets, errors = [], []
-    for file, kind in entries:
+    for entry, (file, kind) in enumerate(entries):
         try:
-            assets.append(measure(contract, palette, arguments.kit.parent, file, kind))
+            for asset in measure(contract, palette, arguments.kit.parent, file, kind):
+                assets.append({**asset, "entry": entry})
         except UsageError as error:
             errors.append(f"error {style.shown(file)}: {style.shown(str(error))}")
     table = [HEADER] + [row(asset) for asset in assets]
@@ -127,7 +139,7 @@ def main(argv=None):
         print(line)
     for name, asset, detail in found:
         print(f"fail {name} {asset['file']}: {detail}")
-    failed = len(errors) + len({id(asset) for _, asset, _ in found})
+    failed = len(errors) + len({asset["entry"] for _, asset, _ in found})
     print(f"{len(entries)} assets: {len(entries) - failed} ok, {failed} failed")
     return 1 if failed else 0
 
