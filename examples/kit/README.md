@@ -76,5 +76,5 @@ python3 ../../processes/agy-tiles/scripts/tiles.py check grass.png sand.png
 
 `check_asset.py` measures every frame of the characters' sheets, `kit_check.py` compares the scale
 and the palette of the six assets, and `tiles.py check` measures the seams of the two
-ground tiles. `./tools/test.ps1` runs all of these, and compares a redraw of the kit with the
+ground tiles. `./tools/test.ps1` runs `kit_check.py` (which covers the asset checks) and `tiles.py check`, and compares a redraw of the kit with the
 committed images.

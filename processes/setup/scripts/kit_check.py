@@ -1,4 +1,4 @@
-"""Checks that the assets of a project agree on scale, outline and palette, and that each passes
+"""Checks that the assets of a project agree on scale and palette, and that each passes
 the checks of check_asset.py.
 
 Usage: python kit_check.py <contract.json> <kit.json>
