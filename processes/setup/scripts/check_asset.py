@@ -88,6 +88,11 @@ def opaque_pixels(image):
     return opaque
 
 
+def opaque_mask(image):
+    """The "L" mask of the same pixels, 255 where opaque."""
+    return image.getchannel("A").point(lambda alpha: 255 if alpha >= OPAQUE_ALPHA else 0)
+
+
 def opaque_box(opaque):
     """(left, top, right, bottom) around the opaque pixels, of which there is at least one."""
     xs, ys = [x for x, _ in opaque], [y for _, y in opaque]
