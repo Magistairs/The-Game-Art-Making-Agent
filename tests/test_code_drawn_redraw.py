@@ -93,6 +93,17 @@ class TestRedraw(unittest.TestCase):
         self.assertIn("1 changed, 0 unchanged, 0 failed, 1 skipped", result.stdout)
         self.assertFalse((self.art / "ran.txt").exists())
 
+    def test_scripts_in_dependency_folders_are_never_run_or_listed(self):
+        marker = 'from pathlib import Path\nPath(__file__).with_name("ran.txt").write_text("run")\n'
+        folders = [self.project / "node_modules" / "pack", self.art / "vendor"]
+        for folder in folders:
+            folder.mkdir(parents=True)
+            (folder / "evil.py").write_text(SCRIPT.format(name="evil") + marker, encoding="utf-8")
+        for options, code in ((("--check",), 1), ((), 0)):
+            self.assert_run(redraw(self.project, *options), code,
+                            "changed art/dot.png", "1 changed, 0 unchanged, 0 failed, 0 skipped")
+        self.assertEqual([(folder / "ran.txt").exists() for folder in folders], [False, False])
+
     def test_check_writes_nothing_and_fails_on_a_change(self):
         self.assert_run(redraw(self.project, "--check"), 1,
                         "changed art/dot.png", "1 changed, 0 unchanged, 0 failed, 0 skipped")
@@ -190,11 +201,12 @@ class TestRedraw(unittest.TestCase):
         subprocess.run([sys.executable, str(meadow / "meadow.py")], check=True)
         self.assertEqual(committed, pictures())
         self.assert_run(redraw(examples, "--check"), 0,
+                        "unchanged courier/courier-walk.png",
                         "unchanged explosion/explosion.png",
                         "unchanged pixel-meadow/meadow.png",
                         "unchanged pixel-potion/pixel-potion.png",
                         "unchanged potion/potion.png",
-                        "0 changed, 4 unchanged, 0 failed, 0 skipped")
+                        "0 changed, 5 unchanged, 0 failed, 0 skipped")
         # The ground tile of the meadow passes the check of tiles.py.
         script = runpy.run_path(str(meadow / "meadow.py"))
         palette = json.loads((meadow / "palette.json").read_text(encoding="utf-8"))

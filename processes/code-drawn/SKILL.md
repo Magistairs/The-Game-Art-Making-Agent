@@ -367,10 +367,13 @@ python3 "${CLAUDE_PLUGIN_ROOT}/processes/code-drawn/scripts/redraw.py" <project 
 ```
 
 It draws each script that has a `draw:` line, rewrites only the PNGs whose pixels differ, and
-prints `changed`, `unchanged` or `failed` for each, then a count. A drawing script without
+prints `changed`, `unchanged` or `failed` for each, then a count. It does not look into hidden
+folders, `node_modules`, `vendor` or virtual environments: a script there is neither run nor
+listed. A drawing script without
 the line is listed as `skipped` and not run: add the line. An asset is `changed` when its PNG
 or its `preview` differs. `--check` writes nothing and exits with 1 when an asset would change,
-so a project can use it as a test that its committed assets match their scripts. An asset whose
+so a project can use it as a test that its committed assets match their scripts; it still runs
+the drawing scripts it finds. An asset whose
 line has `palette-only` and whose image has an off-palette pixel is `failed`, and neither its PNG
 nor its `preview` is written. For an animation it rewrites the strip and its `.json`, and a
 failed frame check is `failed` too; it writes no GIF (a `preview=<file>.gif` is `failed`): use
