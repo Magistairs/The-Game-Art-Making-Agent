@@ -76,6 +76,41 @@ class TestCheckAsset(unittest.TestCase):
                           "ok palette share", "ok outline"])
         self.assertEqual({path: path.stat().st_mtime_ns for path in self.folder.iterdir()}, before)
 
+    def test_animation_sheet_checks_each_frame_and_names_row_and_frame(self):
+        def run(rows, **data):
+            """Writes a sheet of rows of frames, with its data file, and runs main() on it."""
+            sheet = Image.new("RGBA", (16 * len(rows[0]), 24 * len(rows)))
+            for y, row in enumerate(rows):
+                for x, frame in enumerate(row):
+                    sheet.paste(frame, (16 * x, 24 * y))
+            arguments = self.arguments(sheet, "character")
+            data = {"frames": len(rows[0]), "frameWidth": 16, "frameHeight": 24,
+                    "rows": [{"y": 24 * y, "variant": {"dir": name}}
+                             for y, name in enumerate(("down", "left"))], **data}
+            (self.folder / "asset.json").write_text(json.dumps(data), encoding="utf-8")
+            output, errors = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
+                code = checker.main(arguments)
+            return code, output.getvalue().splitlines(), errors.getvalue().splitlines()
+
+        good = sprite()
+        code, lines, _ = run([[good, good], [good, good]])
+        self.assertEqual(code, 0, lines)
+        # Frame checks on every frame, the others on the first frame of each row.
+        self.assertEqual(sum(line.startswith("ok margin") for line in lines), 4, lines)
+        self.assertEqual(sum(line.startswith("ok outline") for line in lines), 2, lines)
+
+        shifted = sprite(box=(1, 4, 8, 23))  # not centred: an anchor fault, allowed after frame 0
+        code, lines, _ = run([[good, shifted], [good, good]])
+        self.assertEqual(code, 0, lines)
+        wide = sprite(box=(0, 4, 15, 23))  # touches both sides: a margin fault, on any frame
+        code, lines, _ = run([[good, good], [good, wide]])
+        self.assertEqual((code, [line.split(":")[0] for line in lines if line.startswith("fail")]),
+                         (1, ["fail margin (dir=left, frame 1)"]), lines)
+
+        code, lines, errors = run([[good, good], [good, good]], frames=3)  # data not for this image
+        self.assertEqual((code, lines, len(errors)), (2, [], 1), errors)
+
     def test_usage_errors_exit_2(self):
         arguments = self.arguments(sprite(), "character")
         (self.folder / "text.png").write_text("not an image", encoding="utf-8")

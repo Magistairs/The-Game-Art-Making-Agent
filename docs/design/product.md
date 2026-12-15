@@ -165,8 +165,7 @@ under First use):
   preview. When the project has a style contract, the skill runs `check_asset.py`
   on the asset after the last fix round, with the kind of its kit plan entry (asked, or the
   check skipped and reported when no user can answer), and commits only once it exits 0;
-  animation strips and `VARIANTS` sheets are not checked by `check_asset.py` yet (animations
-  have the frame checks above).
+  animation strips and `VARIANTS` sheets are checked too, frame by frame (#290).
 - Examples in `examples/` (shown in the README), drawn by `code-drawn`: a potion icon, an
   8-frame explosion animation (sprite strip, frame data and enlarged GIF preview), and a
   16x16 pixel-art potion with its 8x preview.

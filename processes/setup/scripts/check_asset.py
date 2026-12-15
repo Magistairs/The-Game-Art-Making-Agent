@@ -2,7 +2,8 @@
 
 Usage: python check_asset.py <contract.json> <asset.png> --kind <name>
 
-Reads the contract, its palette and the asset; writes nothing.
+Reads the contract, its palette and the asset; writes nothing. When <asset>.json holds "frames",
+the PNG is an animation sheet: its frames are checked, each check named with its row and frame.
 
 Exit codes:
   0  no check failed: one "ok" or "fail" line per check
@@ -21,6 +22,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import contract as style  # also makes draw.py importable
+import draw
 from draw import load_palette
 
 # Lowest alpha of a pixel that counts as part of the subject.
@@ -37,6 +39,8 @@ MIN_CONTRAST = 1.5
 COLOUR_DISTANCE = 32
 # Lowest share of the silhouette edge pixels that have the outline colour.
 MIN_OUTLINE_SHARE = 0.5
+# The checks of a frame of an animation sheet that apply to every frame, not the first of a row.
+SHEET_CHECKS = ("size", "alpha", "margin")
 
 
 class UsageError(Exception):
@@ -167,6 +171,50 @@ def check(contract, palette, kind, image):
     return results
 
 
+def read_sheet(path):
+    """The (variant or None, frames) of each row of an animation sheet, or None for a still.
+
+    A PNG is a sheet when its <asset>.json holds "frames", as scene.py and asset_data.py read it.
+    """
+    data_path = path.with_suffix(".json")
+    if not data_path.exists():
+        return None
+    data = read_json(data_path, "the frame data")
+    if not isinstance(data, dict) or "frames" not in data:
+        return None
+    import check_frames  # here: it imports this module
+    try:
+        return check_frames.read_strip(path, data_path)[1]
+    except Exception as error:
+        # Run as a script, this module is loaded twice and has two UsageError classes.
+        if type(error).__name__ != "UsageError":
+            raise
+        raise UsageError(str(error)) from None
+
+
+def row_name(variant, index, count):
+    """How a row of a sheet is called: its variant, else its number, "" for the only row."""
+    if variant:
+        return draw.label(variant)
+    return f"row {index}" if count > 1 else ""
+
+
+def check_sheet(contract, palette, kind, rows):
+    """The results of check for each frame of a sheet, the frame named in each check name.
+
+    SHEET_CHECKS apply to every frame; the others to the first frame of each row only.
+    """
+    results = []
+    for index, (variant, frames) in enumerate(rows):
+        name = row_name(variant, index, len(rows))
+        for number, frame in enumerate(frames):
+            where = ", ".join(filter(None, (name, f"frame {number}")))
+            results += [(passed, f"{check_name} ({where})", detail)
+                        for passed, check_name, detail in check(contract, palette, kind, frame)
+                        if number == 0 or check_name in SHEET_CHECKS]
+    return results
+
+
 def read_contract(path):
     """The contract and its palette colours."""
     contract = read_json(path, "the contract")
@@ -205,10 +253,12 @@ def main(argv=None):
         contract, palette = read_contract(arguments.contract)
         kind = kind_of(contract, arguments.kind)
         image = read_asset(arguments.asset)
+        rows = read_sheet(arguments.asset)
     except UsageError as error:
         print(error, file=sys.stderr)
         return 2
-    results = check(contract, palette, kind, image)
+    results = (check(contract, palette, kind, image) if rows is None
+               else check_sheet(contract, palette, kind, rows))
     for passed, name, detail in results:
         print(f"{'ok' if passed else 'fail'} {name}: {detail}")
     return 0 if all(passed for passed, _, _ in results) else 1

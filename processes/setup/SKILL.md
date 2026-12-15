@@ -179,10 +179,12 @@ the [kit list format](../../docs/style-contract.md#check-the-kit), its paths rel
 A JSON file next to the plan in that format is the kit list; use it. If there is none, propose
 `kit.json`, wait for the user to confirm or change the name, and put in it the assets of the
 entries already `yes` too. Add one `{"file": ..., "kind": ...}` object, with the entry's kind,
-for each PNG made for the game that holds one still image (not a preview, a guide or an `.agy`
-image), and never list a file twice. `kit_check.py` measures a file as one image, so leave out
-those that hold several (animation strips, variant sheets, transition sheets, the `agy-tiles`
-grid) and animation frames, and name in your report the ones you left out.
+for each PNG made for the game that holds one still image or an animation sheet (an animation
+strip or a variant sheet, whose `<name>.json` holds `frames`), not a preview, a guide or an
+`.agy` image, and never list a file twice. A sheet gives one table row per row, measured on its
+first frame. `kit_check.py` measures any other file as one image, so leave out those that hold
+several (transition sheets, the `agy-tiles` grid) and loose animation frames, and name in your
+report the ones you left out.
 
 Once the list holds at least two assets, run (on Windows, `python`):
 
