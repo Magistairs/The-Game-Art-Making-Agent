@@ -1,0 +1,8 @@
+[
+  { "file": "sailor.png", "kind": "character" },
+  { "file": "keeper.png", "kind": "character" },
+  { "file": "cottage.png", "kind": "building" },
+  { "file": "shop.png", "kind": "building" },
+  { "file": "grass.png", "kind": "ground" },
+  { "file": "sand.png", "kind": "ground" }
+]
