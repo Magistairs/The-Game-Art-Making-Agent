@@ -42,7 +42,9 @@ bullet, never another one: parallel PRs then change different lines and do not c
 - `redraw.py`: reports changed, unchanged, failed and skipped assets on a temporary project;
   writes nothing with `--check` or for a `palette-only` asset with an off-palette pixel;
   writes an animation's strip and frame data (failing a failed frame check or a GIF preview);
-  never runs or lists a script in `node_modules` or `vendor`; the committed `examples/` PNGs
+  never runs or lists a script in `node_modules` or `vendor`; builds a transition set again from
+  its redrawn tiles (with `--check`, sees it go stale and writes nothing), fails one with a
+  missing tile and skips one without a recipe; the committed `examples/` PNGs
   and frame data match their scripts, except `examples/rig-walk/`, whose `base.py` has no
   `draw:` line (it is rendered again, but not compared with the committed images).
 - `kit_check.py` (`setup`): passes a coherent kit; fails a building at half scale, an asset
@@ -89,7 +91,9 @@ bullet, never another one: parallel PRs then change different lines and do not c
   opaque.
 - `agy-sprite` skill: asks agy for one image and no shell command; gives the pose guide to
   agy for layout and poses only; commits a still sprite only once `check_asset.py` passes, as
-  the `code-drawn` skill does.
+  the `code-drawn` and `rig` skills do for their assets; reviews the motion of a sheet with
+  `motion_sheet.py` and the motion checklist.
+- `setup` skill: step 6 writes the game data before the kit check, and builds the scene after it.
 - `still.py` (`agy-sprite`): turns an agy-like JPEG into a PNG that `check_asset.py` passes,
   and writes nothing when the background cannot be cut out.
 - `fetch_image.py`: copies the one image written since a given time from a fake agy folder
@@ -113,7 +117,7 @@ bullet, never another one: parallel PRs then change different lines and do not c
   and refuses a tile that is not square or not readable with exit 2 and nothing written.
 - `transitions.py` (`transition-tiles`): puts the upper ground in the corners of each tile's
   bits, keeps the two inputs as tiles 0 and 15, matches every pair of edges, repeats byte for
-  byte from its seed, adds no colour with `--pixel-art`, and refuses tiles of different sizes
+  byte from its seed, writes its recipe in the JSON file, adds no colour with `--pixel-art`, and refuses tiles of different sizes
   or not square.
 - `contract.py`: accepts the fixture contract with one line per kind, and reports a missing
   field (every one but `heightUnits` and `groundTile`), a wrong value, a ground tile that is
