@@ -40,6 +40,9 @@ pick from: ask open questions, a few at a time, and skip what the project alread
   its centre for what floats or sits in the interface) and, for what stands in the world,
   its height in game units (a house three characters tall, for instance).
 - Shapes, outline (colour and width in pixels, or none), shading and lighting direction.
+- When the game is pixel art, ask the light and the outline of the line above once, as open
+  questions with no list to pick from (where the light comes from, what kind of outline they
+  want if any), and also how many shades a material has and whether they want dithering.
 - What must stand out from what (player, dangers, pickups, background), and the colour of
   the ground the assets stand on.
 - The colours and the role of each. With shading, include the shade and light colours.
@@ -71,7 +74,22 @@ user to confirm or change them. Show the content of each, then write after they 
   colour names from the palette file, and one entry per kind with its size, anchor and,
   when the user gave one, its height in game units. Every field but `heightUnits` is
   required and has no default: ask for any the answers left open before writing it. Light,
-  shading and mood stay in the style document.
+  shading and mood stay in the style document. `check_asset.py` only knows an outline that
+  goes all round: for any other kind, set `outline.colour` to `null`; the style document
+  keeps the rule.
+
+**Shades, for pixel art:** build each material that has two shades or more with `ramp.py`
+(Python 3.11+ and Pillow; if one is missing, tell the user how step 4 says to install it, and
+stop). On a palette file the user already had, ask before adding shades to it.
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/ramp.py" make <material> --from "#rrggbb" --steps <N> --light <MIN> <MAX> --hue-shift <DEGREES>
+```
+
+`N` is the user's number of shades. Propose the colour, the lightness range and the hue shift
+from their words, show the shades it prints and let them correct. Once they agree, run it
+again with `--write <palette path>`, after the palette file is written: it adds
+`<material>-1` (darkest) to `<material>-N`. A contract colour may be one of these names.
 
 Read the palette file back and check that it has this form. Then check the contract:
 
