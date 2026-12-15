@@ -25,14 +25,16 @@ from PIL import Image
 
 import draw
 
+DEPENDENCY_FOLDERS = {"node_modules", "vendor"}  # third-party code: never run
 KEYS = {"palette", "output", "preview", "scale"}
 FORMAT = "draw: palette=<path> output=<path> [preview=<path>] [scale=N] [palette-only]"
 
 
 def python_files(project):
-    """The project's .py files, without hidden folders and virtual environments."""
+    """The project's .py files, without hidden folders, dependency folders and virtual environments."""
     for folder, folders, files in os.walk(project):
         folders[:] = sorted(name for name in folders if not name.startswith(".")
+                            and name not in DEPENDENCY_FOLDERS
                             and not Path(folder, name, "pyvenv.cfg").exists())
         for name in sorted(files):
             if name.endswith(".py"):
