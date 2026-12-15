@@ -196,6 +196,21 @@ committed as that skill says, set `Done` to `yes` for this entry and change noth
 the plan. If the process stops without an asset, leave `no` and report why; do not switch to
 another process unless the user changes the plan.
 
+**Write its game data** before the kit check, when the plan has a `Contract:` line and the entry's
+kind has `heightUnits` (an icon, an interface asset or a ground tile gets none: run nothing and
+ask nothing). Ask the user once which tiles the asset blocks (`<columns>x<rows>`, for example
+`3x2`), with "it blocks nothing" as a valid answer, and never guess. Run (on Windows, `python`):
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/asset_data.py" <contract path> <asset png> --kind <kind> [--footprint <columns>x<rows>]
+```
+
+Pass `--footprint` only when the user gave tiles. It writes `<name>.json` next to the PNG, in the
+[format of the game data](../../docs/style-contract.md#asset-data-for-a-game). On exit 2, give the
+user its error line and never edit the JSON file by hand. Run the command again each time the image
+is redrawn, so that the data keeps its anchor, with the same `--footprint` as before (read it
+from the data file: the script drops it when the option is missing). Commit the data file with the asset.
+
 **Check the kit** after each entry marked `yes`, when the plan has a `Contract:` line (without
 one, there is no kit list and no kit check). The kit list is a JSON file next to the plan, in
 the [kit list format](../../docs/style-contract.md#check-the-kit), its paths relative to it.
@@ -235,7 +250,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/scene.py" <contract path>
 Give the user the picture's path and the height lines it prints, or its error line on exit 2.
 Change no asset unless the user asks. The picture is not committed, like a contact sheet.
 
-In every case, commit the plan and the kit list (and the scene file, when there is one), with
+In every case, commit the plan, the kit list and the data files (and the scene file, when there is one), with
 the style document, the palette file and the style contract if they are not committed yet.
 
 Make only this asset. The user asks for the others one at a time: make each the same way, as
