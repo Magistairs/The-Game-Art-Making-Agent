@@ -72,3 +72,10 @@
 - **Why:** one kit of one game, checked and shown together, proves the new goal; single assets do not.
 - **Replaces:** M2 as the current milestone (product.md).
 - **Refused:** a milestone per ticket group (contract, checks, animation, tiles) with no shared proof.
+
+## 2026-12-14 Animation: a harness for every method, rigs included
+- **Decision:** the plugin gives every 2D animation the same harness and feedback loop (frame checks, review sheets, a motion checklist), whichever way its frames were made: strips and sheets drawn by code, agy sheets, or a 2D rig of rigid parts and pivots for the characters it suits (#266). Tracked in epic #263.
+- **Human's answer:** yes, the human said on 2026-12-14 that a rig suits some characters and games while other styles need sprite sheets, and that the plugin must make the animation good in every case.
+- **Why:** an animation is judged in motion; checks and review sheets catch broken frames whatever the method.
+- **Replaces:** "rigs and skeletal animation" in the Beyond the scope list (product.md).
+- **Refused:** one animation method for every game; 3D skeletal animation stays out.
