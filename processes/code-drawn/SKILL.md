@@ -20,6 +20,12 @@ gives the same file.
    take them from the style document as before.
 3. Read the drawing scripts the project already has, and keep the same outline width,
    shading and proportions.
+4. Draw in the project's view. Seen from above or at three-quarter, a building or a large object
+   is a volume, never a textured front elevation: its top and its front read apart, each with
+   its own light, what overhangs casts a shadow on what is below, and doors, windows and
+   chimneys sink in or stand out, within the style document's shading rules.
+5. When a reference image is given, list its details (clothes, straps, face, materials) and draw
+   each one the grid can hold: do not simplify the subject unless the style document asks.
 
 The palette file is a JSON object of colour names to `#rrggbb` or `#rrggbbaa` strings:
 
@@ -337,10 +343,10 @@ After each run, look at the PNG enlarged with nearest-neighbour, so that every p
 python3 "${CLAUDE_PLUGIN_ROOT}/processes/code-drawn/scripts/draw.py" <script.py> <palette.json> <output.png> --preview <temporary>.png
 ```
 
-List what is wrong (silhouette, proportions, lines, shading, colours, differences from the
-style document), fix the script and run again. Do at least two such rounds, and go on until
-it matches, before committing the script and the PNG together. Do not commit the enlarged
-copy.
+List what is wrong (silhouette, proportions, volume, missing details, lines, shading, colours,
+differences from the style document), fix the script and run again. Do at least two such rounds,
+and go on until it matches, before committing the script and the PNG together, without the
+enlarged copy.
 
 When the project has a style contract, check the asset after the last fix round, before
 committing (`python` on Windows):
@@ -352,13 +358,10 @@ python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check_asset.py" <contract
 `<kind>` is the kind of the kit plan entry being made; without one, ask the user. With no user
 to ask, skip the check and say so in your report: do not guess a kind.
 On exit 1, fix the script, run it again and check again: commit only once the check exits 0.
-For a `groundTile` kind the check skips `contrast`, `outline` and `margin` and prints so;
-mention it in your report.
-On exit 2 (usage error), commit nothing and report the message. An animation strip and a
-`VARIANTS` sheet are checked the same way: the script writes `<asset>.json` with `frames`, so
-`check_asset.py` measures each frame, and each `fail` line names its row and frame (the frame
-checks above still apply). `<kind>` is then the kind of one frame. Without a contract,
-`check_asset.py` is not run.
+For a `groundTile` kind, report the checks it prints as skipped. On exit 2 (usage error),
+commit nothing and report the message. An animation strip and a `VARIANTS` sheet are checked
+the same way, frame by frame: `<kind>` is then the kind of one frame, and each `fail` line names
+its row and frame.
 
 To redo an asset (palette or script changed), run the command of its docstring again, with
 `<plugin>` replaced by the plugin's folder. The same Pillow version and unchanged inputs
@@ -371,17 +374,14 @@ python3 "${CLAUDE_PLUGIN_ROOT}/processes/code-drawn/scripts/redraw.py" <project 
 ```
 
 It draws each script that has a `draw:` line, rewrites only the PNGs whose pixels differ, and
-prints `changed`, `unchanged` or `failed` for each, then a count. It does not look into hidden
-folders, `node_modules`, `vendor` or virtual environments: a script there is neither run nor
-listed. A drawing script without
-the line is listed as `skipped` and not run: add the line. An asset is `changed` when its PNG
-or its `preview` differs. `--check` writes nothing and exits with 1 when an asset would change,
-so a project can use it as a test that its committed assets match their scripts; it still runs
-the drawing scripts it finds. An asset whose
-line has `palette-only` and whose image has an off-palette pixel is `failed`, and neither its PNG
-nor its `preview` is written. For an animation it rewrites the strip and its `.json`, and a
-failed frame check is `failed` too; it writes no GIF (a `preview=<file>.gif` is `failed`): use
-`draw.py --preview`.
+prints `changed`, `unchanged` or `failed` for each, then a count. It ignores hidden folders,
+`node_modules`, `vendor` and virtual environments. A drawing script without the line is listed
+as `skipped` and not run: add the line. An asset is `changed` when its PNG or its `preview`
+differs. `--check` writes nothing and exits with 1 when an asset would change, so a project can
+use it as a test that its committed assets match their scripts; it still runs the drawing
+scripts. An asset with an off-palette pixel (`palette-only`) or a failed frame check is `failed`
+and not written. For an animation it rewrites the strip and its `.json`, but no GIF (a
+`preview=<file>.gif` is `failed`): use `draw.py --preview`.
 
 The batch also covers the [transition sets](../transition-tiles/SKILL.md): after the drawings,
 it builds again each `*-transitions.json` that holds a `recipe` from its two tiles as they are

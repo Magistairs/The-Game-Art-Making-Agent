@@ -294,7 +294,7 @@ under First use):
   line with its file name under it, and prints each file's size, distinct opaque colours and,
   with `--palette`, the share of opaque pixels off the palette. It judges nothing: a review
   aid that the README shows under "Verify your assets", not committed with the assets by
-  default. No skill calls it yet.
+  default.
 - Motion review sheet (#265): `processes/setup/scripts/motion_sheet.py` lays out an animation
   strip (or a sheet of variants, one block per row) as one column per frame: the frames and
   their silhouettes at 1x, both again enlarged (the longer side near 256 pixels, zoom 2 to 8),
