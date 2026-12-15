@@ -1,0 +1,15 @@
+{
+  "commands": [
+    ["processes/code-drawn/scripts/draw.py", "sailor.py", "palette.json", "sailor.png",
+     "--palette-only", "--preview", "sailor.gif", "--scale", "6", "--ground", "#27552d"],
+    ["processes/code-drawn/scripts/draw.py", "keeper.py", "palette.json", "keeper.png",
+     "--palette-only", "--preview", "keeper.gif", "--scale", "6", "--ground", "#27552d"],
+    ["processes/code-drawn/scripts/draw.py", "cottage.py", "palette.json", "cottage.png", "--palette-only"],
+    ["processes/code-drawn/scripts/draw.py", "shop.py", "palette.json", "shop.png", "--palette-only"],
+    ["processes/code-drawn/scripts/draw.py", "grass.py", "palette.json", "grass.png", "--palette-only"],
+    ["processes/code-drawn/scripts/draw.py", "sand.py", "palette.json", "sand.png", "--palette-only"],
+    ["processes/transition-tiles/scripts/transitions.py", "sand.png", "grass.png", ".",
+     "--name", "shore", "--pixel-art"],
+    ["processes/setup/scripts/scene.py", "contract.json", "scene.json", "scene.png", "--scale", "2"]
+  ]
+}
