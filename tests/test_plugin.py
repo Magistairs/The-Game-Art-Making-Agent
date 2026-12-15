@@ -52,6 +52,10 @@ class TestPlugin(unittest.TestCase):
                       "where the light comes from", "what kind of outline", "dithering"):
             self.assertIn(asked, questions)
         self.assertIn('scripts/ramp.py" make <material>', skill)
+        # Step 6: the game data, then the kit check, then the scene.
+        step = skill.split("## 6.")[1].split("## Lit variants")[0]
+        self.assertLess(step.index("asset_data.py"), step.index("kit_check.py"))
+        self.assertLess(step.index("kit_check.py"), step.index("scene.py"))
 
     def test_agy_sprite_links_to_readme_process_requirements(self):
         skill = (ROOT / "processes/agy-sprite/SKILL.md").read_text(encoding="utf-8")
