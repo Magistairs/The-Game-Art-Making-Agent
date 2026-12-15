@@ -38,6 +38,9 @@ of these holds:
 3. Draw the **base drawing**: each part on its own rectangle of one PNG, not overlapping, in
    the rest pose's orientation, in palette colours only, **without the silhouette outline**
    (the rig adds it after posing). Draw it with a [code-drawn](../code-drawn/SKILL.md) script.
+   The base drawing is not checked against the style contract, so skip the `check_asset.py`
+   step of code-drawn for it: its loose parts have no outline and are not a character, so the
+   contract would fail it by design. Say so in your report.
    - Give the ends of parts that meet at a joint a rounded overlap of a pixel or two, so that
      turning them opens no gap.
    - A far limb is its own part, in shade colours, so that it reads behind the body. Where a
@@ -131,5 +134,22 @@ python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/motion_sheet.py" <out.png
 Answer each item of the [motion checklist](../code-drawn/motion-checklist.md) in your report.
 Fix the poses (or the parts), run `rig.py` and render again until each item holds; report any
 item that still does not hold, and why. An animation is not done before that.
+
+## Check the strip against the style contract
+
+When the project has a style contract, check the finished strip after the motion review, before
+committing it (`python` on Windows):
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check_asset.py" <contract.json> <out.png> --kind <kind>
+```
+
+`<kind>` is the kind of the kit plan entry being made; without one, ask the user. With no user
+to ask, skip the check and say so in your report: do not guess a kind. The check measures each
+frame from `<out>.json`, and `<kind>` is the kind of one frame.
+On exit 1, fix the rig, the poses or the parts, run `rig.py` again and check again: commit the
+strip only once the check exits 0. Move the rig in its frame rather than relaxing a limit. On
+exit 2 (usage error), commit nothing and report the message. Without a contract,
+`check_asset.py` is not run.
 
 A complete walk is in [examples/rig-walk](../../examples/rig-walk/README.md).
