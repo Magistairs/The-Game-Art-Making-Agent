@@ -69,7 +69,10 @@ user to confirm or change them. Show the content of each, then write after they 
   [style-contract.md](../../docs/style-contract.md), from the user's answers only: the
   palette path (relative to the contract), view, pixel art or not, unit, ground and outline
   colour names from the palette file, and one entry per kind with its size, anchor and,
-  when the user gave one, its height in game units. Every field but `heightUnits` is
+  when the user gave one, its height in game units. Ask the user which kinds are ground
+  tiles that repeat (size `unit` x `unit`) and give those `"groundTile": true`, with no
+  default: a wrong answer skips the contrast, outline and margin checks. Every field but
+  `heightUnits` and `groundTile` is
   required and has no default: ask for any the answers left open before writing it. Light,
   shading and mood stay in the style document.
 
