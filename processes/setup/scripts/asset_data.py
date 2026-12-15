@@ -62,8 +62,7 @@ def describe(image, name, anchor, strip):
     frame = image.convert("RGBA")
     if strip:
         frame = frame.crop((0, 0, strip["frameWidth"], strip["frameHeight"]))
-    box = frame.getchannel("A").point(
-        lambda alpha: 255 if alpha >= check_asset.OPAQUE_ALPHA else 0).getbbox()
+    box = check_asset.opaque_mask(frame).getbbox()
     if box is None:
         raise UsageError(f"{name}: no opaque pixel")
     left, top, right, bottom = box  # right and bottom are just outside the box
