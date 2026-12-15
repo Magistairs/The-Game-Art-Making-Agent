@@ -85,7 +85,7 @@ def check(contract, folder):
         return problems
     for name, kind in kinds.items():
         where = f"kinds.{shown(name)}"
-        if not has_fields(kind, where, ("size", "anchor"), ("heightUnits",)):
+        if not has_fields(kind, where, ("size", "anchor"), ("heightUnits", "groundTile")):
             continue
         if "size" in kind:
             size = kind["size"]
@@ -97,6 +97,13 @@ def check(contract, folder):
             height = kind["heightUnits"]
             if type(height) not in (int, float) or not 0 < height < math.inf:
                 problems.append(f"{where}.heightUnits: must be a positive number")
+        if "groundTile" in kind and type(kind["groundTile"]) is not bool:
+            problems.append(f"{where}.groundTile: must be true or false")
+        elif kind.get("groundTile") and "size" in kind and whole(contract.get("unit"), 1) \
+                and kind["size"] != [contract["unit"]] * 2 and not any(
+                    p.startswith(f"{where}.size") for p in problems):
+            problems.append(f"{where}.size: a ground tile must be unit x unit, "
+                            f"{contract['unit']}x{contract['unit']} pixels")
     return problems
 
 
@@ -105,6 +112,8 @@ def summary(name, kind):
     line = f"{shown(name)}: {width}x{height} px, anchor {kind['anchor']}"
     if "heightUnits" in kind:
         line += f", height {kind['heightUnits']} units"
+    if kind.get("groundTile"):
+        line += ", ground tile"
     return line
 
 

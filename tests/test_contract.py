@@ -93,6 +93,18 @@ class TestContract(unittest.TestCase):
                 target[keys[-1]] = value
                 self.assert_problems(self.run_text(json.dumps(contract)), field)
 
+    def test_ground_tile_field(self):
+        icon = self.valid["kinds"]["icon"]  # 16x16 with unit 16
+        for value in (True, False):
+            icon["groundTile"] = value
+            result = self.run_text(json.dumps(self.valid))
+            self.assertEqual(result.returncode, 0, result.stdout)
+        icon["groundTile"] = "yes"
+        self.assert_problems(self.run_text(json.dumps(self.valid)), "kinds.icon.groundTile")
+        icon["groundTile"] = True
+        self.valid["kinds"]["character"]["groundTile"] = True  # 16x24
+        self.assert_problems(self.run_text(json.dumps(self.valid)), "kinds.character.size")
+
     def test_several_problems_give_one_line_each(self):
         self.valid["view"] = "isometric"
         self.valid["ground"] = "sand"

@@ -166,6 +166,20 @@ class TestCheckAsset(unittest.TestCase):
         self.contract["outline"] = {"colour": None, "width": 0}
         self.assertNotIn("outline", self.check(sprite(outline=LIGHT))[1])
 
+    def test_ground_tile_skips_contrast_outline_and_margin_but_must_be_opaque(self):
+        self.contract["kinds"]["tile"] = {"size": [16, 16], "anchor": "centre", "groundTile": True}
+        grass = Image.new("RGBA", (16, 16), GRASS)  # 1:1 with the ground, no outline
+        code, results = self.check(grass, "tile")
+        self.assertEqual(code, 0, results)
+        for name in ("margin", "contrast", "outline"):
+            self.assertIn("does not apply", results[name][1])
+        # The same pixels as a character kind still fail contrast.
+        self.assert_verdict(sprite(fill=GRASS, outline=GRASS), "contrast", "fail")
+        holed = grass.copy()
+        holed.putpixel((3, 3), (90, 143, 60, 254))
+        self.assert_verdict(holed, "opaque", "fail", "tile")
+        self.assert_verdict(Image.new("RGBA", (16, 15), GRASS), "size", "fail", "tile")
+
     def test_empty_asset_fails_without_crashing(self):
         self.assert_verdict(Image.new("RGBA", (16, 24)), "anchor", "fail")
 
