@@ -50,6 +50,9 @@ class TestMotionSheet(unittest.TestCase):
         self.assertEqual(self.sheet("--ground", "#206030")[1], first)
         self.make_strip(rows=2)  # a sheet of variants: one such block per row
         self.assertEqual(self.sheet()[0].size, (360, 8 + 2 * 352))
+        Image.new("RGBA", (41, 24)).save(self.folder / "strip.png")  # as check_frames.py refuses
+        with self.assertRaisesRegex(AssertionError, "the frames need an image of 40x24"):
+            self.sheet()
 
     def test_track_draws_the_path_of_the_nearest_opaque_point(self):
         self.make_strip()

@@ -171,8 +171,36 @@ Call its process's skill, `tgma-art:<process id>`, and follow it to the
 end, with the entry's name, size, colours and description. When the asset is made and
 committed as that skill says, set `Done` to `yes` for this entry and change nothing else in
 the plan. If the process stops without an asset, leave `no` and report why; do not switch to
-another process unless the user changes the plan. In both cases, commit the plan, with the
-style document, the palette file and the style contract if they are not committed yet.
+another process unless the user changes the plan.
+
+**Check the kit** after each entry marked `yes`, when the plan has a `Contract:` line (without
+one, there is no kit list and no kit check). The kit list is a JSON file next to the plan, in
+the [kit list format](../../docs/style-contract.md#check-the-kit), its paths relative to it.
+A JSON file next to the plan in that format is the kit list; use it. If there is none, propose
+`kit.json`, wait for the user to confirm or change the name, and put in it the assets of the
+entries already `yes` too. Add one `{"file": ..., "kind": ...}` object, with the entry's kind,
+for each PNG made for the game that holds one still image (not a preview, a guide or an `.agy`
+image), and never list a file twice. `kit_check.py` measures a file as one image, so leave out
+those that hold several (animation strips, variant sheets, transition sheets, the `agy-tiles`
+grid) and animation frames, and name in your report the ones you left out.
+
+Once the list holds at least two assets, run (on Windows, `python`):
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/kit_check.py" <contract path> <kit list>
+```
+
+Give the user its output, with each `fail` and `error` line (on exit 2, its message). On a
+failure, the new asset stays committed and `yes`: do not redraw or edit it or any other asset
+unless the user asks.
+
+In every case, commit the plan and the kit list, with the style document, the palette file and
+the style contract if they are not committed yet.
 
 Make only this asset. The user asks for the others one at a time: make each the same way, as
 step 6 does for the entry they name.
+
+## Lit variants
+
+For a night variant of a pixel-art asset: `python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/light.py" <in.png> <palette.json> <out.png> --shift -1`
+(on Windows, `python`; `--light x,y,radius` adds a torch: one step up inside, one down outside; `--emissive <ramp names>` for flames).
