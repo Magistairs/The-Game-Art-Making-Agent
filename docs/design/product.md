@@ -163,7 +163,11 @@ under First use):
   `failed` and not written. For an animation the batch runs the same frame checks (integrity
   included, with the script's limits), writes the strip and its frame data, not its GIF
   preview. It skips hidden folders, `node_modules`, `vendor` and virtual environments: no
-  third-party script there is run or listed (#283). When the project has a style contract, the skill runs `check_asset.py`
+  third-party script there is run or listed (#283). After the drawings it builds again each
+  transition set whose JSON file holds a `recipe` (#315, see `transition-tiles`) from its two
+  tiles as they are after the run, without the preview map, and reports it like a drawing; a set
+  without a recipe is `skipped`, and one with a missing or unusable tile is `failed`. `--check`
+  writes nothing and exits 1 when a drawing or a set would change. When the project has a style contract, the skill runs `check_asset.py`
   on the asset after the last fix round, with the kind of its kit plan entry (asked, or the
   check skipped and reported when no user can answer), and commits only once it exits 0;
   animation strips and `VARIANTS` sheets are checked too, frame by frame (#290).
@@ -200,7 +204,13 @@ under First use):
   For a sprite sheet,
   `scripts/sheet.py` removes the background, cuts and aligns the frames, writes previews and
   checks frame count, heights, colours and a walk's foot rhythm for free; the skill runs it
-  after every sheet and stops on a failed check. Next to the strip it writes
+  after every sheet and stops on a failed check. Once these checks pass, the skill renders the
+  review sheet with `setup`'s `motion_sheet.py` and answers each item of the motion checklist in
+  its report (#312), reading the silhouette at 1x from the game-size preview. An item that does
+  not hold, such as a two-pose walk, counts as a failed check: the user accepts or rejects the
+  sheet, and with no user nothing is committed; no frame is edited and agy is not run again
+  unless the user asks. `check_frames.py` is not run on these sheets: an anti-aliased image
+  cannot pass it. Next to the strip it writes
   `<name>-strip.json` (image, frame count, frame width and height, frame duration in ms),
   byte-identical for the same sheet, which the game reads instead of hard-coding the frames
   (#125). It first deletes the files of an earlier run
@@ -235,7 +245,11 @@ under First use):
   (not agy), so it runs without it. The border is irregular, drawn from a seed, the same
   on any edge with the same two corners, and blended over a few pixels unless `--pixel-art`,
   which takes every pixel from one of the two tiles. Free, and the same bytes on re-run.
-  It reuses the tile helpers of `agy-tiles/scripts/tiles.py`.
+  The JSON file also holds the `recipe` of the set (#315): the two tile paths relative to it, the
+  seed and the pixel-art option, from which `code-drawn`'s `redraw.py` builds the set again after
+  a palette change. Tiles and output folder on different Windows drives are refused, since the
+  recipe needs relative paths.
+  The script reuses the tile helpers of `agy-tiles/scripts/tiles.py`.
 - `rig` (#266): `scripts/rig.py` poses a drawing of a character's rigid parts (rig and pose
   files in JSON, two-bone limbs with target points) into a strip and its data file, adds the
   outline and passes `check_frames.py`; for characters seen from one side, never the default.
@@ -303,8 +317,8 @@ under First use):
   `check_frames.py` (#274), so it refuses every strip and data file that reader refuses (an
   image not exactly the size the data gives is a usage error), and also data without a whole
   `frameMs` of at least 1. On the `--ground` colour (grey without it), byte-identical
-  on re-run, exit 2 on a usage error. It judges nothing: the `code-drawn` and `rig`
-  skills read it against the motion checklist.
+  on re-run, exit 2 on a usage error. It judges nothing: the `code-drawn`, `rig`
+  and `agy-sprite` (#312) skills read it against the motion checklist.
 - Shades of a material (#159): `processes/setup/scripts/ramp.py make` builds `<name>-1` to
   `<name>-N` from a base colour and the project's own numbers (steps, lightness range, hue
   shift; no default), refuses shades whose WCAG relative luminance does not rise, and with
