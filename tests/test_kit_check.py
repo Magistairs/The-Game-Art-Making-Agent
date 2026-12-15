@@ -33,16 +33,22 @@ def sprite(size, height, fill=STONE, outline=INK):
 
 
 # At 16 pixels per unit: the character is 1.5 units high, the building 4, the icon has no height.
+# The images are one row taller than their subject: check_asset.py asks for an empty top row.
+CHARACTER, BUILDING = (16, 25), (48, 65)
+
+
 def character(**colours):
-    return "character", sprite((16, 24), 24, **colours)
+    return "character", sprite(CHARACTER, 24, **colours)
 
 
 def building(height=64):
-    return "building", sprite((48, 64), height)
+    return "building", sprite(BUILDING, height)
 
 
 def icon():
-    return "icon", sprite((16, 16), 12)
+    image = Image.new("RGBA", (16, 16))  # centred: the kind's anchor
+    ImageDraw.Draw(image).rectangle((2, 2, 13, 13), fill=STONE, outline=INK)
+    return "icon", image
 
 
 class TestKitCheck(unittest.TestCase):
@@ -52,6 +58,9 @@ class TestKitCheck(unittest.TestCase):
         self.folder = Path(folder.name)
         shutil.copy(FIXTURE / "palette.json", self.folder)
         self.contract = json.loads((FIXTURE / "contract.json").read_text(encoding="utf-8"))
+        self.contract["ground"] = "ink"  # stone on grass is under the contrast the check asks
+        self.contract["kinds"]["character"]["size"] = list(CHARACTER)
+        self.contract["kinds"]["building"]["size"] = list(BUILDING)
 
     def arguments(self, assets, extra=()):
         """The command line of a kit of {name: (kind, image)}, plus entries that have no image."""
@@ -98,7 +107,9 @@ class TestKitCheck(unittest.TestCase):
     def test_outline_under_half_the_median_of_its_kind(self):
         kit = {"hero": character(), "ally": character(), "enemy": character(outline=STONE)}
         code, lines = self.check(kit)
-        self.assertEqual((code, self.failures(lines)), (1, ["fail outline enemy.png"]), lines)
+        # One fault, two true lines (against its kind and against the contract): one failed asset.
+        self.assertEqual((code, self.failures(lines)), (1, ["fail outline enemy.png"] * 2), lines)
+        self.assertEqual(lines[-1], "3 assets: 2 ok, 1 failed")
         self.contract["outline"] = {"colour": None, "width": 0}
         code, lines = self.check(kit)
         self.assertEqual((code, self.failures(lines)), (0, []), lines)
@@ -112,15 +123,15 @@ class TestKitCheck(unittest.TestCase):
         self.assertEqual(kit_check.failures(16, [asset, asset, {**asset, "palette": 0.7}]), [])
 
     def test_animation_sheet_has_one_row_per_row_and_a_half_height_row_fails_scale(self):
-        heights = {"down": 24, "left": 12, "up": 24}  # frames of 16x24, two per row
-        sheet = Image.new("RGBA", (32, 24 * len(heights)))
+        heights = {"down": 24, "left": 12, "up": 24}  # frames of 16x25, two per row
+        sheet = Image.new("RGBA", (32, 25 * len(heights)))
         for index, height in enumerate(heights.values()):
             for frame in range(2):
-                sheet.paste(sprite((16, 24), height), (frame * 16, index * 24))
+                sheet.paste(sprite(CHARACTER, height), (frame * 16, index * 25))
         arguments = self.arguments({"hero": ("character", sheet), "house": building()})
         (self.folder / "hero.json").write_text(json.dumps({
-            "frames": 2, "frameWidth": 16, "frameHeight": 24,
-            "rows": [{"y": 24 * i, "variant": {"dir": name}} for i, name in enumerate(heights)],
+            "frames": 2, "frameWidth": 16, "frameHeight": 25,
+            "rows": [{"y": 25 * i, "variant": {"dir": name}} for i, name in enumerate(heights)],
         }), encoding="utf-8")
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
@@ -133,15 +144,36 @@ class TestKitCheck(unittest.TestCase):
         self.assertEqual(lines[-1], "2 assets: 1 ok, 1 failed")
         # Data that does not match the image is one error line, a failed asset.
         (self.folder / "hero.json").write_text(json.dumps(
-            {"frames": 3, "frameWidth": 16, "frameHeight": 24}), encoding="utf-8")
+            {"frames": 3, "frameWidth": 16, "frameHeight": 25}), encoding="utf-8")
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
             code = kit_check.main(arguments)
         lines = output.getvalue().splitlines()
         self.assertEqual((code, self.failures(lines)), (1, ["error hero.png"]), lines)
 
+    def test_asset_failing_a_check_of_check_asset_is_named_alone_and_counted_once(self):
+        kit = {"hero": character(), "ally": character(), "house": building(),
+               "pale": character(fill="#2b1d15", outline="#2b1d15")}
+        code, lines = self.check(kit)  # nearly the ground's colour: too little contrast
+        self.assertEqual(code, 1, lines)
+        self.assertEqual(self.failures(lines), ["fail contrast pale.png"], lines)
+        self.assertIn("with the ground", lines[-2])
+        self.assertEqual(lines[-1], "4 assets: 3 ok, 1 failed")
+        # A sheet frame that touches the top edge fails margin, naming its row and frame.
+        sheet = Image.new("RGBA", (32, 25))
+        sheet.paste(sprite(CHARACTER, 24), (0, 0))
+        sheet.paste(sprite(CHARACTER, 25), (16, 0))
+        arguments = self.arguments({"hero": ("character", sheet)})
+        (self.folder / "hero.json").write_text(json.dumps(
+            {"frames": 2, "frameWidth": 16, "frameHeight": 25}), encoding="utf-8")
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = kit_check.main(arguments)
+        lines = output.getvalue().splitlines()
+        self.assertEqual((code, self.failures(lines)), (1, ["fail margin (frame 1) hero.png"]), lines)
+
     def test_missing_file_and_unknown_kind_are_one_error_line_each(self):
-        code, lines = self.check({"hero": character(), "beast": ("dragon", sprite((16, 24), 24))},
+        code, lines = self.check({"hero": character(), "beast": ("dragon", sprite(CHARACTER, 24))},
                                  [{"file": "absent.png", "kind": "character"}])
         self.assertEqual(code, 1, lines)
         self.assertEqual(self.failures(lines), ["error beast.png", "error absent.png"])
