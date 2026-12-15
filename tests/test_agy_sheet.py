@@ -1,6 +1,7 @@
 import importlib.util
 import io
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -229,6 +230,48 @@ class TestAgySheet(unittest.TestCase):
             result = self.run_script(self.folder / "walk.png", *ROWS)
             self.assert_fails(result, check + " up vs down")
             self.assertEqual(result.stdout.count("FAIL"), 1, result.stdout)
+
+    def contract(self, **kind):
+        folder = self.folder / "game"
+        folder.mkdir(exist_ok=True)
+        shutil.copy(ROOT / "tests" / "fixtures" / "contract" / "palette.json", folder)
+        data = json.loads((ROOT / "tests" / "fixtures" / "contract" / "contract.json").read_text(encoding="utf-8"))
+        data["pixelArt"] = False
+        data["outline"] = {"colour": None, "width": 0}
+        data["kinds"]["character"] = dict({"size": [40, 48], "anchor": "bottom-centre", "heightUnits": 2.5}, **kind)
+        (folder / "contract.json").write_text(json.dumps(data), encoding="utf-8")
+        return str(folder / "contract.json")
+
+    def test_strip_is_written_at_the_size_of_its_kind_with_one_ratio(self):
+        sheet(self.folder / "walk.png", SIDE, SIDE)
+        options = ("--contract", self.contract(), "--kind", "character", "--rows", "left", "up")
+        result = self.run_script(self.folder / "walk.png", "--walk", *options)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        for row in ("left", "up"):
+            data = json.loads((self.out / "walk-{}-strip.json".format(row)).read_text(encoding="utf-8"))
+            self.assertEqual((data["frameWidth"], data["frameHeight"]), (40, 48))
+            asset = self.out / "walk-{}-strip.png".format(row)
+            with Image.open(asset) as strip:
+                self.assertEqual(strip.size, (160, 48))
+                heights = [strip.crop((40 * i, 0, 40 * i + 40, 48)).getbbox() for i in range(4)]
+            self.assertEqual({box[3] for box in heights}, {48})  # feet on one baseline
+            self.assertEqual([box[3] - box[1] for box in heights], [39, 40, 39, 40])  # tallest 2.5 x 16
+            check = subprocess.run([sys.executable, str(ROOT / "processes" / "setup" / "scripts" / "check_asset.py"),
+                                    options[1], str(asset), "--kind", "character"], capture_output=True, text=True)
+            self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+        with Image.open(self.out / "walk-left-frame1.png") as frame:
+            self.assertGreater(frame.height, 48)  # the frames keep the full size
+
+    def test_bad_contract_or_kind_gives_one_line_and_touches_nothing(self):
+        self.run_sheet(GOOD)
+        before = {path.name: path.read_bytes() for path in self.out.iterdir()}
+        broken = self.folder / "broken.json"
+        broken.write_text("{}", encoding="utf-8")
+        for contract, kind in ((str(broken), "character"), (self.contract(), "dragon")):
+            result = self.run_script(self.folder / "walk.png", "--contract", contract, "--kind", kind)
+            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self.assertEqual(len(result.stderr.splitlines()), 1, result.stderr)
+            self.assertEqual({path.name: path.read_bytes() for path in self.out.iterdir()}, before)
 
     def test_wrong_row_count_writes_nothing(self):
         sheet(self.folder / "walk.png", FRONT, FRONT)
