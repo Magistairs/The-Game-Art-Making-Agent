@@ -184,12 +184,11 @@ class TestRedraw(unittest.TestCase):
             return found
 
         # Its PNG files, the scene included, come from running the script: the committed ones
-        # must be what it draws, all three (a partial set fails). None is there before its
-        # first run.
+        # must be there, all three, and be what it draws.
         committed = pictures()
+        self.assertEqual(sorted(committed), ["meadow-preview.png", "meadow-scene.png", "meadow.png"])
         subprocess.run([sys.executable, str(meadow / "meadow.py")], check=True)
-        if committed:
-            self.assertEqual(committed, pictures())
+        self.assertEqual(committed, pictures())
         self.assert_run(redraw(examples, "--check"), 0,
                         "unchanged explosion/explosion.png",
                         "unchanged pixel-meadow/meadow.png",
