@@ -1,7 +1,13 @@
 """Cuts a sprite sheet into aligned frames and previews, and checks them for free.
 
-Usage: python sheet.py <sheet> <output folder> --frames N --height H --ground "#rrggbb" [--walk]
-       [--rows NAME [NAME ...]] [--mirror NEW=ROW]
+Usage: python sheet.py <sheet> <output folder> --frames N (--height H | --contract C --kind K)
+       --ground "#rrggbb" [--walk] [--rows NAME [NAME ...]] [--mirror NEW=ROW]
+
+With --contract and --kind, <name>-strip.png and its .json are written at the kind's size (same
+rule as still.py: the tallest frame gets the kind's heightUnits, one ratio for all frames and
+rows, the whole strip shrinks to fit a wide stride) and the previews are at that size too. The
+checks, the frames and the sheet keep the full size. An invalid contract or an unknown kind
+prints one line and exits 2 before anything is removed or written.
 
 The sheet holds the frames in one row, on a transparent or a flat magenta background. With
 --rows it holds one row per name (a facing direction), from top to bottom, and each row is
@@ -30,6 +36,7 @@ HEIGHT_LIMIT = 0.08  # (tallest - shortest) / tallest
 COLOUR_LIMIT = 25  # RGB distance between the mean colour of a third and that of frame 1
 FEET = 0.1  # height of the band measured for the foot spread, as a part of the frame
 FRAME_MS = 150
+MARGIN = 1  # check_asset.py refuses a bottom-centre subject that touches the other edges
 
 
 def cut_out(image):
@@ -63,6 +70,37 @@ def cut_out(image):
 
 def solid(image):
     return image.getchannel("A").point(lambda a: 255 if a > SOLID else 0)
+
+
+def scaled(subject, kind, unit):
+    """The subject on a transparent image of the kind's size, scaled to its heightUnits."""
+    width, height = kind["size"]
+    standing = kind["anchor"] == "bottom-centre"
+    margin = MARGIN if standing else 0
+    ratio = min(max(1, width - 2 * margin) / subject.width,
+                max(1, height - margin) / subject.height)
+    if "heightUnits" in kind:
+        ratio = min(ratio, kind["heightUnits"] * unit / subject.height)
+    size = (max(1, round(subject.width * ratio)), max(1, round(subject.height * ratio)))
+    canvas = Image.new("RGBA", (width, height))
+    top = height - size[1] if standing else (height - size[1]) // 2
+    canvas.paste(subject.resize(size, Image.Resampling.LANCZOS), ((width - size[0]) // 2, top))
+    return canvas
+
+
+def read_kind(contract, name):
+    """(kind, unit) of the contract, or None when there is none. Raises check_asset.UsageError."""
+    if contract is None:
+        return None
+    sys.dont_write_bytecode = True  # the import below would otherwise write __pycache__
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "setup" / "scripts"))
+    import check_asset
+    try:
+        data, _ = check_asset.read_contract(Path(contract))
+        return check_asset.kind_of(data, name), data["unit"]
+    except check_asset.UsageError as error:
+        print(error, file=sys.stderr)
+        raise SystemExit(2) from None
 
 
 def split(image):
@@ -205,10 +243,12 @@ def remove_earlier(folder, name):
                 path.unlink()
 
 
-def write(canvases, folder, name, height, ground):
+def write(canvases, folder, name, height, ground, game=None):
+    """game: the frames at the kind's size, which the strip and the previews use when given."""
     folder.mkdir(parents=True, exist_ok=True)
     for i, canvas in enumerate(canvases, 1):
         canvas.save(folder / "{}-frame{}.png".format(name, i))
+    canvases = game or canvases
     strip(canvases).save(folder / "{}-strip.png".format(name))
     data = {"image": "{}-strip.png".format(name), "frames": len(canvases),
             "frameWidth": canvases[0].width, "frameHeight": canvases[0].height, "frameMs": FRAME_MS}
@@ -228,7 +268,10 @@ def write(canvases, folder, name, height, ground):
                       append_images=shown[1:], duration=FRAME_MS, loop=0)
 
 
-def main(sheet, folder, count, height, ground, walk=False, rows=(), mirrors=()):
+def main(sheet, folder, count, height, ground, walk=False, rows=(), mirrors=(), contract=None, kind=None):
+    target = read_kind(contract, kind)  # before anything is removed or written
+    if target:
+        height = target[0]["size"][1]
     with Image.open(sheet, formats=["PNG", "JPEG"]) as image:
         keyed = cut_out(image)
     folder, name = Path(folder), Path(sheet).stem
@@ -257,9 +300,12 @@ def main(sheet, folder, count, height, ground, walk=False, rows=(), mirrors=()):
                 for new, source in mirrors}
     written = {**drawn, **mirrored}
     canvases = align([frame for frames in written.values() for frame in frames])
+    # One ratio for every frame of every row, as all the canvases have one size.
+    game = [scaled(canvas, *target) for canvas in canvases] if target else None
     for i, row in enumerate(written):
-        write(canvases[i * count:(i + 1) * count], folder,
-              "{}-{}".format(name, row) if row else name, height, ground)
+        part = slice(i * count, (i + 1) * count)
+        write(canvases[part], folder, "{}-{}".format(name, row) if row else name, height, ground,
+              game and game[part])
     results = check_rows(drawn, walk) if rows else check(drawn[None], walk)
     for title, passed, detail in results:
         print("{} {}: {}".format("ok  " if passed else "FAIL", title, detail))
@@ -285,8 +331,10 @@ if __name__ == "__main__":
     parser.add_argument("sheet")
     parser.add_argument("folder")
     parser.add_argument("--frames", type=positive, required=True, help="number of frames asked")
-    parser.add_argument("--height", type=positive, required=True,
-                        help="height of the character in the game, in pixels")
+    parser.add_argument("--height", type=positive,
+                        help="height of the character in the game, in pixels (no contract)")
+    parser.add_argument("--contract", help="style contract: the strip is written at the size of --kind")
+    parser.add_argument("--kind", help="a kind name of the contract")
     parser.add_argument("--ground", type=ImageColor.getrgb, required=True,
                         help="ground colour of the previews, #rrggbb")
     parser.add_argument("--walk", action="store_true", help="check the foot rhythm of a 4-frame walk")
@@ -297,6 +345,10 @@ if __name__ == "__main__":
     arguments = parser.parse_args()
     if arguments.walk and arguments.frames != 4:
         parser.error("--walk needs --frames 4")
+    if bool(arguments.contract) != bool(arguments.kind):
+        parser.error("--contract and --kind go together")
+    if not arguments.contract and not arguments.height:
+        parser.error("--height is required without --contract")
     for _, source in arguments.mirror:
         if source not in arguments.rows:
             parser.error("--mirror: {!r} is not one of --rows".format(source))
@@ -307,4 +359,5 @@ if __name__ == "__main__":
         if "/" in name or "\\" in name:
             parser.error("not a plain file name: {!r}".format(name))
     sys.exit(main(arguments.sheet, arguments.folder, arguments.frames, arguments.height,
-                  arguments.ground, arguments.walk, arguments.rows, arguments.mirror))
+                  arguments.ground, arguments.walk, arguments.rows, arguments.mirror,
+                  arguments.contract, arguments.kind))
