@@ -132,7 +132,7 @@ its paths relative to it:
 
 | Field | Definition |
 |---|---|
-| `tiles` | One character to the PNG of a tile, `unit` x `unit` pixels (the contract's `unit`), or to `{"file": "sheet.png", "tile": n}`: tile `n`, from 0 row by row, of a sheet of such tiles, such as a `transition-tiles` set. |
+| `tiles` | One character to the PNG of a tile, `unit` x `unit` pixels (the contract's `unit`). |
 | `map` | Rows of the ground, top first: strings of those characters, all of the same length. |
 | `objects` | `file` (a PNG), `kind` (a kind name of the contract) and `cell` (`[column, row]`, from 0 at the top left), and no other field. |
 

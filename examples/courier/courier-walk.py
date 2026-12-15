@@ -3,7 +3,7 @@
 One row per direction: down, left, right, up. Left is right mirrored.
 
 Batch re-run, paths relative to examples/:
-draw: palette=kit/palette.json output=kit/hero-walk.png palette-only
+draw: palette=courier/palette.json output=courier/courier-walk.png palette-only
 """
 from PIL import Image, ImageDraw
 

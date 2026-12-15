@@ -31,10 +31,8 @@ def read_scene(path):
         raise UsageError(f"{path}: the scene must be an object with tiles, map and objects")
     tiles, rows, objects = scene["tiles"], scene["map"], scene["objects"]
     if not isinstance(tiles, dict) or not all(
-            len(key) == 1 and (isinstance(value, str) or in_sheet(value))
-            for key, value in tiles.items()):
-        raise UsageError('tiles: must be an object of one character to a PNG path or to '
-                         '{"file", "tile"}, a tile of a sheet')
+            len(key) == 1 and isinstance(value, str) for key, value in tiles.items()):
+        raise UsageError("tiles: must be an object of one character to a PNG path")
     if not (isinstance(rows, list) and rows and all(isinstance(row, str) and row for row in rows)):
         raise UsageError("map: must be a list of strings, none of them empty")
     for number, row in enumerate(rows):
@@ -57,30 +55,12 @@ def read_scene(path):
     return tiles, rows, objects
 
 
-def in_sheet(value):
-    """Whether a tile is given as one of a sheet, such as a transition set."""
-    return (isinstance(value, dict) and set(value) == {"file", "tile"}
-            and isinstance(value["file"], str) and style.whole(value["tile"], 0))
-
-
-def read_tile(folder, value, unit):
-    """The tile of a PNG, or tile number n of a sheet, counted from 0 row by row."""
-    if isinstance(value, str):
-        path = folder / value
-        image = check_asset.read_asset(path)
-        if image.size != (unit, unit):
-            raise UsageError(f"{path}: the tile is {image.width}x{image.height}, the contract's "
-                             f"unit needs {unit}x{unit}")
-        return image.convert("RGBA")
-    path = folder / value["file"]
+def read_tile(path, unit):
     image = check_asset.read_asset(path)
-    columns, rows = image.width // unit, image.height // unit
-    if image.width % unit or image.height % unit or value["tile"] >= columns * rows:
-        raise UsageError(f"{path}: no tile {value['tile']} of {unit}x{unit} in this "
-                         f"{image.width}x{image.height} sheet")
-    row, column = divmod(value["tile"], columns)
-    box = (column * unit, row * unit, (column + 1) * unit, (row + 1) * unit)
-    return image.convert("RGBA").crop(box)
+    if image.size != (unit, unit):
+        raise UsageError(f"{path}: the tile is {image.width}x{image.height}, the contract's "
+                         f"unit needs {unit}x{unit}")
+    return image.convert("RGBA")
 
 
 def read_object(path, anchor_rule):
@@ -106,7 +86,7 @@ def build(contract, scene_path):
     """The picture at scale 1 and one report line per object."""
     tiles, rows, objects = read_scene(scene_path)
     folder, unit = scene_path.parent, contract["unit"]
-    images = {key: read_tile(folder, value, unit) for key, value in tiles.items()}
+    images = {key: read_tile(folder / file, unit) for key, file in tiles.items()}
     placed, lines = [], []
     for entry in objects:
         anchor_rule = check_asset.kind_of(contract, entry["kind"])["anchor"]

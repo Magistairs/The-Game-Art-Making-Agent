@@ -24,7 +24,7 @@ bullet, never another one: parallel PRs then change different lines and do not c
   names Python and Pillow; output folders are created; a bad palette, a missing colour, a
   missing `draw()` or a non-image result each give one line and exit code 2. An animation
   writes its strip, frame data (byte-identical on re-run) and looping GIF; each failing frame
-  check and the palette check of the strip write nothing; a bad `FRAMES`, `FRAME_MS` or a GIF
+  check (size, visible, grounded, integrity) and the palette check of the strip write nothing; a bad `FRAMES`, `FRAME_MS` or a GIF
   without `--ground` gives one line. A script with `VARIANTS` writes one row per combination
   and its `rows` data (byte-identical on re-run); a failing row is named and writes nothing;
   `--only` limits the preview.
@@ -47,14 +47,12 @@ bullet, never another one: parallel PRs then change different lines and do not c
 - `scene.py` (`setup`): gives a picture of the map's size times the scale, byte-identical on
   re-run; places bottom-centre, centre, data-file and strip anchors on their cell; draws the
   lower object in front; writes nothing on an error.
-- Example kit (`examples/kit/`): the commands of its README, run on a copy without pictures,
-  all succeed (every asset check, `kit_check.py`, the tile check, the scene), every walk frame
-  passes `check_asset.py`, and the committed PNGs have the pixels the commands draw.
 - `contact_sheet.py`: lays out a grid of equal cells on the ground colour, skips previews,
   intermediate outputs and `.agy.png` images, gives the same bytes for the same folder, fails on an empty one,
   and prints size, opaque colours and palette share.
 - `motion_sheet.py` (`setup`): gives a sheet of the expected size for a known strip and for a
-  sheet of variants, byte-identical on re-run; `--track` draws the path on the onion skin.
+  sheet of variants, byte-identical on re-run; refuses a strip image whose size differs from
+  the one its data gives, as `check_frames.py` does; `--track` draws the path on the onion skin.
 - `tools/icon.py`: the plugin icon matches what it draws.
 - Plugin manifests: both name the author, the marketplace has a description, and no
   `CLAUDE.md` sits at the plugin root.
@@ -62,6 +60,9 @@ bullet, never another one: parallel PRs then change different lines and do not c
   processes can run, from faked lookups, and runs without Pillow.
 - `ramp.py` (`setup`): builds known colours, adds them to a palette without replacing any,
   and checks that each set of shades rises in relative luminance with enough contrast.
+- `light.py` (`setup`): shifts pixels along their ramps and clamps at the ends, keeps an
+  emissive ramp from darkening, dithers the edge of a light, gives the same bytes on re-run and
+  refuses an off-palette image.
 - `plan.py` (`setup`): reports each fault of a kit plan (a name that is not a plain file
   name included) and prints its next entry; with a `Contract:` line it accepts the contract's
   kinds, reports a kind or size the contract does not give, and exits 2 on an unreadable or

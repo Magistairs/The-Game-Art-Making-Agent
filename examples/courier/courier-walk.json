@@ -1,0 +1,33 @@
+{
+  "image": "courier-walk.png",
+  "frames": 4,
+  "frameWidth": 16,
+  "frameHeight": 24,
+  "frameMs": 150,
+  "rows": [
+    {
+      "variant": {
+        "direction": "down"
+      },
+      "y": 0
+    },
+    {
+      "variant": {
+        "direction": "left"
+      },
+      "y": 24
+    },
+    {
+      "variant": {
+        "direction": "right"
+      },
+      "y": 48
+    },
+    {
+      "variant": {
+        "direction": "up"
+      },
+      "y": 72
+    }
+  ]
+}
