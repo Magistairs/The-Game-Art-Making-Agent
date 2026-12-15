@@ -11,13 +11,9 @@ from PIL import Image, ImageSequence
 ROOT = Path(__file__).resolve().parents[1]
 KIT = ROOT / "examples" / "kit"
 SETUP = "processes/setup/scripts/"
-# The checks of examples/kit/README.md.
+# The checks of examples/kit/README.md; kit_check.py also runs check_asset.py's checks on the six assets.
 CHECKS = (
     [SETUP + "contract.py", "contract.json"],
-    *([SETUP + "check_asset.py", "contract.json", file, "--kind", kind] for file, kind in (
-        ("sailor.png", "character"), ("keeper.png", "character"),
-        ("cottage.png", "building"), ("shop.png", "building"),
-        ("grass.png", "ground"), ("sand.png", "ground"))),
     [SETUP + "kit_check.py", "contract.json", "kit.json"],
     ["processes/agy-tiles/scripts/tiles.py", "check", "grass.png", "sand.png"],
 )
