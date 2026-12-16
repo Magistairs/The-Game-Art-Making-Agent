@@ -167,6 +167,8 @@ that does not exist, and on a `plugin install` line that does not match the mani
 Unattended runs rebuild the
 `examples/<name>/` assets declared in a `render.json` with `./tools/render-examples.ps1`: a new
 code-drawn example comes with its `render.json`, so the run that adds it commits its images.
+`sheet.py` is refused there (an agy process): to use a committed agy sheet, a drawing script
+imports its functions, as `examples/kit/agy.py` does.
 They cannot render any other committed image: a ticket that adds or changes one is done in an
 interactive session, or split so that its runner part commits no rendered image. Two cannot be
 split, as a test fails once the script or palette no longer matches the PNG: the plugin icon
