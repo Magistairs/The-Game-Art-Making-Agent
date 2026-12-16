@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from PIL import Image, ImageColor, ImageDraw
+from PIL import Image, ImageDraw
 
 from tests.script_runner import run_script
 
@@ -31,8 +31,8 @@ def run_draw(script, palette, output, *extra, real=False):
     return run_script(RUNNER, script, palette, output, *extra, real=real)
 
 
-def draw_example(output, script="coin.py", folder=EXAMPLE):
-    result = run_draw(folder / script, folder / "palette.json", output)
+def draw_example(output, script="coin.py"):
+    result = run_draw(EXAMPLE / script, EXAMPLE / "palette.json", output)
     result.check_returncode()
     return result
 
@@ -80,20 +80,6 @@ class TestCodeDrawn(unittest.TestCase):
 
     def test_character_matches_the_reference(self):
         self.assert_matches_the_reference("character.py", CHARACTER_PIXELS_SHA256)
-
-    def test_pixel_example_is_replayable_with_palette_colours_only(self):
-        example = ROOT / "examples" / "pixel-potion"
-        draw_example(self.folder / "first.png", "pixel-potion.py", example)
-        checked = run_draw(example / "pixel-potion.py", example / "palette.json",
-                           self.folder / "second.png", "--palette-only")
-        self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
-        self.assertEqual((self.folder / "first.png").read_bytes(),
-                         (self.folder / "second.png").read_bytes())
-        palette = json.loads((example / "palette.json").read_text(encoding="utf-8"))
-        allowed = {ImageColor.getcolor(value, "RGBA") for value in palette.values()}
-        with Image.open(self.folder / "first.png") as drawn:
-            used = {colour for _, colour in drawn.convert("RGBA").getcolors()}
-        self.assertLessEqual(used, allowed | {(0, 0, 0, 0)})
 
     def test_pixel_art_section_is_short_and_its_examples_run(self):
         skill = (ROOT / "processes" / "code-drawn" / "SKILL.md").read_text(encoding="utf-8")

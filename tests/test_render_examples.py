@@ -33,7 +33,8 @@ class RenderExamplesTest(unittest.TestCase):
             run = render(examples)
             self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
             self.assertEqual([output for output in outputs if not output.is_file()], [])
-            (examples / "potion" / "palette.json").write_text("{}", encoding="utf-8")
+            # "added" sorts first: the run fails on its first command.
+            (examples / "added" / "palette.json").write_text("{}", encoding="utf-8")
             self.assertNotEqual(render(examples).returncode, 0)
 
     def test_refuses_an_agy_process_before_running_anything(self):
