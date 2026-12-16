@@ -86,3 +86,10 @@
 - **Why:** the kit's characters and buildings made this way are the best-looking result of the plugin, and its own rule told users not to make them. The old refusal aimed at blurred or approximate conversions; reading one pixel per block keeps the grid, the palette and the replay exact.
 - **Replaces:** "Pixel art is drawn by code" (2026-12-14); the agy part of "Pixel art as a declared style of code-drawn" (2026-12-13); "agy assets in the example kit" in the M3 *Out* list (product.md).
 - **Refused:** keeping the kit as a stated exception to the rule; drawing the kit again by code. Still refused: downscaling, scaling to fit a size, blur and any approximate conversion of an image to pixel art.
+
+## 2026-12-16 One agy sheet per walking direction
+- **Decision:** `agy-sprite` makes a walk in several directions with one agy sheet per drawn direction; a side may be the free mirror of the other one when the user accepts it. `sheet.py` keeps reading sheets of several rows.
+- **Human's answer:** one sheet per direction (#356).
+- **Why:** the example sailor was made this way, and a bad direction is redone alone. The cost is one agy image per drawn direction, and no script compares the heights of separate sheets, so the skill has the directions compared at game size. The evidence is one character, in pixel art.
+- **Replaces:** "agy sheets of several rows, one per facing direction (#152)" in "Animation: #43 replaced by three tickets" (2026-12-14).
+- **Refused:** one sheet with a row per direction: never tried here, and one bad row means redoing all of them.

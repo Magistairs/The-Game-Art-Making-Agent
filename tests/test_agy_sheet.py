@@ -222,6 +222,19 @@ class TestAgySheet(unittest.TestCase):
             flipped = left.crop(left.getbbox()).transpose(Image.Transpose.FLIP_LEFT_RIGHT)
             self.assertEqual(right.crop(right.getbbox()).tobytes(), flipped.tobytes())
 
+    def test_one_row_sheet_is_written_with_its_mirror_at_one_frame_size(self):
+        sheet(self.folder / "walk.png", SIDE)
+        result = self.run_script(self.folder / "walk.png", "--rows", "right", "--mirror", "left=right", "--walk")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("ok   feet right: frames 1 and 3", result.stdout)
+        strips = [Image.open(self.out / "walk-{}-strip.png".format(row)).copy() for row in ("right", "left")]
+        self.assertEqual(strips[0].size, strips[1].size)
+        self.assertNotEqual(strips[0].tobytes(), strips[1].tobytes())
+        sizes = [(data["frameWidth"], data["frameHeight"]) for data in (
+            json.loads((self.out / "walk-{}-strip.json".format(row)).read_text(encoding="utf-8"))
+            for row in ("right", "left"))]
+        self.assertEqual(*sizes)
+
     def test_row_unlike_the_first_one_fails(self):
         # Each row is consistent in itself: only the comparison with the first one can fail.
         for check, change in (("height", {"scale": 0.85}), ("colour", {"shirt": (60, 60, 160)})):

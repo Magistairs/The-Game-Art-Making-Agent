@@ -234,8 +234,12 @@ under First use):
   on its whole mass, and an empty frame fails. With `--rows` the script also takes a sheet with
   one row per facing direction, can write one more row as the mirror of another (`--mirror`),
   gives all rows one frame size and compares each row's height and colours with the first one
-  (`--walk` checks the feet of the rows named `left` or `right` only); the skill does not ask
-  agy for such a sheet yet. It opens a sheet only as PNG or JPEG (#236). For a side-view walk, `scripts/pose.py` first
+  (`--walk` checks the feet of the rows named `left` or `right` only). For a walk in several
+  directions (#356), the skill asks agy for one sheet per direction instead, each cut as a one-row
+  sheet (`--rows right`): the user or the style document names the directions, the user is told the
+  number of images and asked whether `left` may mirror `right` (never without an answer), the first
+  accepted sheet is a reference for the next ones, and each direction passes every check and is
+  compared with the others at game size before agy runs again. The script opens a sheet only as PNG or JPEG (#236). For a side-view walk, `scripts/pose.py` first
   draws a free pose guide (one stick figure per frame, proportions in heads) that agy gets as
   a second reference, for layout and poses only; it does not reliably set which leg leads.
   `pose.py` also draws front and back walk guides (`--view`, 4 frames, arms included) and
@@ -435,7 +439,7 @@ Linux and Windows in GitHub Actions.
 
 - Game assets that work together in play, pixel art first: coherent kits (characters,
   buildings, tiles) at one scale, checked against the project's style contract; 2D
-  animation (strips and sheets drawn by code, agy sheets of several rows, 2D rigs of rigid
+  animation (strips and sheets drawn by code, one agy sheet per direction, 2D rigs of rigid
   parts), all checked by the same frame checks, review sheets and motion checklist; ground
   tiles and their transitions. Views: top-down and 3/4.
 - Pixel art is made in two ways (see [decisions.md](decisions.md)): drawn by code (`code-drawn`,

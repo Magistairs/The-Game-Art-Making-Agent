@@ -7,6 +7,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## Unreleased
 
 ### Added
+- `agy-sprite` makes a character walk in several directions: one agy image per direction you name, announced before the first run, with the left walk mirrored from the right one for free if you accept it, and the directions compared at game size
 - The README opens on the scene of `examples/kit/`, with a caption saying how its assets were made from agy images, and states the goal of game assets that work together in play; `setup` is described as writing the style contract. The island title-screen example is removed
 - `examples/kit/`: a small kit, a straw-hat sailor walking in four directions, a shopkeeper, a cottage and a fishing shop drawn by agy, two ground tiles made of grass tufts and sand ripples drawn by agy with their transition set, a style document, a palette and a contract, with a scene built from them and the commands that draw and check it all
 - With a style contract and a kind, `sheet.py` (`agy-sprite`) writes each animation strip and its `.json` at the kind's size, one ratio for all frames and rows, and the skill runs `check_asset.py` on each strip before committing; without a contract its files are unchanged

@@ -103,7 +103,7 @@ bullet, never another one: parallel PRs then change different lines and do not c
 - `sheet.py`: cuts, aligns and checks sheets drawn in the test, removes an earlier run's
   files and anchors a frame with an empty top third; writes a `<name>-strip.json` that
   matches the strip, byte-identical on re-run; handles sheets of several rows (names, mirror,
-  one frame size, checks across rows, wrong row count); with a contract and a kind, writes
+  one frame size, checks across rows, wrong row count) and a one-row sheet with its mirror; with a contract and a kind, writes
   the strip at the kind's size with one ratio, feet on one baseline, in a form that
   `check_asset.py` passes, and exits 2 on a bad contract or kind without touching any file.
   `sheet.py`, `tiles.py` and
