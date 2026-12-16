@@ -17,10 +17,9 @@ constraints. It states:
 - the styles it covers;
 - how its output is verified.
 
-**Pixel art** is, for now, a style of `code-drawn` only: a script draws it on your pixel grid, with
-your palette colours. Reading an agy image at its own grid, one pixel per drawn block, is planned
-for `agy-sprite`; no process offers it yet. Scaling down or blurring an image into pixel art is out
-of scope.
+**Pixel art** is a style of `code-drawn` only: a script draws it on your pixel grid, with your
+palette colours. agy can imitate the look, off any exact grid: true pixel sprites from agy and pixel post-processing (downscaling or palette
+reduction of generated images) are out of scope.
 
 ## Two ways to animate a character
 
