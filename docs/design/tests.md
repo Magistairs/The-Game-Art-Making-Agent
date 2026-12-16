@@ -101,7 +101,8 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
 - `agy-sprite` skill: asks agy for one image and no shell command; gives the pose guide to
   agy for layout and poses only; commits a still sprite only once `check_asset.py` passes, as
   the `code-drawn` and `rig` skills do for their assets; reviews the motion of a sheet with
-  `motion_sheet.py` and the motion checklist.
+  `motion_sheet.py` and the motion checklist. Its declaration lists pixel art, and the guide script
+  of its pixel art section draws the character's own pixels, enlarged in exact blocks.
 - `setup` skill: step 6 writes the game data before the kit check, and builds the scene after it.
 - `still.py` (`agy-sprite`): turns an agy-like JPEG into a PNG that `check_asset.py` passes,
   and writes nothing when the background cannot be cut out.
@@ -119,7 +120,8 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   test, with even and uneven blocks, into one palette pixel; reads the sailor's committed sheet into
   the frames of the kit, byte-identical on re-run; refuses, with one line and nothing written, an
   image without a regular grid or with another block size, a drawing in 2x2 blocks (one drawn in the
-  test, and the kit's first cottage), and a subject that would be cut.
+  test, and the kit's first cottage), and a subject that would be cut; `--columns` leaves out the
+  character beside the kit's fishing shop.
 - `pose.py`: one walking figure per cell on a shared baseline, in proportions that follow
   its height in heads, byte-identical on re-run; front and back views and side-view arms
   are drawn (front and back refuse other than 4 frames).
