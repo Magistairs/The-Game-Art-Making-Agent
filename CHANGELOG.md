@@ -6,6 +6,8 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+- Examples from a real game in `examples/sunquest/`: a character walking in 4 directions, seven characters breathing and a boat.
+
 ## v0.3.0 (2026-12-16)
 
 The plugin is still a work in progress: expect missing features and changes between releases.
