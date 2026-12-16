@@ -7,6 +7,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## Unreleased
 
 - Examples from a real game in `examples/sunquest/`: a character walking in 4 directions, seven characters breathing and a boat.
+- A style contract can leave a field undecided with `null` (any but `palette` and `kinds`): `contract.py` lists what is still open, `check_asset.py` and `kit_check.py` skip the checks that need it and say so, a kit plan may give `?` as the size, and `still.py`, `sheet.py`, `scene.py` and `asset_data.py` stop and name the field when they need it
 
 ## v0.3.0 (2026-12-16)
 

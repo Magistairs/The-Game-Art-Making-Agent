@@ -9,13 +9,36 @@ and `groundTile`: the format has no default value** (the plugin has no preset, s
 [product.md](design/product.md)). No other field is allowed, at the top or inside an object,
 so that a typo does not pass silently.
 
+## Undecided fields
+
+A field that is present with the value `null` is not decided yet. Leaving a required field out
+stays an error. These fields can be undecided: `view`, `pixelArt`, `unit`, `ground`, `outline`
+as a whole and, in a kind, `size`, `anchor`, `heightUnits` and `groundTile`. `palette` and
+`kinds` are always needed. No script fills in a value for an undecided field:
+
+| Script | With an undecided field |
+|---|---|
+| `contract.py` | Accepts the contract and lists the field. |
+| `check_asset.py`, `kit_check.py` | Skip each check that needs it, say so in a `skip` line and run the others. |
+| `plan.py check` | Accepts `?` as the Size of a kind whose `size` is undecided, and only there. A size given there is not compared: a `skip size` line says so, which is not a fault. |
+| `plan.py next` | Prints the entry, then one `undecided:` line per undecided field of its kind. |
+| `still.py`, `sheet.py` (`agy-sprite`) | Need `size` and `anchor`, and `heightUnits` and `unit` for a kind that has `heightUnits`. |
+| `scene.py` | Needs `unit` and the `anchor` of each object's kind. |
+| `asset_data.py` | Needs `anchor`, and `unit` with `--footprint`. |
+
+A script that needs the field exits 2 with one line that names it, and writes nothing.
+
+`"outline": null` (not decided yet) is not `outline.colour: null`, which is a decision: no
+outline all round.
+
 ## Check a contract
 
 ```
 python3 processes/setup/scripts/contract.py <contract.json>
 ```
 
-A valid contract exits 0 and prints one summary line per kind. An invalid one exits 1 and
+A valid contract exits 0 and prints one summary line per kind, then one line per undecided
+field, such as `undecided: kinds.house.size`. An invalid one exits 1 and
 prints one line per problem, starting with the name of the field, such as
 `kinds.icon.size`. When the file itself is not a JSON object, the one line starts with its
 path.
@@ -30,6 +53,11 @@ It prints one `ok` or `fail` line per check that applies (size, alpha, anchor, m
 contrast, palette share, outline) and exits 1 when one fails, 2 on a usage error: unknown
 kind, invalid contract or unreadable file. Palette share is a report and never fails. It
 writes nothing. The thresholds are the constants at the top of the script.
+
+A check that needs an [undecided field](#undecided-fields) is one line such as `skip size:
+kinds.house.size is undecided` (one for a whole animation sheet) and never fails. While
+`groundTile` is undecided, `opaque`, `margin`, `contrast` and `outline` are skipped, since it
+decides which of them apply. An image with no opaque pixel still fails `anchor`.
 
 **Animation sheet.** A PNG whose `<asset>.json` holds `frames` (with `frameWidth`,
 `frameHeight` and, for several rows, `rows`: the data `code-drawn` writes) is a sheet, and the
@@ -112,6 +140,9 @@ outline share (blank when `outline.colour` is `null`) and palette share, both me
   `anchor`, `margin`, `contrast`, `outline`, and `opaque` for a ground tile), with its thresholds.
   A passed check prints nothing.
 
+Before them, a check that needs an [undecided field](#undecided-fields) is one line for the
+whole kit, such as `skip scale: kinds.house.heightUnits is undecided`, and is no failure.
+
 A missing or unreadable file, an unknown kind or an image with no opaque pixel is one `error`
 line and counts as a failed asset; the others are still measured. The last line gives the
 counts. It exits 1 when an asset fails, 0 otherwise, and 2 on a usage error: invalid contract
@@ -168,15 +199,17 @@ outside the sheet, a tile of another size, an unknown kind or a cell outside the
 
 ## Fields
 
+`null` is also accepted where [Undecided fields](#undecided-fields) says so.
+
 | Field | Type | Definition |
 |---|---|---|
 | `palette` | string | Path of the project's palette file, relative to the contract. The file has the form of [setup step 3](../processes/setup/SKILL.md): one JSON object of colour names to `#rrggbb` or `#rrggbbaa` strings. |
-| `view` | string | View angle: `side`, `top-down` or `three-quarter`. |
+| `view` | string | View angle: `side`, `top-down` or `three-quarter`. `three-quarter` includes a top-down view whose buildings are seen strictly from the front. |
 | `pixelArt` | true or false | Whether the assets are pixel art. |
 | `unit` | positive whole number | Pixels of one game unit on screen, for example the side of a tile. |
-| `ground` | string | Name of the palette colour of the ground the assets stand on. |
+| `ground` | string | Name of the palette colour of the ground that the contrast check compares the assets with. It is only that reference, not the game's only ground. |
 | `outline` | object | The two fields below. |
-| `outline.colour` | string or `null` | Name of the palette colour of the outline, or `null`. |
+| `outline.colour` | string or `null` | Name of the palette colour of the outline, or `null`: no outline all round. |
 | `outline.width` | whole number, 0 or more | Width of the outline, in pixels. |
 | `kinds` | object | Asset kind name (chosen by the project) to the three fields below. |
 | `kinds.<name>.size` | `[width, height]` | Size of the asset in pixels, two positive whole numbers. |

@@ -215,6 +215,52 @@ class TestCheckAsset(unittest.TestCase):
         self.assert_verdict(holed, "opaque", "fail", "tile")
         self.assert_verdict(Image.new("RGBA", (16, 15), GRASS), "size", "fail", "tile")
 
+    def test_undecided_fields_skip_only_the_checks_that_need_them(self):
+        character = self.contract["kinds"]["character"]
+        cases = [  # (where, field, checks it skips, its name)
+            (character, "size", {"size"}, "kinds.character.size"),
+            (character, "anchor", {"anchor", "margin"}, "kinds.character.anchor"),
+            (character, "groundTile", {"opaque", "margin", "contrast", "outline"},
+             "kinds.character.groundTile"),
+            (self.contract, "pixelArt", {"alpha"}, "pixelArt"),
+            (self.contract, "ground", {"contrast"}, "ground"),
+            (self.contract, "outline", {"outline"}, "outline"),
+        ]
+        bad = sprite((20, 24), (0, 0, 12, 20), GRASS, GRASS)  # fails every check that can fail
+        bad.putpixel((5, 5), (90, 143, 60, 200))
+        failing = {"size", "alpha", "anchor", "margin", "contrast", "outline"}
+        self.assertEqual({name for name, (verdict, _) in self.check(bad)[1].items()
+                          if verdict == "fail"}, failing)
+        for target, field, skipped, name in cases:
+            with self.subTest(field=name):
+                before = dict(target)
+                target[field] = None
+                code, results = self.check(bad)
+                self.assertEqual(code, 1, results)
+                self.assertEqual({check: detail for check, (verdict, detail) in results.items()
+                                  if verdict == "skip"},
+                                 dict.fromkeys(skipped, f"{name} is undecided"))
+                self.assertEqual({check for check, (verdict, _) in results.items()
+                                  if verdict == "fail"}, failing - skipped)
+                self.assertEqual(self.check(sprite())[0], 0)  # a skip is no failure
+                target.clear()
+                target.update(before)
+        # An empty image fails even with nothing decided.
+        self.contract.update(dict.fromkeys(("view", "pixelArt", "unit", "ground", "outline")))
+        character.update(dict.fromkeys(("size", "anchor", "groundTile")))
+        self.assert_verdict(Image.new("RGBA", (16, 24)), "anchor", "fail")
+        # On an animation sheet, a skipped check is one line, not one per frame.
+        sheet = Image.new("RGBA", (32, 24))
+        sheet.paste(sprite(), (0, 0))
+        sheet.paste(sprite(), (16, 0))
+        arguments = self.arguments(sheet, "character")
+        (self.folder / "asset.json").write_text(json.dumps(
+            {"frames": 2, "frameWidth": 16, "frameHeight": 24}), encoding="utf-8")
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            self.assertEqual(checker.main(arguments), 0)
+        self.assertEqual(output.getvalue().count("skip size: "), 1, output.getvalue())
+
     def test_empty_asset_fails_without_crashing(self):
         self.assert_verdict(Image.new("RGBA", (16, 24)), "anchor", "fail")
 

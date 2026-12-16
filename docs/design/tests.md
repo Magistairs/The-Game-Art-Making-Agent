@@ -58,19 +58,21 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   `check_asset.py`: names the one asset with too little contrast and counts it once, names the
   frame of a sheet that touches the top edge; gives one error line for a missing
   file, an unknown kind or a sheet whose data does not match; measures an animation sheet row
-  by row and names the row that fails.
+  by row and names the row that fails; prints one line per check skipped for an undecided field
+  and still fails the others.
 - Example kit (`examples/kit/`, `tests/test_kit.py`): the commands of its `render.json` give the
   committed pixels (PNG and GIF) and data files; `contract.py`, `kit_check.py` and `tiles.py
-  check` pass, and `kit_check.py` fails the shop at half scale.
+  check` pass and name no undecided field, and `kit_check.py` fails the shop at half scale.
 - `check_frames.py` (`setup`): reports each defect of a strip drawn in the test with its frame
   and position, passes a clean one, follows the limits of the data file and `--island-size`,
   and gives JSON or a usage error.
 - `asset_data.py` (`setup`): writes the data file of a character, a building with a
-  footprint and a strip, byte-identical on re-run, and writes nothing on an error.
+  footprint and a strip, byte-identical on re-run, and writes nothing on an error or when the
+  anchor, or the unit a footprint needs, is undecided.
 - `scene.py` (`setup`): gives a picture of the map's size times the scale, byte-identical on
   re-run; places bottom-centre, centre, data-file and strip anchors on their cell; draws the
   lower object in front; takes one tile of a sheet and refuses a tile number outside it;
-  writes nothing on an error.
+  writes nothing on an error or when the unit or an object's anchor is undecided.
 - `contact_sheet.py`: lays out a grid of equal cells on the ground colour, skips previews,
   intermediate outputs and `.agy.png` images, gives the same bytes for the same folder, fails on an empty one,
   and prints size, opaque colours and palette share.
@@ -92,19 +94,20 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   refuses an off-palette image.
 - `plan.py` (`setup`): reports each fault of a kit plan (a name that is not a plain file
   name included) and prints its next entry; with a `Contract:` line it accepts the contract's
-  kinds, reports a kind or size the contract does not give, and exits 2 on an unreadable or
-  invalid contract.
+  kinds, reports a kind or size the contract does not give, accepts the size `?` only for a kind
+  whose size is undecided, names the undecided fields of the next entry's kind, and exits 2 on an
+  unreadable or invalid contract.
 - `check_asset.py` (`setup`): passes and fails each of its checks on small images drawn in
   the test, and exits 2 on a usage error; checks an animation sheet frame by frame, naming the
   row and frame that fail; skips contrast, outline and margin for a ground tile, which must be
-  opaque.
+  opaque; for each undecided field, skips only the checks that need it.
 - `agy-sprite` skill: asks agy for one image and no shell command; gives the pose guide to
   agy for layout and poses only; commits a still sprite only once `check_asset.py` passes, as
   the `code-drawn` and `rig` skills do for their assets; reviews the motion of a sheet with
   `motion_sheet.py` and the motion checklist.
 - `setup` skill: step 6 writes the game data before the kit check, and builds the scene after it.
 - `still.py` (`agy-sprite`): turns an agy-like JPEG into a PNG that `check_asset.py` passes,
-  and writes nothing when the background cannot be cut out.
+  and writes nothing when the background cannot be cut out or a field it needs is undecided.
 - `fetch_image.py`: copies the one image written since a given time from a fake agy folder
   and fails on none or several.
 - `sheet.py`: cuts, aligns and checks sheets drawn in the test, removes an earlier run's
@@ -112,7 +115,8 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   matches the strip, byte-identical on re-run; handles sheets of several rows (names, mirror,
   one frame size, checks across rows, wrong row count) and a one-row sheet with its mirror; with a contract and a kind, writes
   the strip at the kind's size with one ratio, feet on one baseline, in a form that
-  `check_asset.py` passes, and exits 2 on a bad contract or kind without touching any file.
+  `check_asset.py` passes, and exits 2 on a bad contract or kind, or an undecided field it needs,
+  without touching any file.
   `sheet.py`, `tiles.py` and
   `contact_sheet.py` refuse an image of another format saved under a `.png` name.
 - `pixel_grid.py` (`agy-sprite`, no agy call): turns each drawn block of an image drawn in the
@@ -133,7 +137,8 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   bits, keeps the two inputs as tiles 0 and 15, matches every pair of edges, repeats byte for
   byte from its seed, writes its recipe in the JSON file, adds no colour with `--pixel-art`, and refuses tiles of different sizes
   or not square.
-- `contract.py`: accepts the fixture contract with one line per kind, and reports a missing
+- `contract.py`: accepts the fixture contract with one line per kind, lists the undecided
+  (`null`) fields after them (a `null` outline colour is not one), and reports a missing
   field (every one but `heightUnits` and `groundTile`), a wrong value, a ground tile that is
   not `unit` x `unit`, an unknown field, a palette not in the
   setup form and a file that is not a JSON object, each as one line starting with its field
