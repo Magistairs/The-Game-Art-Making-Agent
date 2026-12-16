@@ -12,7 +12,7 @@ first.
 
 The example kit, as one scene ([commands and files](examples/kit/README.md)). Characters and
 buildings come from agy images, converted to the kit's pixel grid and palette by a script of the
-example. The grounds are drawn by code. A script checks everything against one style contract.
+example; the grounds are drawn by code. A script checks everything against one style contract.
 
 Each process ships a declaration, `process.json`, so that you can pick the one that fits your
 constraints. It states:
@@ -117,8 +117,8 @@ claude plugin install tgma-art@the-game-making-agent-art
 
 In a new project, or when a process fails on a missing style document, palette or tool, call
 `/tgma-art:setup`. It asks about your style, writes your own style document, palette file and
-[style contract](docs/style-contract.md), on which every check depends, at paths you confirm, and says which processes can run and what is missing.
-It then plans your asset kit from your game design (or from your own list) in a file you can
+[style contract](docs/style-contract.md), on which every check depends, at paths you confirm,
+and says which processes can run and what is missing. It then plans your asset kit from your game design (or from your own list) in a file you can
 edit, and makes the first asset with its planned process. It installs nothing.
 
 ## Choose a process
