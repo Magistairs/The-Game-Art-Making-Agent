@@ -2,14 +2,14 @@ import importlib.util
 import io
 import json
 import shutil
-import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
 from PIL import Image, ImageDraw
+
+from tests.script_runner import run_script
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "processes" / "agy-sprite" / "scripts" / "sheet.py"
@@ -64,11 +64,9 @@ class TestAgySheet(unittest.TestCase):
         self.folder = Path(folder.name)
         self.out = self.folder / "out"
 
-    def run_script(self, source, *options):
-        return subprocess.run(
-            [sys.executable, str(SCRIPT), str(source), str(self.out), "--frames", "4",
-             "--height", "50", "--ground", "#%02x%02x%02x" % GROUND, *options],
-            capture_output=True, text=True)
+    def run_script(self, source, *options, real=False):
+        return run_script(SCRIPT, source, self.out, "--frames", "4",
+                          "--height", "50", "--ground", "#%02x%02x%02x" % GROUND, *options, real=real)
 
     def run_sheet(self, figures):
         sheet(self.folder / "walk.png", figures)
@@ -105,13 +103,14 @@ class TestAgySheet(unittest.TestCase):
     def test_sheet_that_is_neither_png_nor_jpeg_is_not_opened(self):
         # The content picks the parser, not the name.
         Image.new("RGB", (40, 40)).save(self.folder / "walk.png", "TIFF")
-        result = self.run_script(self.folder / "walk.png")
+        result = self.run_script(self.folder / "walk.png", real=True)
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn("UnidentifiedImageError", result.stderr)
         self.assertFalse(self.out.exists())
 
     def test_good_sheet_passes_and_is_aligned(self):
-        result = self.run_sheet(GOOD)
+        sheet(self.folder / "walk.png", GOOD)
+        result = self.run_script(self.folder / "walk.png", "--walk", real=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         frames = [Image.open(self.out / "walk-frame{}.png".format(i)).copy() for i in range(1, 5)]
         self.assertEqual(len({frame.size for frame in frames}), 1)
@@ -256,8 +255,8 @@ class TestAgySheet(unittest.TestCase):
                 heights = [strip.crop((40 * i, 0, 40 * i + 40, 48)).getbbox() for i in range(4)]
             self.assertEqual({box[3] for box in heights}, {48})  # feet on one baseline
             self.assertEqual([box[3] - box[1] for box in heights], [39, 40, 39, 40])  # tallest 2.5 x 16
-            check = subprocess.run([sys.executable, str(ROOT / "processes" / "setup" / "scripts" / "check_asset.py"),
-                                    options[1], str(asset), "--kind", "character"], capture_output=True, text=True)
+            check = run_script(ROOT / "processes" / "setup" / "scripts" / "check_asset.py",
+                               options[1], asset, "--kind", "character")
             self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
         with Image.open(self.out / "walk-left-frame1.png") as frame:
             self.assertGreater(frame.height, 48)  # the frames keep the full size

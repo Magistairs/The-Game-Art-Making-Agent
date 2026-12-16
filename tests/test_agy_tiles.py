@@ -1,13 +1,13 @@
 import importlib.util
 import json
 import random
-import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 from PIL import Image, ImageDraw
+
+from tests.script_runner import run_script
 
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "processes" / "agy-tiles"
@@ -24,12 +24,10 @@ class TestAgyTiles(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.folder = Path(folder.name)
 
-    def run_script(self, sheet, rows, columns, size, *names, folder=None):
+    def run_script(self, sheet, rows, columns, size, *names, folder=None, real=False):
         sheet.save(self.folder / "sheet.png")
-        return subprocess.run(
-            [sys.executable, str(SCRIPT), str(self.folder / "sheet.png"), str(rows), str(columns),
-             str(size), str(folder or self.folder), *names],
-            capture_output=True, text=True)
+        return run_script(SCRIPT, self.folder / "sheet.png", rows, columns, size,
+                          folder or self.folder, *names, real=real)
 
     def test_prompt_asks_for_a_grid_of_flat_lit_materials(self):
         skill = (FOLDER / "SKILL.md").read_text(encoding="utf-8")
@@ -110,9 +108,7 @@ class TestAgyTiles(unittest.TestCase):
 
     def test_sheet_that_is_neither_png_nor_jpeg_is_not_opened(self):
         Image.new("RGB", (200, 200)).save(self.folder / "sheet.png", "TIFF")
-        result = subprocess.run(
-            [sys.executable, str(SCRIPT), str(self.folder / "sheet.png"), "1", "1", "64",
-             str(self.folder), "a"], capture_output=True, text=True)
+        result = run_script(SCRIPT, self.folder / "sheet.png", 1, 1, 64, self.folder, "a", real=True)
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn("UnidentifiedImageError", result.stderr)
         self.assertFalse((self.folder / "a.png").exists())
@@ -142,9 +138,8 @@ class TestAgyTiles(unittest.TestCase):
         self.assertFalse((self.folder / "small.png").exists())
         self.assertTrue((self.folder / "large.png").is_file())
 
-    def run_check(self, *arguments):
-        return subprocess.run([sys.executable, str(SCRIPT), "check", *map(str, arguments)],
-                              capture_output=True, text=True)
+    def run_check(self, *arguments, real=False):
+        return run_script(SCRIPT, "check", *arguments, real=real)
 
     def checker(self, name, side):
         """A one-pixel checkerboard of an even side: it repeats without a seam."""
@@ -157,7 +152,7 @@ class TestAgyTiles(unittest.TestCase):
 
     def test_check_passes_a_tile_that_repeats_and_fails_a_hard_edge(self):
         good = self.checker("good.png", 16)
-        passed = self.run_check(good)
+        passed = self.run_check(good, real=True)
         self.assertEqual(passed.returncode, 0, passed.stdout + passed.stderr)
         self.assertRegex(passed.stdout, r"good\.png: seam score \d+\.\d\d, ok; evenness \d+\.\d, ok")
         hard = Image.new("RGB", (64, 64))

@@ -1,11 +1,11 @@
 import json
-import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 from PIL import Image, ImageDraw
+
+from tests.script_runner import run_script
 
 ROOT = Path(__file__).resolve().parents[1]
 CHECK = ROOT / "processes" / "setup" / "scripts" / "check_frames.py"
@@ -21,7 +21,7 @@ class TestCheckFrames(unittest.TestCase):
         self.folder = Path(folder.name)
         (self.folder / "palette.json").write_text('{"ink": "#112233"}', encoding="utf-8")
 
-    def check(self, frames, *options, **data):
+    def check(self, frames, *options, real=False, **data):
         """Runs check_frames.py on a strip of frames, each a list of (box, colour) to fill."""
         strip = Image.new("RGBA", (SIZE * len(frames), SIZE))
         for i, boxes in enumerate(frames):
@@ -32,10 +32,8 @@ class TestCheckFrames(unittest.TestCase):
         strip.save(self.folder / "strip.png")
         data = {"frames": len(frames), "frameWidth": SIZE, "frameHeight": SIZE, **data}
         (self.folder / "strip.json").write_text(json.dumps(data), encoding="utf-8")
-        return subprocess.run(
-            [sys.executable, str(CHECK), *(str(self.folder / name) for name in
-                                           ("strip.png", "strip.json", "palette.json")), *options],
-            capture_output=True, text=True)
+        return run_script(CHECK, *(self.folder / name for name in
+                                   ("strip.png", "strip.json", "palette.json")), *options, real=real)
 
     def test_each_defect_is_reported_with_its_frame_and_position(self):
         clean = [(BODY, INK)]
@@ -65,9 +63,9 @@ class TestCheckFrames(unittest.TestCase):
 
     def test_limits_json_and_usage_errors(self):
         frames = [[(BODY, INK)], [(BODY, INK), ((17, 4, 19, 6), INK)]]  # a 9-pixel island
-        self.assertEqual(self.check(frames).returncode, 0)
+        self.assertEqual(self.check(frames, real=True).returncode, 0)
         # The data file raises the size, and the flag wins over it.
-        result = self.check(frames, "--json", islandSize=10)
+        result = self.check(frames, "--json", islandSize=10, real=True)
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertEqual(json.loads(result.stdout), [{
             "check": "island", "frame": 1, "x": 17, "y": 4,
