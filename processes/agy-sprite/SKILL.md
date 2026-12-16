@@ -148,7 +148,8 @@ and Pillow: check them before you run agy, and stop if one is missing.
 `.agy` image when it has one) under `Reference images` in the sheet's prompt. agy changes the
 proportions from one image to the next: when the still sprite's head is not as wide as the walk's
 at game size, tell the user to use a passing frame of the strip as the idle image, one per
-direction.
+direction. The head-width item then holds once that frame replaces the idle image. In the front
+and back views a passing frame has one foot lifted: say so when you propose it.
 
 **Frame list.** In the step 3 template, ask for a sheet instead of one sprite, and replace
 the `Composition` lines with these, one numbered entry per frame:
