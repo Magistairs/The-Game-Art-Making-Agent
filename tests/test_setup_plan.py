@@ -1,3 +1,6 @@
+import contextlib
+import importlib.util
+import io
 import shutil
 import subprocess
 import sys
@@ -6,8 +9,26 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "processes" / "setup" / "scripts" / "plan.py"
+SCRIPTS = ROOT / "processes" / "setup" / "scripts"
+SCRIPT = SCRIPTS / "plan.py"
 CONTRACT = ROOT / "tests" / "fixtures" / "contract"
+
+# Cases call main() in-process: only the command line contract needs a new interpreter.
+# contract_sizes imports check_asset by name.
+sys.path.insert(0, str(SCRIPTS))
+spec = importlib.util.spec_from_file_location("plan", SCRIPT)
+plan_script = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(plan_script)
+
+
+def run_plan(command, path, real=False):
+    if real:
+        return subprocess.run([sys.executable, str(SCRIPT), command, str(path)],
+                              capture_output=True, text=True, encoding="utf-8")
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        code = plan_script.main(command, path)
+    return subprocess.CompletedProcess([], code, out.getvalue(), err.getvalue())
 
 HERO = "| yes | hero | sprite | 32x32 | code-drawn | skin, ink | The hero, side view. |"
 COIN = "| no | coin | icon | 16x16 | none | gold | A coin. |"
@@ -21,7 +42,7 @@ class TestSetupPlan(unittest.TestCase):
         (self.folder / "palette.json").write_text(
             '{"skin": "#ffccaa", "ink": "#000000", "gold": "#ffcc00"}', encoding="utf-8")
 
-    def run_script(self, command, *rows, header=""):
+    def run_script(self, command, *rows, header="", real=False):
         self.text = "\n".join([
             "# Asset kit plan", "",
             "Style document: style.md. Palette: palette.json.", header, "",
@@ -31,8 +52,7 @@ class TestSetupPlan(unittest.TestCase):
             "Notes | after the table.", ""])
         self.plan = self.folder / "plan.md"
         self.plan.write_text(self.text, encoding="utf-8")
-        return subprocess.run([sys.executable, str(SCRIPT), command, str(self.plan)],
-                              capture_output=True, text=True, encoding="utf-8")
+        return run_plan(command, self.plan, real)
 
     def assert_reported(self, row, name, fault):
         result = self.run_script("check", HERO, row)
@@ -44,7 +64,8 @@ class TestSetupPlan(unittest.TestCase):
 
     def test_valid_plan_passes_and_is_not_rewritten(self):
         # A second table after the kit table is not part of it.
-        result = self.run_script("check", HERO, COIN, "", "| Term | Meaning |", "|---|---|")
+        result = self.run_script("check", HERO, COIN, "", "| Term | Meaning |", "|---|---|",
+                                 real=True)
         self.assertEqual((result.returncode, result.stdout), (0, ""), result.stderr)
         self.assertEqual(self.plan.read_text(encoding="utf-8"), self.text)
 
@@ -95,8 +116,7 @@ class TestSetupPlan(unittest.TestCase):
     def test_unreadable_plan_or_palette_exits_2(self):
         (self.folder / "palette.json").unlink()
         self.assertEqual(self.run_script("check", HERO).returncode, 2)
-        missing = subprocess.run([sys.executable, str(SCRIPT), "next", str(self.folder / "no.md")],
-                                 capture_output=True, text=True)
+        missing = run_plan("next", self.folder / "no.md")
         self.assertEqual(missing.returncode, 2, missing.stderr)
 
     def check_with_contract(self, *rows):
@@ -137,7 +157,7 @@ class TestSetupPlan(unittest.TestCase):
 
     def test_next_prints_the_first_row_not_done(self):
         # The blank line a hand edit left between two rows does not end the table.
-        result = self.run_script("next", HERO, "", COIN, COIN.replace("coin", "gem"))
+        result = self.run_script("next", HERO, "", COIN, COIN.replace("coin", "gem"), real=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.splitlines(), [
             "name: coin", "kind: icon", "size: 16x16", "process: none", "colours: gold",

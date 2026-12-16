@@ -1,4 +1,7 @@
+import contextlib
 import copy
+import importlib.util
+import io
 import json
 import os
 import shutil
@@ -13,9 +16,22 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "processes" / "setup" / "scripts" / "contract.py"
 FIXTURE = ROOT / "tests" / "fixtures" / "contract"
 
+# Cases call main() in-process: only the command line contract needs a new interpreter.
+spec = importlib.util.spec_from_file_location("contract", SCRIPT)
+contract_script = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(contract_script)
 
-def run_contract(path):
-    return subprocess.run([sys.executable, str(SCRIPT), str(path)], capture_output=True, text=True)
+
+def run_contract(path, real=True):
+    if real:
+        return subprocess.run([sys.executable, str(SCRIPT), str(path)], capture_output=True, text=True)
+    # main() reconfigures stdout, which a StringIO cannot do.
+    out = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
+    err = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        code = contract_script.main(Path(path))
+    out.seek(0)
+    return subprocess.CompletedProcess([], code, out.read(), err.getvalue())
 
 
 class TestContract(unittest.TestCase):
@@ -26,10 +42,10 @@ class TestContract(unittest.TestCase):
         shutil.copy(FIXTURE / "palette.json", self.folder)
         self.valid = json.loads((FIXTURE / "contract.json").read_text(encoding="utf-8"))
 
-    def run_text(self, text):
+    def run_text(self, text, real=False):
         path = self.folder / "contract.json"
         path.write_text(text, encoding="utf-8")
-        return run_contract(path)
+        return run_contract(path, real)
 
     def assert_problems(self, result, *fields):
         """One line per problem, each starting with the name of its field."""
@@ -47,7 +63,7 @@ class TestContract(unittest.TestCase):
         self.valid["outline"] = {"colour": None, "width": 0}
         self.valid["kinds"] = {"木": self.valid["kinds"]["icon"]}
         with mock.patch.dict(os.environ, {"PYTHONIOENCODING": "cp1252"}):
-            result = self.run_text(json.dumps(self.valid))
+            result = self.run_text(json.dumps(self.valid), real=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.split(": ")[0], "\\u6728")
 
@@ -108,7 +124,7 @@ class TestContract(unittest.TestCase):
     def test_several_problems_give_one_line_each(self):
         self.valid["view"] = "isometric"
         self.valid["ground"] = "sand"
-        self.assert_problems(self.run_text(json.dumps(self.valid)), "view", "ground")
+        self.assert_problems(self.run_text(json.dumps(self.valid), real=True), "view", "ground")
 
     def test_unknown_field_is_an_error(self):
         self.valid["grond"] = "grass"
