@@ -53,8 +53,9 @@ See [tests.md](tests.md).
 
 ## Known pitfalls
 
-- Debian/Ubuntu ship Python without `ensurepip`: `python3 -m venv` fails until
-  `python3-venv` is installed.
+- On the Windows CI jobs, the temporary folder and the repository can be on different drives, where
+  `os.path.relpath` fails: a test of a script that writes relative paths first copies its
+  inputs into its temporary folder.
 - On Windows, Pillow's wheel contains native `.pyd` files; Smart App Control may flag them
   (unverified).
 - `Image.getdata` is deprecated in Pillow 12 (removed in 14) and its replacement does not
