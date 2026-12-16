@@ -548,3 +548,6 @@ recipes, and (M3 goal) kits checked by script to fit one game (view, scale, outl
 - agy-sprite unattended and optional (see [decisions.md](decisions.md)): no human step,
   but no test, CI or playtester run can rely on it, so its output is only checked when
   agy is available.
+- One agy sheet per walking direction (see [decisions.md](decisions.md), 2026-12-16): a bad
+  direction is redone alone, but each drawn direction costs one agy image, and the directions
+  are compared by eye, as no script compares separate sheets.
