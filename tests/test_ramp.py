@@ -1,18 +1,40 @@
+import contextlib
+import importlib.util
+import io
 import json
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 RAMP = ROOT / "processes" / "setup" / "scripts" / "ramp.py"
 RED = ["make", "red", "--from", "#ff0000", "--steps", "3", "--light", "0.2", "0.8"]
 
+# Cases call main() in-process: only the command line contract needs a new interpreter.
+spec = importlib.util.spec_from_file_location("ramp", RAMP)
+ramp = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(ramp)
 
-def run_ramp(*arguments):
-    return subprocess.run([sys.executable, str(RAMP), *map(str, arguments)],
-                          capture_output=True, text=True)
+
+def run_ramp(*arguments, real=False):
+    arguments = list(map(str, arguments))
+    if real:
+        return subprocess.run([sys.executable, str(RAMP), *arguments],
+                              capture_output=True, text=True)
+    out, err = io.StringIO(), io.StringIO()
+    with mock.patch.object(sys, "argv", [str(RAMP), *arguments]), \
+            contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        try:
+            code = ramp.main()
+        except SystemExit as exit:  # argparse refuses the arguments
+            code = exit.code
+        except (ramp.RampError, ramp.DrawError) as error:  # what __main__ turns into exit code 2
+            print(error, file=sys.stderr)
+            code = 2
+    return subprocess.CompletedProcess([], code, out.getvalue(), err.getvalue())
 
 
 class TestRamp(unittest.TestCase):
@@ -24,9 +46,9 @@ class TestRamp(unittest.TestCase):
     def write_palette(self, colours):
         self.palette.write_text(json.dumps(colours), encoding="utf-8")
 
-    def check(self, colours, ratio="1.5"):
+    def check(self, colours, ratio="1.5", real=False):
         self.write_palette(colours)
-        return run_ramp("check", self.palette, "--min-contrast", ratio)
+        return run_ramp("check", self.palette, "--min-contrast", ratio, real=real)
 
     def test_make_spreads_the_lightness_and_turns_the_hue(self):
         for shift, shades in (("0", ["#660000", "#ff0000", "#ff9999"]),
@@ -56,7 +78,7 @@ class TestRamp(unittest.TestCase):
 
     def test_write_adds_the_entries_after_the_existing_ones(self):
         self.write_palette({"sky": "#88ccff", "ink": "#11223380"})
-        result = run_ramp(*RED, "--hue-shift", "0", "--write", self.palette)
+        result = run_ramp(*RED, "--hue-shift", "0", "--write", self.palette, real=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(list(json.loads(self.palette.read_text(encoding="utf-8")).items()),
                          [("sky", "#88ccff"), ("ink", "#11223380"), ("red-1", "#660000"),
@@ -65,9 +87,11 @@ class TestRamp(unittest.TestCase):
     def test_write_refuses_an_existing_name_and_writes_nothing(self):
         self.write_palette({"red-2": "#000000"})
         before = self.palette.read_bytes()
-        result = run_ramp(*RED, "--hue-shift", "0", "--write", self.palette)
+        result = run_ramp(*RED, "--hue-shift", "0", "--write", self.palette, real=True)
         self.assertEqual((result.returncode, result.stdout), (2, ""))
         self.assertIn("red-2", result.stderr)
+        self.assertEqual(len(result.stderr.splitlines()), 1, result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
         self.assertEqual(self.palette.read_bytes(), before)
 
     def test_a_failed_write_leaves_the_palette_unchanged(self):
@@ -83,7 +107,8 @@ class TestRamp(unittest.TestCase):
     def test_check_passes_clean_sets(self):
         # Numbers order the shades, not the file: 2 comes before 10.
         result = self.check({"stone-10": "#ffffff", "stone-2": "#000000", "sky": "#88ccff",
-                             "skin-1": "#000000", "skin-2": "#777777", "skin-3": "#ffffff"})
+                             "skin-1": "#000000", "skin-2": "#777777", "skin-3": "#ffffff"},
+                            real=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.splitlines(),
                          ["stone: 2 steps, lowest contrast 21.00",
