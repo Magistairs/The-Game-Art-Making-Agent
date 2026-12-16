@@ -79,3 +79,10 @@
 - **Why:** an animation is judged in motion; checks and review sheets catch broken frames whatever the method.
 - **Replaces:** "rigs and skeletal animation" in the Beyond the scope list (product.md).
 - **Refused:** one animation method for every game; 3D skeletal animation stays out.
+
+## 2026-12-16 Pixel art read from an agy image is in scope
+- **Decision:** pixel art can also be made from an agy image, when each drawn block of the image becomes exactly one pixel, at the project's single pixel size, and the colours are then brought to the project's palette. The image and its prompt are committed, so a rebuild is exact, free and never calls agy. `agy-sprite` will offer it (#346, #347); until then only the example kit does it. `code-drawn` keeps pixel art too.
+- **Human's answer:** allow agy in pixel art (triage of #337).
+- **Why:** the kit's characters and buildings made this way are the best-looking result of the plugin, and its own rule told users not to make them. The old refusal aimed at blurred or approximate conversions; reading one pixel per block keeps the grid, the palette and the replay exact.
+- **Replaces:** "Pixel art is drawn by code" (2026-12-14); the agy part of "Pixel art as a declared style of code-drawn" (2026-12-13); "agy assets in the example kit" in the M3 *Out* list (product.md).
+- **Refused:** keeping the kit as a stated exception to the rule; drawing the kit again by code. Still refused: downscaling, scaling to fit a size, blur and any approximate conversion of an image to pixel art.
