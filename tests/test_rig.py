@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import shutil
 import subprocess
@@ -5,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from PIL import Image
 
@@ -136,6 +139,19 @@ class TestRig(unittest.TestCase):
                 self.assertEqual(result.returncode, 2, result.stderr)
                 self.assertIn(message, result.stderr)
                 self.assertFalse((self.folder / "out.png").exists())
+
+    def test_inputs_and_output_on_different_drives_are_refused(self):
+        # Only Windows raises ValueError from relpath, so it is simulated.
+        sys.path.insert(0, str(RIG.parent))
+        self.addCleanup(sys.path.remove, str(RIG.parent))
+        import rig
+        paths = [str(self.folder / name) for name in ("base.png", "rig.json", "poses.json",
+                                                      "palette.json", "out.png")]
+        with mock.patch("os.path.relpath", side_effect=ValueError), \
+                contextlib.redirect_stderr(io.StringIO()) as error:
+            self.assertEqual(rig.main(paths), 2)
+        self.assertIn("different drives", error.getvalue())
+        self.assertFalse((self.folder / "out.png").exists())
 
     def test_example_walk_passes_the_frame_checks(self):
         # A copy: rig.py refuses inputs and output on two Windows drives.

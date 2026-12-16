@@ -306,9 +306,10 @@ def frame_data(output_path, rows, frame_ms, limits, recipe=None):
     for key in ("rows", *LIMIT_KEYS.values()):  # the script may have lost what set them
         data.pop(key, None)
     data.update(limits)
-    data.pop("recipe", None)
-    if recipe is not None:
-        data["recipe"] = recipe
+    if recipe is None:
+        data.pop("recipe", None)
+    else:
+        data["recipe"] = recipe  # in place when there was one, so the key order stays
     if rows[0][0] is not None:
         data["rows"] = [{"variant": variant, "y": row * frames[0].height}
                         for row, (variant, _) in enumerate(rows)]

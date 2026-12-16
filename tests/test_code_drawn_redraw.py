@@ -252,7 +252,10 @@ class TestRedraw(unittest.TestCase):
         extended = dict(json.loads(data.read_text(encoding="utf-8")), footprint={"columns": 1})
         data.write_text(json.dumps(extended, indent=2) + "\n", encoding="utf-8", newline="\n")
         tunic = (0x4a, 0x90, 0xb8, 255)
-        before = {name: (walk / name).read_bytes() for name in ("base.png", "walk.png", "walk.json")}
+        # An up-to-date strip with asset_data.py's keys after its recipe is unchanged.
+        self.assert_run(redraw(root, "--check"), 0, "unchanged rig-walk/base.png",
+                        "unchanged rig-walk/walk.json", "0 changed, 2 unchanged, 0 failed, 0 skipped")
+        before ={name: (walk / name).read_bytes() for name in ("base.png", "walk.png", "walk.json")}
         palette = (walk / "palette.json").read_text(encoding="utf-8")
         (walk / "palette.json").write_text(palette.replace("#4a90b8", "#b84a4a"), encoding="utf-8")
         counts = "{} changed, {} unchanged, 0 failed, 0 skipped"
