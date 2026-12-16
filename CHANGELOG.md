@@ -7,6 +7,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## Unreleased
 
 - Examples from a real game in `examples/sunquest/`: a character walking in 4 directions, seven characters breathing and a boat.
+- `recolour.py` (`agy-sprite`) recolours a pixel art sprite or strip made with agy after a palette change: same drawing, no agy call. It refuses an image with a colour that is not in the old palette, so it does not apply to smooth agy images.
 
 ## v0.3.0 (2026-12-16)
 
