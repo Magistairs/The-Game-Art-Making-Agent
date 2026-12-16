@@ -199,8 +199,8 @@ under First use):
   is committed only when `still.py` and `check_asset.py` both pass (`still.py` writes nothing
   when no subject stands on a transparent or flat magenta background); the `.agy` image is
   committed with it, as the reference for later sprites and sheets. Without a kind and no user
-  to ask, the skill skips the conversion and the check and says so. The skill does not run
-  `check_asset.py` on its animation strips yet, though the script can now measure a strip.
+  to ask, the skill skips the conversion and the check and says so. With a contract and a
+  kind, an animation strip is written at the kind's size and checked before committing (#327).
   For a sprite sheet,
   `scripts/sheet.py` removes the background, cuts and aligns the frames, writes previews and
   checks frame count, heights, colours and a walk's foot rhythm for free; the skill runs it

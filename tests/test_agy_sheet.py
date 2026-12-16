@@ -231,14 +231,14 @@ class TestAgySheet(unittest.TestCase):
             self.assert_fails(result, check + " up vs down")
             self.assertEqual(result.stdout.count("FAIL"), 1, result.stdout)
 
-    def contract(self, **kind):
+    def contract(self):
         folder = self.folder / "game"
         folder.mkdir(exist_ok=True)
         shutil.copy(ROOT / "tests" / "fixtures" / "contract" / "palette.json", folder)
         data = json.loads((ROOT / "tests" / "fixtures" / "contract" / "contract.json").read_text(encoding="utf-8"))
         data["pixelArt"] = False
         data["outline"] = {"colour": None, "width": 0}
-        data["kinds"]["character"] = dict({"size": [40, 48], "anchor": "bottom-centre", "heightUnits": 2.5}, **kind)
+        data["kinds"]["character"] = {"size": [40, 48], "anchor": "bottom-centre", "heightUnits": 2.5}
         (folder / "contract.json").write_text(json.dumps(data), encoding="utf-8")
         return str(folder / "contract.json")
 
