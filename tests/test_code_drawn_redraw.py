@@ -1,13 +1,13 @@
 import json
 import runpy
 import shutil
-import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 from PIL import Image
+
+from tests.script_runner import run_script
 
 ROOT = Path(__file__).resolve().parents[1]
 REDRAW = ROOT / "processes" / "code-drawn" / "scripts" / "redraw.py"
@@ -32,9 +32,8 @@ def draw(palette):
 '''
 
 
-def redraw(project, *options):
-    return subprocess.run([sys.executable, str(REDRAW), str(project), *options],
-                          capture_output=True, text=True)
+def redraw(project, *options, real=False):
+    return run_script(REDRAW, project, *options, real=real)
 
 
 class TestRedraw(unittest.TestCase):
@@ -58,7 +57,7 @@ class TestRedraw(unittest.TestCase):
         self.assertEqual((result.returncode, result.stdout.splitlines()), (code, list(lines)), result.stderr)
 
     def test_changed_then_unchanged_keeps_the_file(self):
-        self.assert_run(redraw(self.project), 0,
+        self.assert_run(redraw(self.project, real=True), 0,
                         "changed art/dot.png", "1 changed, 0 unchanged, 0 failed, 0 skipped")
         # Same pixels in other bytes: the file must be left as it is.
         with Image.open(self.art / "dot.png") as image:
@@ -195,9 +194,8 @@ class TestRedraw(unittest.TestCase):
         (self.art / "palette.json").write_text('{"ink": "#ff0000", "leaf": "#00aa00"}', encoding="utf-8")
         (self.art / "up.py").write_text(SCRIPT.format(name="up").replace('"ink"', '"leaf"'), encoding="utf-8")
         redraw(self.project)
-        built = subprocess.run(
-            [sys.executable, str(TRANSITIONS), str(self.art / "dot.png"), str(self.art / "up.png"),
-             str(self.art), "--name", "shore", *options], capture_output=True, text=True)
+        built = run_script(TRANSITIONS, self.art / "dot.png", self.art / "up.png", self.art,
+                           "--name", "shore", *options)
         self.assertEqual(built.returncode, 0, built.stderr)
         (self.art / "shore-transitions-preview.png").unlink()
 
@@ -301,7 +299,7 @@ class TestRedraw(unittest.TestCase):
         # must be there, all three, and be what it draws.
         committed = pictures()
         self.assertEqual(sorted(committed), ["meadow-preview.png", "meadow-scene.png", "meadow.png"])
-        subprocess.run([sys.executable, str(meadow / "meadow.py")], check=True)
+        run_script(meadow / "meadow.py").check_returncode()
         self.assertEqual(committed, pictures())
         self.assert_run(redraw(examples, "--check"), 0,
                         "unchanged courier/courier-walk.png",
@@ -316,9 +314,8 @@ class TestRedraw(unittest.TestCase):
         script = runpy.run_path(str(meadow / "meadow.py"))
         palette = json.loads((meadow / "palette.json").read_text(encoding="utf-8"))
         script["grass"](palette).save(self.project / "grass.png")
-        checked = subprocess.run(
-            [sys.executable, str(ROOT / "processes" / "agy-tiles" / "scripts" / "tiles.py"),
-             "check", str(self.project / "grass.png")], capture_output=True, text=True)
+        checked = run_script(ROOT / "processes" / "agy-tiles" / "scripts" / "tiles.py",
+                             "check", self.project / "grass.png")
         self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
 
 

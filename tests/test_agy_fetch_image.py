@@ -1,9 +1,9 @@
 import os
-import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+from tests.script_runner import run_script
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "processes" / "agy-sprite" / "scripts" / "fetch_image.py"
@@ -27,16 +27,12 @@ class TestAgyFetchImage(unittest.TestCase):
         os.utime(path, (mtime, mtime))
         return path
 
-    def run_script(self, *args):
-        return subprocess.run(
-            [sys.executable, str(SCRIPT), *args],
-            capture_output=True,
-            text=True,
-        )
+    def run_script(self, *args, real=False):
+        return run_script(SCRIPT, *args, real=real)
 
     def test_one_new_file_is_copied_keeping_extension_and_creating_parents(self):
         self.make_file("conv-1/sprite.jpeg", SINCE_EPOCH + 10, b"jpeg-bytes")
-        result = self.run_script("--brain", str(self.brain), "--since", SINCE_ISO, str(self.out))
+        result = self.run_script("--brain", str(self.brain), "--since", SINCE_ISO, str(self.out), real=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         expected = Path(f"{self.out}.jpeg")
         self.assertEqual(result.stdout.strip(), str(expected))

@@ -1,11 +1,11 @@
 import json
-import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
+
+from tests.script_runner import run_script
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "processes" / "setup" / "scripts" / "contact_sheet.py"
@@ -32,11 +32,9 @@ class TestContactSheet(unittest.TestCase):
         ImageDraw.Draw(image).rectangle((30, 0, 39, 19), fill=(9, 9, 9, 0))
         image.save(self.assets / "sub" / "c.png")
 
-    def run_script(self, *options, output="sheet.png"):
-        return subprocess.run(
-            [sys.executable, str(SCRIPT), str(self.assets), str(self.folder / output),
-             "--ground", "#206030", *options],
-            capture_output=True, text=True)
+    def run_script(self, *options, output="sheet.png", real=False):
+        return run_script(SCRIPT, self.assets, self.folder / output, "--ground", "#206030",
+                          *options, real=real)
 
     def files(self, result):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -44,7 +42,7 @@ class TestContactSheet(unittest.TestCase):
 
     def test_layout_is_a_grid_of_equal_cells_on_the_ground_colour(self):
         self.make_three()
-        self.assertEqual(self.files(self.run_script("--scale", "2")), ["a.png", "b.png", "sub/c.png"])
+        self.assertEqual(self.files(self.run_script("--scale", "2", real=True)),["a.png", "b.png", "sub/c.png"])
         boxes = [ImageFont.load_default().getbbox(name) for name in ("a.png", "b.png", "c.png")]
         cell = (80, 60 + 8 + max(box[3] for box in boxes))  # widest and tallest asset at 2x
         with Image.open(self.folder / "sheet.png") as sheet:

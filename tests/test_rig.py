@@ -1,8 +1,6 @@
 import contextlib
 import io
 import json
-import shutil
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -11,10 +9,10 @@ from unittest import mock
 
 from PIL import Image
 
+from tests.script_runner import run_script
+
 ROOT = Path(__file__).resolve().parents[1]
 RIG = ROOT / "processes" / "rig" / "scripts" / "rig.py"
-DRAW = ROOT / "processes" / "code-drawn" / "scripts" / "draw.py"
-EXAMPLE = ROOT / "examples" / "rig-walk"
 INK, RED, BLUE, CLEAR = (0x11, 0x11, 0x11, 255), (255, 0, 0, 255), (0, 0, 255, 255), (0, 0, 0, 0)
 PALETTE = {"ink": "#111111", "red": "#ff0000", "blue": "#0000ff"}
 
@@ -30,7 +28,8 @@ class TestRig(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.folder = Path(folder.name)
 
-    def rig(self, boxes, parts, frames, size=16, outline=None, output="out.png"):
+    def rig(self, boxes, parts, frames, size=16, outline=None, output="out.png",
+            options=(), real=False):
         """Runs rig.py on a 32x32 base drawing with the (box, colour) filled."""
         base = Image.new("RGBA", (32, 32))
         for box, colour in boxes:
@@ -40,10 +39,9 @@ class TestRig(unittest.TestCase):
                  "poses.json": {"frames": frames}, "palette.json": PALETTE}
         for name, data in files.items():
             (self.folder / name).write_text(json.dumps(data), encoding="utf-8")
-        return subprocess.run(
-            [sys.executable, str(RIG), *(str(self.folder / name) for name in
-                                         ("base.png", "rig.json", "poses.json", "palette.json", output))],
-            capture_output=True, text=True)
+        return run_script(RIG, *(self.folder / name for name in
+                                 ("base.png", "rig.json", "poses.json", "palette.json", output)),
+                          *options, real=real)
 
     def frames(self, result, size=16):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -60,8 +58,11 @@ class TestRig(unittest.TestCase):
         # A bar of 8 pixels, red with a blue end, turned clockwise from pointing right to down.
         result = self.rig([((0, 0, 7, 1), RED), ((7, 0, 8, 1), BLUE)],
                           [part("bar", [0, 0, 8, 1], [8, 4])],
-                          [{}, {"angles": {"bar": 90}}], size=32)
+                          [{}, {"angles": {"bar": 90}}], size=32, real=True,
+                          options=("--preview", self.folder / "out.gif", "--ground", "#88a868"))
         still, turned = self.frames(result, size=32)
+        with Image.open(self.folder / "out.gif") as gif:
+            self.assertEqual(gif.n_frames, 2)
         self.assertEqual(self.cells(still, RED), {(x, 4) for x in range(8, 15)})
         self.assertEqual(self.cells(turned, RED), {(8, y) for y in range(4, 11)})
         self.assertEqual(self.cells(turned, BLUE), {(8, 11)})
@@ -152,21 +153,6 @@ class TestRig(unittest.TestCase):
             self.assertEqual(rig.main(paths), 2)
         self.assertIn("different drives", error.getvalue())
         self.assertFalse((self.folder / "out.png").exists())
-
-    def test_example_walk_passes_the_frame_checks(self):
-        # A copy: rig.py refuses inputs and output on two Windows drives.
-        example = self.folder / "example"
-        shutil.copytree(EXAMPLE, example)
-        base, strip = example / "base.png", example / "walk.png"
-        for command in (
-            [DRAW, example / "base.py", example / "palette.json", base, "--palette-only"],
-            [RIG, base, example / "rig.json", example / "poses.json", example / "palette.json",
-             strip, "--preview", example / "walk.gif", "--ground", "#88a868"],
-        ):
-            result = subprocess.run([sys.executable, *map(str, command)], capture_output=True, text=True)
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        with Image.open(example / "walk.gif") as gif:
-            self.assertEqual(gif.n_frames, 6)
 
 
 if __name__ == "__main__":

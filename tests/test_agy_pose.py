@@ -1,11 +1,11 @@
 import hashlib
-import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 from PIL import Image
+
+from tests.script_runner import run_script
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "processes" / "agy-sprite" / "scripts" / "pose.py"
@@ -19,10 +19,9 @@ def rows_and_columns(image, colours, left, right):
     return [(x, y) for x in range(left, right) for y in range(image.height) if pixels[x, y] in colours]
 
 
-def run_pose(path, *options, heads=6, frames=4):
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), str(path), "--size", "800", "400",
-         "--frames", str(frames), "--heads", str(heads), *options], capture_output=True, text=True)
+def run_pose(path, *options, heads=6, frames=4, real=False):
+    return run_script(SCRIPT, path, "--size", "800", "400",
+                      "--frames", frames, "--heads", heads, *options, real=real)
 
 
 class TestAgyPose(unittest.TestCase):
@@ -31,7 +30,7 @@ class TestAgyPose(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         cls.addClassCleanup(folder.cleanup)
         cls.default = Path(folder.name) / "default.png"
-        run_pose(cls.default).check_returncode()
+        run_pose(cls.default, real=True).check_returncode()
         with Image.open(cls.default) as image:
             cls.guide = image.convert("RGB")
 

@@ -1,11 +1,11 @@
 import json
-import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 from PIL import Image, ImageDraw
+
+from tests.script_runner import run_script
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "processes" / "setup" / "scripts" / "motion_sheet.py"
@@ -32,12 +32,10 @@ class TestMotionSheet(unittest.TestCase):
             data["rows"] = [{"variant": {"row": row}, "y": 12 * row} for row in range(rows)]
         (self.folder / "strip.json").write_text(json.dumps(data), encoding="utf-8")
 
-    def sheet(self, *options):
+    def sheet(self, *options, real=False):
         output = self.folder / "sheet.png"
-        result = subprocess.run(
-            [sys.executable, str(SCRIPT), str(self.folder / "strip.png"),
-             str(self.folder / "strip.json"), str(output), *options],
-            capture_output=True, text=True)
+        result = run_script(SCRIPT, self.folder / "strip.png", self.folder / "strip.json", output,
+                            *options, real=real)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         with Image.open(output) as image:
             return image.convert("RGB"), output.read_bytes()
@@ -45,7 +43,7 @@ class TestMotionSheet(unittest.TestCase):
     def test_layout_size_of_a_known_strip_and_same_bytes(self):
         # Zoom 8: columns 80 + 8 wide; two rows 12 high and three rows 96 high, 8 apart.
         self.make_strip()
-        image, first = self.sheet("--ground", "#206030")
+        image, first = self.sheet("--ground", "#206030", real=True)
         self.assertEqual(image.size, (8 + 4 * 88, 8 + 2 * 20 + 3 * 104))
         self.assertEqual(self.sheet("--ground", "#206030")[1], first)
         self.make_strip(rows=2)  # a sheet of variants: one such block per row

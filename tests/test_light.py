@@ -1,12 +1,12 @@
 import json
 import math
-import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 from PIL import Image
+
+from tests.script_runner import run_script
 
 ROOT = Path(__file__).resolve().parents[1]
 LIGHT = ROOT / "processes" / "setup" / "scripts" / "light.py"
@@ -27,14 +27,13 @@ class TestLight(unittest.TestCase):
         self.palette = self.folder / "palette.json"
         self.palette.write_text(json.dumps(PALETTE), encoding="utf-8")
 
-    def run_light(self, pixels, *options, width=None, output="out.png"):
+    def run_light(self, pixels, *options, width=None, output="out.png", real=False):
         width = width or len(pixels)
         image = Image.new("RGBA", (width, len(pixels) // width))
         image.putdata(pixels)
         image.save(self.folder / "in.png")
-        return subprocess.run([sys.executable, str(LIGHT), str(self.folder / "in.png"),
-                               str(self.palette), str(self.folder / output), *options],
-                              capture_output=True, text=True)
+        return run_script(LIGHT, self.folder / "in.png", self.palette, self.folder / output,
+                          *options, real=real)
 
     def lit(self, pixels, *options, **keywords):
         result = self.run_light(pixels, *options, **keywords)
@@ -72,7 +71,7 @@ class TestLight(unittest.TestCase):
         pixels = [STONE[1]] * 64
         outputs = []
         for name in ("first.png", "second.png"):
-            result = self.run_light(pixels, "--light", "3,3,3", width=8, output=name)
+            result = self.run_light(pixels, "--light", "3,3,3", width=8, output=name, real=name == "first.png")
             self.assertEqual(result.returncode, 0, result.stderr)
             outputs.append((self.folder / name).read_bytes())
         self.assertEqual(outputs[0], outputs[1])
