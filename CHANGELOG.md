@@ -7,6 +7,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## Unreleased
 
 ### Added
+- `redraw.py` also rebuilds the `rig` strips after a palette or drawing change: `rig.py` now writes a `recipe` (the paths of the base drawing, rig, poses and palette) in the strip's `.json`, and the batch reports each strip `changed`, `unchanged` or `failed`; a strip made before needs one more run of `rig.py`, and the base drawing's script needs its `draw:` line
 - `agy-sprite` makes a character walk in several directions: one agy image per direction you name, announced before the first run, with the left walk mirrored from the right one for free if you accept it, and the directions compared at game size
 - The README opens on the scene of `examples/kit/`, with a caption saying how its assets were made from agy images, and states the goal of game assets that work together in play; `setup` is described as writing the style contract. The island title-screen example is removed
 - `examples/kit/`: a small kit, a straw-hat sailor walking in four directions, a shopkeeper, a cottage and a fishing shop drawn by agy, two ground tiles made of grass tufts and sand ripples drawn by agy with their transition set, a style document, a palette and a contract, with a scene built from them and the commands that draw and check it all

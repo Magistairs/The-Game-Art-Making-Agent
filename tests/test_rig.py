@@ -115,7 +115,9 @@ class TestRig(unittest.TestCase):
                          | {(x, y) for x in (2, 9) for y in range(6, 9)})
         data = json.loads((self.folder / "out.json").read_text(encoding="utf-8"))
         self.assertEqual(data, {"image": "out.png", "frames": 2, "frameWidth": 16,
-                                "frameHeight": 16, "frameMs": 100})
+                                "frameHeight": 16, "frameMs": 100,
+                                "recipe": {"base": "base.png", "rig": "rig.json",
+                                           "poses": "poses.json", "palette": "palette.json"}})
         first = [(self.folder / name).read_bytes() for name in ("out.png", "out.json")]
         self.rig(boxes, parts, [{}, {}], outline=outline)
         self.assertEqual([(self.folder / name).read_bytes() for name in ("out.png", "out.json")], first)

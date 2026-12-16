@@ -1,6 +1,8 @@
 """The parts of a courier seen from the right side, drawn without outline for rig.py. Drawn with
 Pillow 13.0.0.
 
+draw: palette=rig-walk/palette.json output=rig-walk/base.png palette-only
+
 Re-run from this folder:
     python ../../processes/code-drawn/scripts/draw.py base.py palette.json base.png --palette-only
 """

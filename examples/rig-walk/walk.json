@@ -3,5 +3,11 @@
   "frames": 6,
   "frameWidth": 32,
   "frameHeight": 38,
-  "frameMs": 120
+  "frameMs": 120,
+  "recipe": {
+    "base": "base.png",
+    "rig": "rig.json",
+    "poses": "poses.json",
+    "palette": "palette.json"
+  }
 }

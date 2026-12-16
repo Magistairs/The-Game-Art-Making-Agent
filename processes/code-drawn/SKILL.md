@@ -392,3 +392,12 @@ unusable tile is one `failed` line). It writes no preview map. A set without a r
 `skipped`: build it again with `transitions.py` to add one. `--check` exits 1 when a set no
 longer matches its tiles, on disk or as the batch would redraw them. Commit the batch command
 with the project (for instance in its README), as the place of the set's own command.
+
+It also builds again each [rig](../rig/SKILL.md) strip: after the drawings, each `<name>.json`
+with `frames` and a `recipe` (written by `rig.py`) is rebuilt from its base drawing, rig, poses
+and palette, the base drawing as it is after the run, and reported `changed`, `unchanged` or
+`failed` (a missing or unusable input, an unusable recipe or a failed frame check leaves its
+files). Its other keys are kept; it writes no GIF. The script of the base drawing needs its
+`draw:` line, or the strip is rebuilt from the old base drawing. It does not review the motion:
+after a change of shape, do the review of the `rig` skill. A strip made without a recipe is not
+listed: run `rig.py` on it once more. `--check` exits 1 when a strip no longer matches its inputs.

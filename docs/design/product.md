@@ -169,7 +169,13 @@ under First use):
   transition set whose JSON file holds a `recipe` (#315, see `transition-tiles`) from its two
   tiles as they are after the run, without the preview map, and reports it like a drawing; a set
   without a recipe is `skipped`, and one with a missing or unusable tile is `failed`. `--check`
-  writes nothing and exits 1 when a drawing or a set would change. After the batch, the skill
+  writes nothing and exits 1 when a drawing or a set would change. Then it builds again each rigged
+  strip whose data file holds the `recipe` that `rig.py` writes (#357: the paths of the base
+  drawing, rig, poses and palette, relative to that file), from the base drawing as it is after
+  the run, and reports it like a drawing; a missing or unusable input, an unusable recipe or a
+  failed frame check is `failed` and leaves its files, `--check` exits 1 when a strip would
+  change, and the keys `asset_data.py` added are kept. `draw.py` writing a strip drops an old
+  `recipe`. A strip made before has no recipe and is not listed: run `rig.py` once more. After the batch, the skill
   runs `kit_check.py` when the project has a kit list (#328). When the project has a style contract, the skill runs `check_asset.py`
   on the asset after the last fix round, with the kind of its kit plan entry (asked, or the
   check skipped and reported when no user can answer), and commits only once it exits 0;

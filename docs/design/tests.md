@@ -42,10 +42,11 @@ bullet, never another one: parallel PRs then change different lines and do not c
   writes an animation's strip and frame data (failing a failed frame check or a GIF preview);
   never runs or lists a script in `node_modules` or `vendor`; builds a transition set again from
   its redrawn tiles (with `--check`, sees it go stale and writes nothing), fails one with a
-  missing tile and skips one without a recipe; the committed `examples/` PNGs
-  and frame data match their scripts, except `examples/rig-walk/`, whose `base.py` has no
-  `draw:` line (it is rendered again, but not compared with the committed images), and
-  `examples/kit/`, left out because `tests/test_kit.py` draws it.
+  missing tile and skips one without a recipe; rebuilds a rigged strip after a palette change
+  (with `--check`, sees it go stale and writes nothing; keeps the keys `asset_data.py` added) and
+  fails one with a missing input, leaving its files; the committed `examples/` PNGs
+  and frame data match their scripts (`examples/rig-walk/` included, by its `draw:` line and its
+  strip's recipe), except `examples/kit/`, left out because `tests/test_kit.py` draws it.
 - `kit_check.py` (`setup`): passes a coherent kit; fails a building at half scale, an asset
   without the contract's outline and one off the palette; also runs the checks of
   `check_asset.py`: names the one asset with too little contrast and counts it once, names the
