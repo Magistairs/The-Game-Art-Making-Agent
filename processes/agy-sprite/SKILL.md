@@ -60,7 +60,7 @@ Style (from {path of the style document}):
 Palette (from {path of the palette file}), use only these colours:
 {one "#RRGGBB - use" line per colour}
 
-Reference images, match their style and proportions: {paths of accepted sprites of the set, else of game images in its style (tiles, buildings, a capture), or "none"}
+Reference images, match their style and proportions: {paths from the project's root folder, never a bare file name: accepted sprites of the set, else of game images in its style (tiles, buildings, a capture), or "none"}
 
 Composition: the whole subject, centred, one object only, no text, no frame, no ground or
 cast shadow unless the style rules ask for one.
