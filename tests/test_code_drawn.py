@@ -31,8 +31,8 @@ def run_draw(script, palette, output, *extra, real=False):
     return run_script(RUNNER, script, palette, output, *extra, real=real)
 
 
-def draw_example(output, script="coin.py", folder=EXAMPLE, real=False):
-    result = run_draw(folder / script, folder / "palette.json", output, real=real)
+def draw_example(output, script="coin.py", folder=EXAMPLE):
+    result = run_draw(folder / script, folder / "palette.json", output)
     result.check_returncode()
     return result
 
@@ -71,8 +71,8 @@ class TestCodeDrawn(unittest.TestCase):
         self.assertEqual(output.read_bytes(), (self.folder / "plain.png").read_bytes())
 
     def test_version_names_python_and_pillow(self):
-        result = subprocess.run([sys.executable, str(RUNNER), "--version"], check=True,
-                                capture_output=True, text=True)  # a real process, not run_script
+        result = run_script(RUNNER, "--version", real=True)
+        result.check_returncode()
         self.assertRegex(result.stdout, r"^Python 3\.\d+\.\d+ Pillow \d+\.\d+")
 
     def test_example_matches_the_reference(self):
