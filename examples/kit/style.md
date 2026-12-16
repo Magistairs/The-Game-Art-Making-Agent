@@ -23,14 +23,16 @@ of this example only, not a default: every project writes its own.
   drawn again. Outlines and highlights are one pixel thick, never blocks of 2x2 equal pixels.
 - **Ground:** grass and sand, 32x32 each, seamless, with the 16 transition tiles between them
   (`shore-transitions.png`, grass over sand).
-- **Shades:** five per material, the dark ones cooler or redder, the light ones warmer.
+- **Shades:** five per material, the dark ones cooler or redder, the light ones warmer. The sand has
+  two more between its dark ones, `sand-dent` and `sand-slope`, for soft ripples.
 - **Light:** from the upper left. The sailor walking left is a mirrored image, so his light comes
   from the other side and his satchel changes hips.
 - **Outline:** one dark pixel round every character and building, plum or a dark shade of the
   material it borders, never pure black. It has no single colour, so the contract sets none.
 - **Dithering:** none on the ground; a light weave on the straw hat.
-- **Ground:** deep and quiet: its shades are one step apart, it must never pull the eye from what
-  stands on it, and the squares must not show.
+- **Ground:** short tufts of grass and low ripples of sand, each drawn as clearly as a roof tile, lit
+  from the upper left. Deep and quiet: it must never pull the eye from what stands on it, so the sand
+  leaves out its darkest and lightest shades, and the squares must not show.
 
 Palette: [palette.json](palette.json). The `sailor-<n>`, `keeper-<n>` and `building-<n>` colours, from
 dark to light (the last building colours are the bright ones, such as the flowers and the awning),

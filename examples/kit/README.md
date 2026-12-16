@@ -1,7 +1,7 @@
-# Kit: two characters and two buildings from agy, two grounds drawn by code
+# Kit: two characters, two buildings and two grounds from agy
 
-One small kit that looks like one game: agy, an image generator, drew the characters and the
-buildings, and a script drew the ground. Rebuilding it is free: the scripts read the committed
+One small kit that looks like one game: agy, an image generator, drew the characters, the
+buildings and the details of the grounds, which scripts lay out as tiles. Rebuilding it is free: the scripts read the committed
 agy images and never call agy. [style.md](style.md) is its style document,
 [palette.json](palette.json) its palette and [contract.json](contract.json) its style contract.
 
@@ -11,12 +11,12 @@ agy images and never call agy. [style.md](style.md) is its style document,
 | The shopkeeper, walking down, 4 frames (48x64) | [keeper.py](keeper.py), from [keeper.jpg](keeper.jpg) | `keeper.png`, `keeper.json`, `keeper.gif` |
 | A cottage (208x160) | [cottage.py](cottage.py), from [cottage.jpg](cottage.jpg) | `cottage.png` |
 | A fishing shop (208x160) | [shop.py](shop.py), from [shop.jpg](shop.jpg) | `shop.png` |
-| Grass and sand, seamless ground tiles (32x32) | [grass.py](grass.py), [sand.py](sand.py) | `grass.png`, `sand.png` |
+| Grass and sand, seamless ground tiles (32x32) | [grass.py](grass.py), [sand.py](sand.py), from [grounds.jpg](grounds.jpg) | `grass.png`, `sand.png` |
 | The 16 transition tiles from sand to grass | `transitions.py` | `shore-transitions.png`, `.json`, `-preview.png` |
 | The scene | [scene.json](scene.json), `scene.py` | `scene.png` |
 
 Each agy image has its prompt next to it (`<name>.prompt.md`). In such an image one drawn pixel
-covers a block of image pixels, about 9 for the characters and 4.5 for the buildings. [agy.py](agy.py)
+covers a block of image pixels, about 9 for the characters and 4.5 for the buildings and the grounds. [agy.py](agy.py)
 turns each block into exactly one pixel, so nothing is blurred or scaled and every asset has the same
 pixel size; the colours are then brought to the palette. The sailor walking left is the mirror of
 the one walking right.
@@ -32,7 +32,12 @@ the roof in blocks of 2x2 equal pixels, so it looked half as fine as the shop. I
 shop as the reference. The first cottage stays here only because the shop's prompt refers to it. The sailor in the
 images of the buildings is there for scale only, and the scripts leave him out.
 
-The ground scripts share [shapes.py](shapes.py). Look at `scene.png` at its real scale, and at
+Both grounds come from one agy image, half grass and half sand, with the shop as the style reference.
+No 32x32 part of it repeats well: its tufts and ripples are far apart, and the eye counts them. So
+`grass.py` and `sand.py` list which tufts and ripples to take and where they go in the tile, close
+together and wrapping around its edges; their pixels are agy's, in the palette's colours.
+
+Look at `scene.png` at its real scale, and at
 `sailor.gif` (the four walks at once) and `keeper.gif`.
 
 ## Draw everything

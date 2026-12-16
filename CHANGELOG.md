@@ -7,8 +7,8 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## Unreleased
 
 ### Added
-- The README opens on the scene of `examples/kit/`, with a caption saying which assets came from agy and which from code, and states the goal of game assets that work together in play; `setup` is described as writing the style contract. The island title-screen example is removed
-- `examples/kit/`: a small kit, a straw-hat sailor walking in four directions, a shopkeeper, a cottage and a fishing shop drawn by agy, two ground tiles drawn by code with their transition set, a style document, a palette and a contract, with a scene built from them and the commands that draw and check it all
+- The README opens on the scene of `examples/kit/`, with a caption saying how its assets were made from agy images, and states the goal of game assets that work together in play; `setup` is described as writing the style contract. The island title-screen example is removed
+- `examples/kit/`: a small kit, a straw-hat sailor walking in four directions, a shopkeeper, a cottage and a fishing shop drawn by agy, two ground tiles made of grass tufts and sand ripples drawn by agy with their transition set, a style document, a palette and a contract, with a scene built from them and the commands that draw and check it all
 - With a style contract and a kind, `sheet.py` (`agy-sprite`) writes each animation strip and its `.json` at the kind's size, one ratio for all frames and rows, and the skill runs `check_asset.py` on each strip before committing; without a contract its files are unchanged
 - New `rig` process: `rig.py` poses a drawn character cut into rigid parts, with two-bone limbs that reach a target point, into an animation strip that passes the frame checks; for characters seen from one side
 - `code-drawn` pixel art now covers shading from one light, clean pixel clusters, outlines, sprites too large for a typed grid and ground tiles without a visible repeat, with a new example, a character and its ground

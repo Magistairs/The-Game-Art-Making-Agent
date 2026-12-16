@@ -10,9 +10,10 @@ first.
 
 <a href="examples/kit/README.md"><img src="examples/kit/scene.png" alt="A pixel-art scene: a cottage with an orange roof and a fishing shop with a blue roof on grass, a sand path between them, a sailor in a straw hat and a shopkeeper on the path"></a>
 
-The example kit, as one scene ([commands and files](examples/kit/README.md)). Characters and
-buildings come from agy images, converted to the kit's pixel grid and palette by a script of the
-example; the grounds are drawn by code. A script checks everything against one style contract.
+The example kit, as one scene ([commands and files](examples/kit/README.md)). Characters,
+buildings and grounds come from agy images, converted to the kit's pixel grid and palette by a
+script of the example; scripts lay agy's grass tufts and sand ripples out as seamless tiles and
+build the shore between them. A script checks everything against one style contract.
 
 Each process ships a declaration, `process.json`, so that you can pick the one that fits your
 constraints. It states:

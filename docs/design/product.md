@@ -186,8 +186,8 @@ under First use):
   two walk cycles): the sailor walking in four directions and a shopkeeper (48x64), a cottage
   and a fishing shop (208x160), grass and sand tiles (32x32) with their transition set, a
   style document, a palette, a three-quarter contract with no outline colour, a kit list and
-  a scene. agy drew the characters
-  and buildings (images and prompts committed); the ground is drawn by code. The kit's own
+  a scene. agy drew the characters, the buildings and the tufts and ripples of the grounds (images
+  and prompts committed); the two ground scripts only place them in a tile (#348). The kit's own
   `agy.py`, not a process of the plugin, turns each block of an agy image that stands for one
   drawn pixel into exactly one pixel, without scaling, then takes the nearest palette colour.
   The drawing scripts run it through `draw.py`, so a rebuild is free and never calls agy. #346
