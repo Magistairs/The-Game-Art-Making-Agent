@@ -4,8 +4,15 @@
 
 [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
-A Claude Code plugin of processes to make the simple 2D art of a game: sprites, icons, UI,
-effects and backgrounds, in flat shapes, vector, simple illustration or pixel art drawn by code.
+A Claude Code plugin of processes to make game assets that work together in play: coherent kits
+of characters, buildings and tiles, 2D animation, top-down and three-quarter views, pixel art
+first.
+
+<a href="examples/kit/README.md"><img src="examples/kit/scene.png" alt="A pixel-art scene: a cottage with an orange roof and a fishing shop with a blue roof on grass, a sand path between them, a sailor in a straw hat and a shopkeeper on the path"></a>
+
+The example kit, as one scene ([commands and files](examples/kit/README.md)). Characters and
+buildings come from agy images, converted to the kit's pixel grid and palette by a script of the
+example; the grounds are drawn by code. A script checks everything against one style contract.
 
 Each process ships a declaration, `process.json`, so that you can pick the one that fits your
 constraints. It states:
@@ -109,9 +116,9 @@ claude plugin install tgma-art@the-game-making-agent-art
 ## Set up your project
 
 In a new project, or when a process fails on a missing style document, palette or tool, call
-`/tgma-art:setup`. It asks about your style, writes your own style document
-and palette file at paths you confirm, and says which processes can run and what is missing.
-It then plans your asset kit from your game design (or from your own list) in a file you can
+`/tgma-art:setup`. It asks about your style, writes your own style document, palette file and
+[style contract](docs/style-contract.md), on which every check depends, at paths you confirm,
+and says which processes can run and what is missing. It then plans your asset kit from your game design (or from your own list) in a file you can
 edit, and makes the first asset with its planned process. It installs nothing.
 
 ## Choose a process
@@ -205,13 +212,13 @@ each material, is in `examples/pixel-meadow/`: [style document](examples/pixel-m
 `python meadow.py` there to draw its PNG files, one of them a mock-up of the character on a
 repeated ground (`meadow-scene.png`).
 
-Made with agy (the agy-sprite process), on 2026-12-13, for two games. An agy run is not
+Made with agy (the agy-sprite process), on 2026-12-13, for a game. An agy run is not
 replayable to the pixel: a new run of the same prompt gives the same style, not the same image.
 
-| Mercenary, illustrated (transparent PNG from agy) | Island at golden hour, a title-screen candidate |
-|---|---|
-| <img src="examples/agy/realistic.png" alt="A burly mercenary with a headband, tattoo and shoulder plate, holding a rifle with cyan lights" height="240"> | <img src="examples/agy/island.jpg" alt="A small island with trees, a beach and a wooden jetty in a calm sea, top-down three-quarter view, golden light" height="240"> |
-| [prompt](examples/agy/realistic.prompt.md) (its style and palette come from the game's own design docs) | [prompt](examples/agy/island.prompt.md); one painted picture, not tiles |
+| Mercenary, illustrated (transparent PNG from agy) |
+|---|
+| <img src="examples/agy/realistic.png" alt="A burly mercenary with a headband, tattoo and shoulder plate, holding a rifle with cyan lights" height="240"> |
+| [prompt](examples/agy/realistic.prompt.md) (its style and palette come from the game's own design docs) |
 
 The same mercenary asked for chunkier, then a 4-frame walk cycle drawn in one image with that
 sprite as reference:
