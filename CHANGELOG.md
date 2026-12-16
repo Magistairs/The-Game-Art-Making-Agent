@@ -7,6 +7,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## Unreleased
 
 ### Added
+- A finished walk comes with the rules to play it without sliding feet (ground covered per frame, speed, idle), `setup` settles the main character's size before the others, and characters get no disc shadow unless your style document asks for one
 - `redraw.py` also rebuilds the `rig` strips after a palette or drawing change: `rig.py` now writes a `recipe` (the paths of the base drawing, rig, poses and palette) in the strip's `.json`, and the batch reports each strip `changed`, `unchanged` or `failed`; a strip made before needs one more run of `rig.py`, and the base drawing's script needs its `draw:` line
 - `agy-sprite` makes a character walk in several directions: one agy image per direction you name, announced before the first run, with the left walk mirrored from the right one for free if you accept it, and the directions compared at game size
 - The README opens on the scene of `examples/kit/`, with a caption saying how its assets were made from agy images, and states the goal of game assets that work together in play; `setup` is described as writing the style contract. The island title-screen example is removed
@@ -20,7 +21,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `light.py` writes night, dusk or torch-lit variants of a pixel-art asset by moving its pixels along the palette's ramps, so no colour outside the palette appears
 - `check_frames.py` checks every frame of an animation strip for holes, detached pixels, off-palette colours and size jumps. `code-drawn` now writes no animation with a hole, detached pixels or a size jump; a script sets `HOLE_PIXELS`, `ISLAND_SIZE` or `MAX_JUMP` for an effect
 - With a style contract, `code-drawn` and `agy-sprite` run `check_asset.py` on each new still asset and commit it only when the check passes; `code-drawn` also runs it on animation strips and `VARIANTS` sheets
-- `motion_sheet.py` turns an animation strip into a review sheet (frames at 1x and enlarged, silhouettes, onion skin and, on request, the path of a point), and `code-drawn` reviews each animation against a motion checklist before it is done
+- `motion_sheet.py` turns an animation strip into a review sheet (frames at 1x and enlarged, silhouettes, onion skin and, on request, the path of a point), and `code-drawn` reviews each animation against a motion checklist before it is done; the checklist also covers an outline that flickers between frames and an idle image whose head is not as wide as in the walk
 - With a style contract, `agy-sprite` turns agy's image of a still sprite into a PNG at the size of its kind, and keeps agy's image next to it as `<name>.agy.png` or `.jpg`; this needs Pillow
 - With a style contract, `setup` keeps a kit list next to the asset kit plan and runs `kit_check.py` on it after each new asset, once it holds two; animation sheets are listed too, one table row per row
 - `kit_check.py` now also runs every check of `check_asset.py` on each asset of the kit list, frame by frame for an animation sheet, and prints only the failures; `code-drawn` runs it after the batch command. A kit that passed before may fail now, on assets that were never checked

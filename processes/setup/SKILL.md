@@ -38,7 +38,10 @@ pick from: ask open questions, a few at a time, and skip what the project alread
   icon, tile), and for each: its size in pixels (for pixel art, its grid), its anchor (the
   point placed on the game position: the middle of its base for what stands on the ground,
   its centre for what floats or sits in the interface) and, for what stands in the world,
-  its height in game units (a house three characters tall, for instance).
+  its height in game units (a house three characters tall, for instance). Settle the main
+  character first, as the other sizes follow: a door is about as tall as the character, a
+  vehicle holds the steps they want to walk on it. Say that pixel art keeps one pixel size on
+  screen: another character size later means drawing everything again, never scaling a sprite.
 - Shapes, outline (colour and width in pixels, or none), shading and lighting direction.
 - When the game is pixel art, ask the light and the outline of the line above once, as open
   questions with no list to pick from (where the light comes from, what kind of outline they
@@ -248,13 +251,13 @@ python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/scene.py" <contract path>
 ```
 
 Give the user the picture's path and the height lines it prints, or its error line on exit 2.
+To choose a size, show a map that fills the game's whole screen, at its real scale.
 Change no asset unless the user asks. The picture is not committed, like a contact sheet.
 
 In every case, commit the plan, the kit list and the data files (and the scene file, when there is one), with
 the style document, the palette file and the style contract if they are not committed yet.
 
-Make only this asset. The user asks for the others one at a time: make each the same way, as
-step 6 does for the entry they name.
+Make only this asset. The user names the others one at a time: make each the same way.
 
 ## Lit variants
 
