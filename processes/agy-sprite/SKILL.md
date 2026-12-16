@@ -69,7 +69,8 @@ are both expected outcomes.
 Not pixel art.
 ```
 
-With `none`, agy draws a generic illustration that does not match the game: say so first.
+With `none`, agy draws a generic illustration that does not match the game: say so first. A
+character must not resemble a famous one: change the clothes or colours of `Subject` that do.
 
 ## 4. Run agy headless
 
@@ -126,10 +127,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check_asset.py" <contract
 `still.py` keys out the background, crops the subject and scales it as the sheet script does, to
 the kind's `heightUnits` (else to its size). Commit only once both exit 0. When one does not,
 commit nothing, and put the failing lines (exit 1) or the message (exit 2, usage error) in your
-report. Do not edit the image, and do not run agy again unless the user asks: each run uses the
-user's quota. Without a contract, or with no kind and no user to ask, there is no conversion
-and no check: say so in your report. An animation strip is converted and checked the same way
-(see *Sprite sheet*).
+report. Do not edit the image, and do not run agy again unless the user asks. Without a contract
+or a kind, say in your report that there was no conversion and no check.
 
 Commit the sprite, its `.agy` image if there is one and `<name>.prompt.md` together. If you
 changed what you asked of agy before accepting the image, add those changes to the prompt file
@@ -189,12 +188,11 @@ Windows):
 python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/sheet.py" <asset folder>/<name>.<png or jpg> <asset folder>/<name> --frames <N> --contract <contract.json> --kind <kind> --ground "#rrggbb" --walk
 ```
 
-With a style contract and the sprite's kind (step 2), pass `--contract` and `--kind`: the strip
-and its `.json` are then written at the kind's size, with one ratio for all frames (the tallest
-has the kind's height), and the previews are at that size too. The checks still measure the
-sheet at its full size. Without a contract, or with no kind and no user to ask, pass
-`--height <pixels>` (the character's height in the game) instead of both: nothing is converted
-and no check follows; say so in your report. `--ground` is a ground colour of the
+With a style contract and the sprite's kind (step 2), pass `--contract` and `--kind`: the strip,
+its `.json` and the previews are then at the kind's size, with one ratio for all frames (the
+tallest has the kind's height). Without a contract or a kind, pass `--height <pixels>` (the
+character's height in the game) instead of both: nothing is converted and no check follows; say
+so in your report. `--ground` is a ground colour of the
 project's palette. Keep `--walk` for a 4-frame walk cycle only. The script keeps the alpha
 of a transparent PNG or keys out flat magenta, cuts the frames on empty columns, aligns them
 (same scale, feet on one baseline) and writes `<name>-frame1.png`..., `<name>-strip.png`,
@@ -245,15 +243,13 @@ naming the item and the frames. With a contract the strip is at the game's size,
 `<asset folder>/<name>-x1.png`; without one the strip is at the sheet's scale, so answer
 "Silhouette readable at 1x" from `<name>-x1.png`, which is at game size.
 
-An item that does not hold is reported as a failed check. Let the user accept or reject the
-sheet (commit it only if accepted; with no user to answer, commit nothing). Never edit a
-frame, and never run agy again for it unless the user asks. The frame checks of
-`check_frames.py` do not apply: an anti-aliased image cannot pass them.
+An item that does not hold is a failed check (stop as above), but the user may accept the sheet;
+with no user to answer, commit nothing. Never edit a frame. `check_frames.py` does not apply: an
+anti-aliased image cannot pass it.
 
-One case is a two-pose walk. agy often draws one that passes `feet` (frame 3 with the legs of 1,
-frame 4 with those of 2; with a pose guide, it may ignore which leg is blue). It is an item that
-does not hold, with this addition: propose no rewording, pose guide or frame reference (three
-runs failed).
+agy often draws a two-pose walk that passes `feet` (frame 3 with the legs of 1, frame 4 with
+those of 2). It does not hold, and propose no rewording, pose guide or frame reference for it:
+three runs failed.
 
 When every item holds, commit the sheet, its prompt, the pose guide if there is one and the
 `<asset folder>/<name>/` folder.
