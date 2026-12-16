@@ -142,15 +142,16 @@ test or CI job calls agy.
 
 ## Image outputs in unit tests
 
-No unit test compares against a committed PNG (two exceptions below). A test renders its
+No unit test compares against a committed PNG (exceptions below). A test renders its
 fixture into a temporary folder and compares the SHA-256 of the raw pixels (`image.tobytes()`,
 plus size and mode) with a hash kept as text in the repository. A missing reference fails the
 test: a test never skips. Every script takes an explicit seed when it uses randomness.
 
 The exceptions are `tests/test_icon.py` (the plugin icon, `.claude-plugin/icon.png`, is the
-file under test, so its pixels are compared with what `tools/icon.py` draws) and
+file under test, so its pixels are compared with what `tools/icon.py` draws),
+`tests/test_kit.py` (the images of `examples/kit/`, against its `render.json` commands) and
 `redraw.py --check` on `examples/`, which fails when an example no longer matches its script
-(pixels, not bytes); the same test compares the three PNG files of `examples/pixel-meadow/`
+(pixels, not bytes); the same test compares the PNG files of `examples/pixel-meadow/`
 with what `meadow.py` draws.
 
 The functional run is not a unit test: it compares pixels with the images committed in
@@ -163,6 +164,8 @@ that does not exist, and on a `plugin install` line that does not match the mani
 Unattended runs rebuild the
 `examples/<name>/` assets declared in a `render.json` with `./tools/render-examples.ps1`: a new
 code-drawn example comes with its `render.json`, so the run that adds it commits its images.
+`sheet.py` is refused there (an agy process): to use a committed agy sheet, a drawing script
+imports its functions, as `examples/kit/agy.py` does.
 They cannot render any other committed image: a ticket that adds or changes one is done in an
 interactive session, or split so that its runner part commits no rendered image. Two cannot be
 split, as a test fails once the script or palette no longer matches the PNG: the plugin icon

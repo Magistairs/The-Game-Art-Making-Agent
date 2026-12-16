@@ -28,9 +28,8 @@ and Pillow. The README and the setup assistant check and say so.
   runs `unittest` with the `.venv` Python; a failed test exits non-zero.
 - **render examples**: `./tools/render-examples.ps1` rebuilds the example assets. It runs the
   commands of each `examples/<name>/render.json` from that folder: a script of
-  `processes/<id>/scripts/` and its arguments. It never calls agy: it refuses, before running
-  anything, a script whose `processes/<id>/process.json` is missing or declares
-  `"backend": "agy"`, so a new agy process is refused without changing the script.
+  `processes/<id>/scripts/` and its arguments. Before running anything, it refuses a script
+  whose `process.json` is missing or declares `"backend": "agy"`.
 - **build, headless, capture, serve, play**: `null` (a plugin has no build or game).
 - Machine prerequisites: `python3` 3.11+ with `venv` (Debian/Ubuntu: `python3-venv`),
   and `pwsh` 7 for contributors only (users of the plugin need Python and Pillow, not
@@ -45,8 +44,9 @@ See [tests.md](tests.md).
 
 ## Rules for the implementer
 
-- Scripts live in `processes/<id>/scripts/`, run with the `.venv` Python, and use only
-  the standard library and Pillow.
+- Scripts live in `processes/<id>/scripts/` and use only the standard library and Pillow.
+- Unattended, you start Python only through `./tools/test.ps1` (no argument, the whole suite) and `./tools/render-examples.ps1`: `python3 <script>` and `python3 -m unittest` are
+  refused. See a script's result through a test, or a command in a `render.json`.
 - A new dependency is never installed by an agent: list it under `## New dependencies`.
 - Never edit `requirements.txt` hashes by hand.
 - Paths with `pathlib`, no shell calls: scripts must run on Linux and Windows.
