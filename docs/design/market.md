@@ -75,9 +75,10 @@ coherent top-down pixel-art kit.
 
 - Post-processing: our own process with local scripts, no third-party MCP.
 - Coherent kit planning: in the setup assistant, after M1.
-- Scope: game assets that work together in play, pixel art first, drawn by code (2026-12-14,
-  see [decisions.md](decisions.md)); no pixel art through agy or by converting an image; no
-  standalone illustrations.
+- Scope: game assets that work together in play, pixel art first (2026-12-14, see
+  [decisions.md](decisions.md)), drawn by code or read from an agy image, one pixel per drawn
+  block (2026-12-16); no approximate conversion of an image to pixel art; no standalone
+  illustrations.
 - pixelforge-mcp: beside this plugin, no link; a pixel-art project installs it itself.
 
 ## Platforms

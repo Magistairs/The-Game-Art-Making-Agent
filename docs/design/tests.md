@@ -13,6 +13,10 @@
 One bullet per script or doc. To add coverage, add a bullet or extend that script's own
 bullet, never another one: parallel PRs then change different lines and do not conflict.
 
+To run a script in a test, use `run_script` of `tests/script_runner.py`: it runs the script's
+`__main__` block without starting an interpreter, which keeps the suite fast. Pass `real=True`
+only when the process itself is under test. Some older tests still start an interpreter.
+
 - Declarations: lint; the `setup` skill and declaration are found; the declarations alone,
   skipping those with an empty `assetKinds`, select `code-drawn`, `rig` and `transition-tiles`
   for "no external tool".
