@@ -124,10 +124,7 @@ not the check. Commit the base drawing and its script, the rig, the poses, the s
 
 The `.json` also holds a `recipe`: the paths of the base drawing, the rig, the poses and the
 palette, relative to it. After a palette or drawing change, the [code-drawn](../code-drawn/SKILL.md)
-batch `redraw.py` builds the strip again from it, the base drawing as it has just redrawn it, so
-the script of the base drawing needs its `draw:` line. The batch does not review the motion: after
-a change of shape, do the review below. A strip made before this change has no recipe and the
-batch does not list it: run `rig.py` on it once more.
+batch `redraw.py` builds the strip again from it; after a change of shape, do the review below.
 
 A looping GIF to watch, on the ground colour of the style document (do not commit it): add
 `--preview <temporary>.gif --ground "#rrggbb"` (`--scale N`, 8 by default).
