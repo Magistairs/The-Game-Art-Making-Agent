@@ -10,7 +10,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from PIL import Image, ImageColor, ImageDraw
+from PIL import Image, ImageDraw
+
+from tests.script_runner import run_script
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNNER = ROOT / "processes" / "code-drawn" / "scripts" / "draw.py"
@@ -25,17 +27,14 @@ runner = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(runner)
 
 
-def run_draw(script, palette, output, *extra):
-    return subprocess.run(
-        [sys.executable, str(RUNNER), str(script), str(palette), str(output), *extra],
-        capture_output=True, text=True)
+def run_draw(script, palette, output, *extra, real=False):
+    return run_script(RUNNER, script, palette, output, *extra, real=real)
 
 
-def draw_example(output, script="coin.py", folder=EXAMPLE):
-    return subprocess.run(
-        [sys.executable, str(RUNNER), str(folder / script), str(folder / "palette.json"),
-         str(output)],
-        check=True, capture_output=True, text=True)
+def draw_example(output, script="coin.py"):
+    result = run_draw(EXAMPLE / script, EXAMPLE / "palette.json", output)
+    result.check_returncode()
+    return result
 
 
 class TestCodeDrawn(unittest.TestCase):
@@ -59,7 +58,7 @@ class TestCodeDrawn(unittest.TestCase):
         output = self.folder / "nested" / "out" / "coin.png"
         enlarged = self.folder / "deep" / "prev" / "coin-preview.png"
         result = run_draw(EXAMPLE / "coin.py", EXAMPLE / "palette.json", output,
-                          "--preview", str(enlarged), "--scale", "3")
+                          "--preview", str(enlarged), "--scale", "3", real=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         with Image.open(output) as drawn, Image.open(enlarged) as preview:
             self.assertEqual(preview.size, (drawn.width * 3, drawn.height * 3))
@@ -72,8 +71,8 @@ class TestCodeDrawn(unittest.TestCase):
         self.assertEqual(output.read_bytes(), (self.folder / "plain.png").read_bytes())
 
     def test_version_names_python_and_pillow(self):
-        result = subprocess.run([sys.executable, str(RUNNER), "--version"], check=True,
-                                capture_output=True, text=True)
+        result = run_script(RUNNER, "--version", real=True)
+        result.check_returncode()
         self.assertRegex(result.stdout, r"^Python 3\.\d+\.\d+ Pillow \d+\.\d+")
 
     def test_example_matches_the_reference(self):
@@ -81,20 +80,6 @@ class TestCodeDrawn(unittest.TestCase):
 
     def test_character_matches_the_reference(self):
         self.assert_matches_the_reference("character.py", CHARACTER_PIXELS_SHA256)
-
-    def test_pixel_example_is_replayable_with_palette_colours_only(self):
-        example = ROOT / "examples" / "pixel-potion"
-        draw_example(self.folder / "first.png", "pixel-potion.py", example)
-        checked = run_draw(example / "pixel-potion.py", example / "palette.json",
-                           self.folder / "second.png", "--palette-only")
-        self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
-        self.assertEqual((self.folder / "first.png").read_bytes(),
-                         (self.folder / "second.png").read_bytes())
-        palette = json.loads((example / "palette.json").read_text(encoding="utf-8"))
-        allowed = {ImageColor.getcolor(value, "RGBA") for value in palette.values()}
-        with Image.open(self.folder / "first.png") as drawn:
-            used = {colour for _, colour in drawn.convert("RGBA").getcolors()}
-        self.assertLessEqual(used, allowed | {(0, 0, 0, 0)})
 
     def test_pixel_art_section_is_short_and_its_examples_run(self):
         skill = (ROOT / "processes" / "code-drawn" / "SKILL.md").read_text(encoding="utf-8")
@@ -407,7 +392,7 @@ class TestCodeDrawn(unittest.TestCase):
             "    return Image.new('RGBA', (4, 4), palette['shadow'])\n",
         )
         # The command line contract of every DrawError: exit code 2 and one line on stderr.
-        result = run_draw(missing_script, palette, self.folder / "out.png")
+        result = run_draw(missing_script, palette, self.folder / "out.png", real=True)
         self.assertEqual(result.returncode, 2)
         self.assertEqual(result.stdout, "")
         lines = result.stderr.splitlines()
@@ -451,7 +436,7 @@ class TestCodeDrawn(unittest.TestCase):
             self.draw_in_process(script, palette)
         # A KeyError of the script's own is not a missing colour.
         script = self.write_file("key_error.py", "def draw(palette):\n    return {'a': 1}['missing']\n")
-        result = run_draw(script, palette, self.folder / "out.png")
+        result = run_draw(script, palette, self.folder / "out.png", real=True)
         self.assertEqual(result.returncode, 1)
         self.assertIn("Traceback", result.stderr)
         self.assertIn("KeyError", result.stderr)

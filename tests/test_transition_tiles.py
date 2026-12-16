@@ -1,7 +1,5 @@
 import json
 import random
-import subprocess
-import sys
 import tempfile
 import unittest
 from itertools import product
@@ -9,15 +7,16 @@ from pathlib import Path
 
 from PIL import Image
 
+from tests.script_runner import run_script
+
 SCRIPT = (Path(__file__).resolve().parents[1]
           / "processes" / "transition-tiles" / "scripts" / "transitions.py")
 SIDE = 16
 LOW, UP = (200, 180, 100, 255), (40, 120, 40, 255)
 
 
-def run(*arguments):
-    return subprocess.run([sys.executable, str(SCRIPT), *map(str, arguments)],
-                          capture_output=True, text=True)
+def run(*arguments, real=False):
+    return run_script(SCRIPT, *arguments, real=real)
 
 
 def solid(colour, side=SIDE):
@@ -71,22 +70,22 @@ class TestTransitionTiles(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.folder = Path(folder.name)
 
-    def build(self, lower, upper, *options, out="out"):
+    def build(self, lower, upper, *options, out="out", real=False):
         lower.save(self.folder / "lower.png")
         upper.save(self.folder / "upper.png")
         result = run(self.folder / "lower.png", self.folder / "upper.png", self.folder / out,
-                     "--name", "shore", *options)
+                     "--name", "shore", *options, real=real)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         return self.folder / out
 
-    def tiles(self, lower, upper, *options):
-        sheet = load(self.build(lower, upper, *options) / "shore-transitions.png")
+    def tiles(self, lower, upper, *options, real=False):
+        sheet = load(self.build(lower, upper, *options, real=real) / "shore-transitions.png")
         self.assertEqual(sheet.size, (4 * lower.width, 4 * lower.height))
         return cut(sheet)
 
     def test_each_tile_shows_the_upper_ground_in_the_corners_of_its_bits(self):
         last = SIDE - 1
-        for n, tile in enumerate(self.tiles(solid(LOW), solid(UP))):
+        for n, tile in enumerate(self.tiles(solid(LOW), solid(UP), real=True)):
             for bit, corner in ((1, (0, 0)), (2, (last, 0)), (4, (0, last)), (8, (last, last))):
                 self.assertEqual(tile.getpixel(corner), UP if n & bit else LOW, (n, bit))
 
@@ -177,7 +176,7 @@ class TestTransitionTiles(unittest.TestCase):
                                      ("wide.png", "wide.png", "not square"),
                                      ("good.png", "missing.png", "not a readable image")):
             result = run(self.folder / lower, self.folder / upper, self.folder / "out",
-                         "--name", "shore")
+                         "--name", "shore", real=wanted == "different sizes")  # one real failure
             self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
             self.assertEqual(len(result.stderr.splitlines()), 1, result.stderr)
             self.assertIn(wanted, result.stderr)

@@ -239,10 +239,9 @@ class TestRedraw(unittest.TestCase):
 
     def test_examples_match_their_scripts(self):
         examples = self.project / "examples"
-        shutil.copytree(ROOT / "examples", examples, ignore=shutil.ignore_patterns("__pycache__"))
-        # The kit's agy.py uses sheet.py, from the root of the repository.
-        scripts = Path("processes") / "agy-sprite" / "scripts"
-        shutil.copytree(ROOT / scripts, self.project / scripts, ignore=shutil.ignore_patterns("__pycache__"))
+        # The kit is drawn by test_kit.py.
+        shutil.copytree(ROOT / "examples", examples,
+                        ignore=shutil.ignore_patterns("__pycache__", "kit"))
         meadow = examples / "pixel-meadow"
 
         def pictures():
@@ -261,20 +260,13 @@ class TestRedraw(unittest.TestCase):
         self.assert_run(redraw(examples, "--check"), 0,
                         "unchanged courier/courier-walk.png",
                         "unchanged explosion/explosion.png",
-                        "unchanged kit/cottage.png",
-                        "unchanged kit/grass.png",
-                        "unchanged kit/keeper.png",
-                        "unchanged kit/sailor.png",
-                        "unchanged kit/sand.png",
-                        "unchanged kit/shop.png",
                         "unchanged pixel-meadow/meadow.png",
                         "unchanged pixel-potion/pixel-potion.png",
                         "unchanged potion/potion.png",
                         # rig-walk/base.py is drawn by render.json, which also poses it.
                         "skipped rig-walk/base.py: no draw: line, add to its docstring: "
                         "draw: palette=<path> output=<path> [preview=<path>] [scale=N] [palette-only]",
-                        "unchanged kit/shore-transitions.json",
-                        "0 changed, 12 unchanged, 0 failed, 1 skipped")
+                        "0 changed, 5 unchanged, 0 failed, 1 skipped")
         # The ground tile of the meadow passes the check of tiles.py.
         script = runpy.run_path(str(meadow / "meadow.py"))
         palette = json.loads((meadow / "palette.json").read_text(encoding="utf-8"))

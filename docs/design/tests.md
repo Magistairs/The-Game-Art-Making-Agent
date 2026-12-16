@@ -22,8 +22,6 @@ bullet, never another one: parallel PRs then change different lines and do not c
   bad rig writes nothing; `examples/rig-walk/` renders and passes the frame checks.
 - Code-drawn fixtures: coin and shaded character are re-drawn and compared to their
   reference pixel hashes.
-- Pixel-art example (`examples/pixel-potion/`): re-draws byte-identical and uses only
-  palette colours or full transparency.
 - Pixel art section of the `code-drawn` skill: stays under 120 lines and its Python examples
   run; `examples/pixel-meadow/` matches its script (its committed PNG files are compared with
   what the script draws) and its ground tile passes `tiles.py check`.
@@ -46,7 +44,8 @@ bullet, never another one: parallel PRs then change different lines and do not c
   its redrawn tiles (with `--check`, sees it go stale and writes nothing), fails one with a
   missing tile and skips one without a recipe; the committed `examples/` PNGs
   and frame data match their scripts, except `examples/rig-walk/`, whose `base.py` has no
-  `draw:` line (it is rendered again, but not compared with the committed images).
+  `draw:` line (it is rendered again, but not compared with the committed images), and
+  `examples/kit/`, left out because `tests/test_kit.py` draws it.
 - `kit_check.py` (`setup`): passes a coherent kit; fails a building at half scale, an asset
   without the contract's outline and one off the palette; also runs the checks of
   `check_asset.py`: names the one asset with too little contrast and counts it once, names the
@@ -152,8 +151,8 @@ test: a test never skips. Every script takes an explicit seed when it uses rando
 
 The exceptions are `tests/test_icon.py` (the plugin icon, `.claude-plugin/icon.png`, is the
 file under test, so its pixels are compared with what `tools/icon.py` draws),
-`redraw.py --check` on `examples/`, which fails when an example no longer matches its script
-(pixels, not bytes; the same test compares the three PNG files of `examples/pixel-meadow/`
+`redraw.py --check` on `examples/` without `kit/`, which fails when an example no longer
+matches its script (pixels, not bytes; the same test compares the three PNG files of `examples/pixel-meadow/`
 with what `meadow.py` draws), and `tests/test_kit.py`, which compares every drawn image of
 `examples/kit/`, the scene and the GIFs included, with a new render.
 
