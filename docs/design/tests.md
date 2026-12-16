@@ -142,7 +142,7 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
 ## When the full suite runs
 
 Unit tests run on every PR (`toolchain.test`). GitHub Actions also runs them on every PR and
-push to `main`, on Linux and Windows with Python 3.11 and 3.14
+push to `develop` or `main`, on Linux and Windows with Python 3.11 and 3.14
 (`.github/workflows/test.yml`); a separate CI-only job (agents never run it) runs `claude plugin
 validate .` on Linux, with a pinned Claude Code version, to check the plugin and marketplace manifests.
 Functional runs belong to the playtester (table above).

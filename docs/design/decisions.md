@@ -93,3 +93,9 @@
 - **Why:** the example sailor was made this way, and a bad direction is redone alone. The cost is one agy image per drawn direction, and no script compares the heights of separate sheets, so the skill has the directions compared at game size. The evidence is one character, in pixel art.
 - **Replaces:** "agy sheets of several rows, one per facing direction (#152)" in "Animation: #43 replaced by three tickets" (2026-12-14).
 - **Refused:** one sheet with a row per direction: never tried here, and one bad row means redoing all of them.
+
+## 2026-12-16 Work on develop, publish on main
+- **Decision:** every change is merged into `develop`. `main` stays the default branch and receives published versions only, through a release PR `develop` → `main` merged with a merge commit, then tagged.
+- **Why:** users install the plugin from `main`, so a new install received unreleased work under the last version number, and the README described features that version did not have.
+- **Replaces:** merging every change directly into `main`.
+- **Refused:** nothing
