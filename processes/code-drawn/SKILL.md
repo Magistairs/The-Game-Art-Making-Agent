@@ -92,9 +92,10 @@ output); adapt them to the asset and the style document, which wins over these t
   light band, narrower, is the mask minus its copy moved away from it. Keep one light
   direction for the whole project. Use a smaller depth for thin parts, or the shade covers
   them, and keep both depths above the inner line width, which hides them otherwise.
-- **Translucent colours** (shadows, glow) go on their own layer, composited with
-  `alpha_composite`: painting them straight on the image replaces its pixels instead of
-  blending. Leave a glowing part out of the silhouette outline.
+- **Translucent colours** (glow) go on their own layer, composited with `alpha_composite`:
+  painting them straight on the image replaces its pixels instead of blending. Leave a glowing
+  part out of the silhouette outline. Draw no disc shadow under a character unless the style
+  document asks for one: it seems to walk on a saucer.
 - **Flat details** (eyes, glints) get no line and no shading.
 
 ```python
@@ -123,15 +124,15 @@ image.paste(palette["skin_light"], mask=band(part, depth // 2))  # top left
 inner = ImageChops.subtract(part, part.filter(ImageFilter.MinFilter(2 * INNER + 1)))
 image.paste(palette["outline"], mask=inner)
 
-# A translucent colour: a ground shadow goes before the silhouette, a glow after the parts
+# A translucent colour, here a glow, after the parts
 layer = Image.new("RGBA", image.size)
-layer.paste(palette["shadow"], mask=mask("ellipse", (52, 218, 204, 250)))
+layer.paste(palette["glow"], mask=mask("ellipse", (184, 86, 246, 148)))
 image.alpha_composite(layer)
 ```
 
 Shade and light colours are palette entries too (here `skin_shade` and `skin_light`): do not
-compute them in the script. A complete character drawn this way is in
-`${CLAUDE_PLUGIN_ROOT}/tests/fixtures/code-drawn/character.py`.
+compute them in the script. A complete character drawn this way (do not copy its disc shadow) is
+in `${CLAUDE_PLUGIN_ROOT}/tests/fixtures/code-drawn/character.py`.
 
 ## Pixel art
 
@@ -333,20 +334,14 @@ one version, add `--preview <temporary>.png --only direction=left` (repeatable).
 On Windows, use `python` instead of `python3`.
 
 ```
-python3 "${CLAUDE_PLUGIN_ROOT}/processes/code-drawn/scripts/draw.py" <script.py> <palette.json> <output.png>
-```
-
-After each run, look at the PNG enlarged with nearest-neighbour, so that every pixel shows.
-`--preview` writes that copy in the same run (8x, or `--scale N`):
-
-```
 python3 "${CLAUDE_PLUGIN_ROOT}/processes/code-drawn/scripts/draw.py" <script.py> <palette.json> <output.png> --preview <temporary>.png
 ```
 
-List what is wrong (silhouette, proportions, volume, missing details, lines, shading, colours,
-differences from the style document), fix the script and run again. Do at least two such rounds,
-and go on until it matches, before committing the script and the PNG together, without the
-enlarged copy.
+After each run, look at the copy that `--preview` writes, enlarged with nearest-neighbour (8x, or
+`--scale N`) so that every pixel shows. List what is wrong (silhouette, proportions, volume,
+missing details, lines, shading, colours, differences from the style document), fix the script
+and run again. Do at least two such rounds, and go on until it matches, before committing the
+script and the PNG together, without the enlarged copy.
 
 When the project has a style contract, check the asset after the last fix round, before
 committing (`python` on Windows):
@@ -375,29 +370,24 @@ python3 "${CLAUDE_PLUGIN_ROOT}/processes/code-drawn/scripts/redraw.py" <project 
 
 It draws each script that has a `draw:` line, rewrites only the PNGs whose pixels differ, and
 prints `changed`, `unchanged` or `failed` for each, then a count. It ignores hidden folders,
-`node_modules`, `vendor` and virtual environments. A drawing script without the line is listed
-as `skipped` and not run: add the line. An asset is `changed` when its PNG or its `preview`
-differs. `--check` writes nothing and exits with 1 when an asset would change, so a project can
-use it as a test that its committed assets match their scripts; it still runs the drawing
-scripts. An asset with an off-palette pixel (`palette-only`) or a failed frame check is `failed`
+`node_modules`, `vendor` and virtual environments. A drawing script without the line is `skipped`:
+add the line. An asset is `changed` when its PNG or its `preview` differs. `--check` runs the
+scripts but writes nothing, and exits with 1 when an asset would change: a project can use it as
+a test. An asset with an off-palette pixel (`palette-only`) or a failed frame check is `failed`
 and not written. For an animation it rewrites the strip and its `.json`, but no GIF (a
 `preview=<file>.gif` is `failed`): use `draw.py --preview`. When the project has a kit list,
 run `kit_check.py` on it after the batch command: it checks every asset against the style
 contract (see [setup](../setup/SKILL.md)), so what a change of style broke shows at once.
 
-The batch also covers the [transition sets](../transition-tiles/SKILL.md): after the drawings,
-it builds again each `*-transitions.json` that holds a `recipe` from its two tiles as they are
-after the run, and prints `changed`, `unchanged` or `failed` for it like a drawing (a missing or
-unusable tile is one `failed` line). It writes no preview map. A set without a recipe is
-`skipped`: build it again with `transitions.py` to add one. `--check` exits 1 when a set no
-longer matches its tiles, on disk or as the batch would redraw them. Commit the batch command
-with the project (for instance in its README), as the place of the set's own command.
+After the drawings, the batch also builds again, and reports in the same way, what holds a
+`recipe`; `--check` exits 1 when one no longer matches its inputs, on disk or as redrawn. A missing
+or unusable input is `failed`.
 
-It also builds again each [rig](../rig/SKILL.md) strip: after the drawings, each `<name>.json`
-with `frames` and a `recipe` (written by `rig.py`) is rebuilt from its base drawing, rig, poses
-and palette, the base drawing as it is after the run, and reported `changed`, `unchanged` or
-`failed` (a missing or unusable input, an unusable recipe or a failed frame check leaves its
-files). Its other keys are kept; it writes no GIF. The script of the base drawing needs its
-`draw:` line, or the strip is rebuilt from the old base drawing. It does not review the motion:
-after a change of shape, do the review of the `rig` skill. A strip made without a recipe is not
-listed: run `rig.py` on it once more. `--check` exits 1 when a strip no longer matches its inputs.
+- [Transition sets](../transition-tiles/SKILL.md) (`*-transitions.json`), without their preview
+  map. A set without a recipe is `skipped`: build it again with `transitions.py` to add one.
+- [Rig](../rig/SKILL.md) strips, without a GIF. The script of the base drawing needs its `draw:`
+  line, or the old base drawing is used. After a change of shape, do the motion review of the
+  `rig` skill. A strip without a recipe is not listed: run `rig.py` on it once more.
+
+Commit the batch command with the project (for instance in its README), as the place of a
+transition set's own command.

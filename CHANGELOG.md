@@ -7,6 +7,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## Unreleased
 
 ### Added
+- A finished walk comes with the rules to play it without sliding feet (ground covered per frame, speed, idle), `setup` settles the main character's size before the others, and characters get no disc shadow unless your style document asks for one
 - `redraw.py` also rebuilds the `rig` strips after a palette or drawing change: `rig.py` now writes a `recipe` (the paths of the base drawing, rig, poses and palette) in the strip's `.json`, and the batch reports each strip `changed`, `unchanged` or `failed`; a strip made before needs one more run of `rig.py`, and the base drawing's script needs its `draw:` line
 - `agy-sprite` makes a character walk in several directions: one agy image per direction you name, announced before the first run, with the left walk mirrored from the right one for free if you accept it, and the directions compared at game size
 - The README opens on the scene of `examples/kit/`, with a caption saying how its assets were made from agy images, and states the goal of game assets that work together in play; `setup` is described as writing the style contract. The island title-screen example is removed

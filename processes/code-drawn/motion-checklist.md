@@ -13,9 +13,10 @@ the `--track` pixel when given.
 - **Weight and squash.** In the enlarged silhouettes, the body drops and widens on contact or
   impact, then rises and stretches on push-off or anticipation, keeping about the same area. A
   shape that only slides, at one height, looks floaty; a part that grows or shrinks does not hold.
-- **Planted feet.** A foot on the ground stays on the same pixel row in every frame where it
-  bears weight, and on the onion skin it moves evenly against the walk, without a jump. A figure
-  walking in place has its planted foot slide back at one speed.
+- **Planted feet.** A foot on the ground stays on the same pixel row while it bears weight, and
+  on the onion skin it slides back at one speed, without a jump. In a walk, the two contact
+  frames have opposite legs in front. A front view goes wrong most often: check there that the
+  arms swing against the legs and that the body bobs.
 - **Silhouette readable at 1x.** In the 1x silhouettes alone, without zooming the sheet, you can
   name the action and tell the frames apart. Limbs merged into the body in the key poses do not
   hold.
@@ -31,3 +32,16 @@ the `--track` pixel when given.
 - **Loop seam.** For a looping animation, compare the last column with the first: the step from
   the last frame to frame 0 is as large as the others, with no repeated pose and no jump. For a
   one-shot animation, say that it does not apply.
+
+## Playing a walk in the game
+
+For a walk, also give these rules in your report, with the numbers, to whoever codes the movement:
+
+- The frame follows the distance covered, never a clock, or the feet slide. Ground per frame =
+  2 x the distance between the two feet in a contact frame / the number of frames of the cycle, in
+  pixels at game size. Measure it on the side view and use it for every direction.
+- The walking speed comes from the stride: ground per frame x frames per second (about 10 to 12
+  looks natural for a 4-frame walk). `frameMs` is only the speed of the previews.
+- Start on a contact frame. Show the idle sprite as soon as the character stops moving, blocked
+  by a wall included.
+- Judge the walk in play when the game runs: sliding feet do not show on a sheet.
