@@ -32,7 +32,10 @@ pick from: ask open questions, a few at a time, and skip what the project alread
 
 - What the game is, and the references (images, games, drawings) with what to take from each.
 - The camera view: side, top-down or three-quarter.
-- Whether the game is pixel art.
+- Whether the game is pixel art. If it is, say that its characters and buildings can be made in two
+  ways, chosen per asset in step 5: [agy-sprite](../agy-sprite/SKILL.md#pixel-art) (richer look,
+  agy quota, committed image) or [code-drawn](../code-drawn/SKILL.md#pixel-art) (exact, free,
+  replayed from a script).
 - The size of one game unit on screen, in pixels (for example the side of a ground tile).
 - The kinds of assets the game has, named by the user (for example character, building,
   icon, tile), and for each: its size in pixels (for pixel art, its grid), its anchor (the
@@ -158,7 +161,8 @@ Write one entry per asset, what the game needs first at the top:
 - **Process**: only one that step 4 found able to run now on this machine, whose
   `assetKinds` covers what the asset is (there in the plural: `sprites`, `icons`, `ui`,
   `effects`, `backgrounds`) and whose `styles` cover the project's style. When several do, ask the user
-  which, giving each one's `cost`. When none does, write `none` and tell the user what is
+  which, giving each one's `cost` and, for a pixel-art sprite, the difference between the two ways
+  of step 2. When none does, write `none` and tell the user what is
   missing.
 - **Colours**: palette colour names only, never a hex value. If an asset needs a colour the
   palette lacks, ask the user before adding it to the palette file.

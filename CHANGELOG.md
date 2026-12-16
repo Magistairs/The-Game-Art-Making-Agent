@@ -6,6 +6,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Sprites from agy
+- `agy-sprite` makes pixel art: the skill covers the prompt, a guide image that gives agy the size of a pixel beside an accepted character, and the conversion by `pixel_grid.py` at one pixel size for the whole project, whose new `--columns` option leaves out that character. `setup` and `code-drawn` point to both ways to make pixel art
+
 ## v0.3.0 (2026-12-16)
 
 The plugin is still a work in progress: expect missing features and changes between releases.

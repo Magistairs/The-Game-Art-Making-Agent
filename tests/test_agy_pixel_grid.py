@@ -90,6 +90,38 @@ class TestAgyPixelGrid(unittest.TestCase):
             self.assertEqual(strip.size, (192, 64))
             self.assertEqual(strip.tobytes(), kit.convert("RGBA").crop((0, 0, 192, 64)).tobytes())
 
+    def test_skill_makes_pixel_art_from_a_guide_to_a_building_without_its_character(self):
+        declaration = json.loads((SCRIPT.parents[1] / "process.json").read_text(encoding="utf-8"))
+        self.assertIn("pixel art", declaration["styles"])
+        skill = (SCRIPT.parents[1] / "SKILL.md").read_text(encoding="utf-8")
+        # The guide: the character's own pixels, each enlarged to an exact 8x8 block.
+        guide = self.folder / "shop.guide.py"
+        guide.write_text(skill.split("\n## Pixel art\n")[1].split("```python\n")[1].split("```")[0],
+                         encoding="utf-8")
+        with Image.open(EXAMPLES / "kit" / "sailor.png") as sailor:
+            sailor.save(self.folder / "hero.png")
+            hero = sailor.convert("RGBA").crop((0, 0, 48, 64))
+        result = run_script(ROOT / "processes" / "code-drawn" / "scripts" / "draw.py", guide, self.palette,
+                            self.folder / "small.png", "--preview", self.folder / "shop.guide.png", "--scale", "8")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        with Image.open(self.folder / "shop.guide.png") as drawn:
+            self.assertEqual(drawn.size, (256 * 8, 192 * 8))
+            beside = Image.new("RGBA", hero.size, MAGENTA)
+            beside.alpha_composite(hero)
+            self.assertEqual(drawn.crop((200 * 8, 112 * 8, 248 * 8, 176 * 8)).tobytes(),
+                             beside.resize((48 * 8, 64 * 8), Image.Resampling.NEAREST).tobytes())
+        # What agy drew from such a guide: the shop stays, the sailor drawn for scale does not.
+        self.palette.write_text((EXAMPLES / "kit" / "palette.json").read_text(encoding="utf-8"),
+                                encoding="utf-8")
+        shop = EXAMPLES / "kit" / "shop.jpg"
+        options = ("--size", "208x160", "--grid", "256x192", "--columns")
+        self.assert_refused(self.convert(shop, *options, "100"), "columns: ")
+        result = self.convert(shop, *options, "195")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        with Image.open(self.output) as written:
+            left, _, right, bottom = written.getbbox()
+            self.assertEqual((written.size, right - left, bottom), ((208, 160), 178, 160))
+
     def test_image_without_a_regular_grid_is_refused(self):
         wrong_size = drawing(SPRITE, [12] * 9, [12] * 8)
         for image, options in (

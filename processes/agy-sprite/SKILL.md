@@ -1,6 +1,6 @@
 ---
 name: agy-sprite
-description: Generate or redo a 2D game sprite or sprite sheet (not pixel art) with agy, the Antigravity CLI, from the project's own style document and palette. The agent runs agy headless; the prompt is committed next to the sprite.
+description: Generate or redo a 2D game sprite or sprite sheet, pixel art included, with agy, the Antigravity CLI, from the project's own style document and palette. The agent runs agy headless; the prompt is committed next to the sprite.
 ---
 
 # Sprite generation through agy
@@ -22,6 +22,8 @@ sprite's size on screen and the view from its kind there; without one, take them
 style document as before.
 The style document wins over a ticket or plan: when they disagree on the view angle or the
 facing direction, report it before running agy.
+When the style document or the contract (`pixelArt`) asks for pixel art, read [Pixel
+art](#pixel-art) now: it changes steps 2, 3 and 5 and the sprite sheet.
 
 ## 2. Choose the paths
 
@@ -68,6 +70,9 @@ Background: one flat #ff00ff colour. A transparent PNG and an opaque JPEG on tha
 are both expected outcomes.
 Not pixel art.
 ```
+
+For pixel art, the lines of [Pixel art](#pixel-art) replace the last one, `Not pixel art.`; every
+other style keeps it.
 
 With `none`, agy draws a generic illustration that does not match the game: say so first. A
 character must not resemble a famous one: change the clothes or colours of `Subject` that do.
@@ -325,6 +330,139 @@ sheet per direction, each as described above, with what follows.
 
 With a contract, all the strips have one frame size, the kind's. Without one, each strip keeps the
 scale of its own sheet: say so, and that the game must read the size in each `-strip.json`.
+
+## Pixel art
+
+agy draws each pixel of the art as a block of image pixels, and `pixel_grid.py` turns each block
+into exactly one pixel, in the palette's colours. [code-drawn](../code-drawn/SKILL.md#pixel-art)
+makes pixel art too. This way looks richer, but uses agy quota and keeps a committed image;
+`code-drawn` is exact, free and replayed from a script. When the project has not chosen, give the
+user both and let them choose; with no user to ask, go on here only if the ticket or plan names
+this process.
+
+**One pixel size.** Every asset of a project has the same pixel size: one drawn block is one
+pixel of the game. Never scale an asset to fit, and do not use the output of `still.py` or
+`sheet.py`, which scale: `pixel_grid.py` replaces them. An asset at another size is drawn again.
+
+Python 3.11+ and Pillow are always needed, and a still sprite always has its `.agy` image (step 2),
+with or without a contract. Its size, in drawn pixels, is the kind's, else the one the style
+document gives; without either, ask, or stop and report it. The script stands the subject on the
+bottom edge, so a `centre` kind (an icon) is for `code-drawn`.
+
+**Prompt.** In place of `Not pixel art.`, write:
+
+```text
+True low-resolution pixel art: the whole image is a canvas of {columns} x {rows} pixels, enlarged
+with hard square edges. Every drawn pixel is one square block of the same size. The subject is
+{width} x {height} of these pixels. The finest details and the steps of a curve are ONE pixel:
+never draw with blocks of 2 x 2 equal pixels. Flat clusters of colour, no blur, no
+anti-aliasing, no half pixels, no gradients.
+```
+
+The subject must fit its kind with one empty pixel on the left, the right and the top. For a new
+character, also give an accepted one (its `.agy` image or sheet) under `Reference images`, and ask
+for its size of pixel, height and proportions.
+
+**Guide image.** A prompt alone does not fix the size of a pixel. For a building or another large
+object, first draw a free guide: an accepted character at its real size, beside a plain block
+where the object goes, on the canvas of the prompt. Save this as `<asset folder>/<name>.guide.py`,
+with your own canvas, boxes and character (the numbers are those of one example):
+
+```python
+"""Guide for agy: the place and size of the building, beside the character. Not a game asset."""
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+CANVAS = (256, 192)  # in drawn pixels, with the proportions of the image asked of agy
+GROUND = 176  # the row under the feet of the character and the foot of the wall
+
+
+def draw(palette):
+    image = Image.new("RGBA", CANVAS, "#ff00ff")
+    pen = ImageDraw.Draw(image)
+    pen.rectangle((24, 48, 163, 112), fill="#8a8a8a")  # roof
+    pen.rectangle((30, 113, 157, GROUND - 1), fill="#c8c8c8")  # front wall
+    pen.rectangle((78, 124, 109, GROUND - 1), fill="#5a5a5a")  # door
+    with Image.open(Path(__file__).with_name("hero.png")) as sheet:
+        hero = sheet.convert("RGBA").crop((0, 0, 48, 64))  # the first frame, never resized
+    image.alpha_composite(hero, (200, GROUND - hero.height))
+    return image
+```
+
+`draw.py` writes it enlarged, each drawn pixel an exact 8x8 block (`python` on Windows):
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/code-drawn/scripts/draw.py" <asset folder>/<name>.guide.py <palette.json> <temporary>.png --preview <asset folder>/<name>.guide.png --scale 8
+```
+
+Look at the guide, then put these lines in the prompt in place of the `Composition` ones:
+
+```text
+Reference image <asset folder>/<name>.guide.png is the LAYOUT and the PIXEL GRID: a canvas of
+{columns} x {rows} pixels enlarged with hard square edges. Repaint this same canvas. Keep the
+character exactly as it is: same place, same size, same pixels. Replace the grey block by
+{the object}, at exactly the same place and size: {what each grey part is}. Its pixels are exactly
+as big as the character's. Do not enlarge it. Nothing else: no text, no ground, no shadow on the
+ground.
+```
+
+agy keeps the grid, but may still draw the object larger than its block: leave room around it.
+
+**Convert,** in place of `still.py` (`python` on Windows). With a guide, `--grid` is its canvas, and
+`--columns` the number of columns to keep from the left, up to an empty one between the object and
+the character, who is there for scale only:
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/pixel_grid.py" <asset folder>/<name>.agy.<png or jpg> <asset folder>/<name>.png <palette.json> --size <width>x<height> --grid <columns>x<rows> --columns <N>
+```
+
+Without a guide, leave `--columns` out, and give `--block <LOW>-<HIGH>` in place of `--grid` when
+agy did not keep the canvas you asked for: the size range of a drawn block in image pixels, read
+on the image (one pixel of the outline), such as `8-10`. Then run `check_asset.py` as in step 5.
+
+**Sprite sheet.** Run `sheet.py` as above, but to a temporary folder: only its checks count here.
+Then write the strip from the sheet itself:
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/pixel_grid.py" <asset folder>/<name>.<png or jpg> <asset folder>/<name>-strip.png <palette.json> --size <width>x<height> --block <LOW>-<HIGH> --frames <N> --head <rows>
+```
+
+`--size` is that of one frame, and `--head` the number of rows, from the top, that hold the head
+and that no arm or leg enters: it keeps the frames aligned. Write `<asset folder>/<name>-strip.json`
+next to it, with your numbers:
+
+```json
+{"image": "<name>-strip.png", "frames": 4, "frameWidth": 48, "frameHeight": 64, "frameMs": 150}
+```
+
+Check the strip and review its motion as above (the strip is at the game's size: there is no
+`-x1.png`). Also run `check_frames.py`, which does apply here, and treat a defect as a failed
+check:
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check_frames.py" <asset folder>/<name>-strip.png <asset folder>/<name>-strip.json <palette.json>
+```
+
+For several directions, name the strips `<name>-<direction>-strip.png`. No script writes a
+mirrored one: when the user accepts a mirror, the game flips the strip as it draws it.
+
+**When `pixel_grid.py` refuses** (exit 1, one `FAIL` line, nothing written), first correct its
+options, which is free: the canvas, the block size, the column. If the image itself is at fault,
+commit nothing, report the line and propose a change, but run agy again only when the user asks:
+
+| Failed check | Change to propose |
+|---|---|
+| `grid` | no regular grid: give a guide, or an accepted asset as the reference of the pixel size |
+| `coarse` | drawn in 2x2 blocks, twice too coarse: give an accepted asset as the reference, "drawn exactly as finely" |
+| `background` | ask again for flat `#ff00ff` |
+| `columns`, `frames` | the subject is missing or touches its neighbour: ask for wider gaps |
+| `size` | the subject is larger than its kind: ask for its size again, or let the user enlarge the kind. Never scale it |
+
+**Commit** agy's image, the prompt, the guide and its script if there is one, the result and, for a
+strip, its `.json`. Commit the `pixel_grid.py` command with the project too (for instance in its
+README): run on the committed image, after a palette change say, it rebuilds the asset for free,
+to the same pixels when nothing changed.
 
 ## Redo an asset in the same style
 

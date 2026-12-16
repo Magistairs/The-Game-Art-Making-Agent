@@ -262,8 +262,13 @@ under First use):
   blocks are over half of those on the lines), when the drawing is made of 2x2 blocks of equal
   colour (60% or more of its colour changes fall on every second line, in both directions), or when
   a subject is missing, crosses into the next frame or does not fit. Both limits were measured on
-  the images of `examples/`. Same image, palette and options, same pixels. The skill does not use it
-  yet (#347).
+  the images of `examples/`. Same image, palette and options, same pixels. `--columns N` keeps the
+  first drawn columns only, which leaves out the character drawn beside a building for scale (#347).
+  The skill offers pixel art with it (#347): its own prompt wording, a guide image (an accepted
+  character at its real size beside a plain block, drawn by a small script on the canvas asked of
+  agy) that gives agy the size of a pixel, `pixel_grid.py` in place of `still.py` and `sheet.py`
+  (whose checks alone are kept for a sheet), and one pixel size for the whole project: an asset is
+  never scaled to fit.
 - `agy-tiles`: seamless ground textures for tiles (not pixel art, not transition tiles). The
   agent asks agy, in one image to save quota, for a grid of flat-lit materials made to
   repeat; `scripts/tiles.py` cuts the grid, cross-fades each square's edges so that it
@@ -463,10 +468,10 @@ Linux and Windows in GitHub Actions.
   animation (strips and sheets drawn by code, one agy sheet per direction, 2D rigs of rigid
   parts), all checked by the same frame checks, review sheets and motion checklist; ground
   tiles and their transitions. Views: top-down and 3/4.
-- Pixel art is made in two ways (see [decisions.md](decisions.md)): drawn by code (`code-drawn`,
-  whichever model writes the script), or read from a committed agy image whose every drawn block
-  becomes exactly one pixel (`agy-sprite`'s `pixel_grid.py`, #346; its skill will use it with
-  #347). Both keep the project's grid and pixel size, no anti-aliasing, palette colours only.
+- Pixel art is made in two ways (see [decisions.md](decisions.md)). `code-drawn` is exact, free and
+  replayed from a script, whichever model writes it; `agy-sprite` has a richer look, uses agy quota
+  and reads a committed image, whose every drawn block becomes exactly one pixel. Both keep the
+  project's grid and pixel size, no anti-aliasing, palette colours only.
   Other 2D styles (flat shapes, simple illustration) stay covered, after pixel art.
 - 6 to 8 processes. Asset kinds: sprites, icons, UI, effects and particles, backgrounds
   (ground tiles are declared as `backgrounds`).
@@ -511,8 +516,7 @@ See [tests.md](tests.md).
   `rig`, see *Character animation* below.
 - **Meant to differ**: by design they are not equivalent. `code-drawn` is free, always
   available and pixel-identical on re-run with the same Pillow version; `agy-sprite` aims at
-  the better render, costs subscription quota and is optional; today only `code-drawn` covers
-  pixel art, until #347 adds it to `agy-sprite`. Each must win in its own situation: a project
+  the better render, costs subscription quota and is optional; both cover pixel art. Each must win in its own situation: a project
   without agy, or needing exact replays, picks `code-drawn`; a project with agy that wants
   richer sprites picks `agy-sprite`.
 - **Metric**: open choice for the human. Placeholder: for the same sprite brief, the human
