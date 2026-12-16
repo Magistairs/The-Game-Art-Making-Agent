@@ -89,7 +89,8 @@ def scaled(subject, kind, unit):
 
 
 def read_kind(contract, name):
-    """(kind, unit) of the contract, or None when there is none. Raises check_asset.UsageError."""
+    """(kind, unit) of the contract, or None when there is none. An invalid contract or
+    an unknown kind prints one line on stderr and exits 2."""
     if contract is None:
         return None
     sys.dont_write_bytecode = True  # the import below would otherwise write __pycache__

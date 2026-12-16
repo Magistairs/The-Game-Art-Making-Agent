@@ -22,9 +22,7 @@ sys.dont_write_bytecode = True  # the imports below would otherwise write __pyca
 
 from PIL import Image
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "setup" / "scripts"))
-import check_asset
-from sheet import cut_out, scaled, solid
+from sheet import cut_out, read_kind, scaled, solid
 
 
 def main(argv=None):
@@ -34,14 +32,10 @@ def main(argv=None):
     parser.add_argument("contract", type=Path)
     parser.add_argument("--kind", required=True, help="a kind name of the contract")
     arguments = parser.parse_args(argv)
+    kind, unit = read_kind(arguments.contract, arguments.kind)
     try:
-        contract, _ = check_asset.read_contract(arguments.contract)
-        kind = check_asset.kind_of(contract, arguments.kind)
         with Image.open(arguments.image, formats=["PNG", "JPEG"]) as image:
             keyed = cut_out(image)
-    except check_asset.UsageError as error:
-        print(error, file=sys.stderr)
-        return 2
     except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
         print(f"{arguments.image}: cannot read the image ({error})", file=sys.stderr)
         return 2
@@ -52,7 +46,7 @@ def main(argv=None):
         print("FAIL background: no subject on a transparent or flat magenta background")
         return 1
     try:
-        scaled(keyed.crop(box), kind, contract["unit"]).save(arguments.output, "PNG")
+        scaled(keyed.crop(box), kind, unit).save(arguments.output, "PNG")
     except OSError as error:
         print(f"{arguments.output}: cannot write ({error})", file=sys.stderr)
         return 2
