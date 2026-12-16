@@ -145,7 +145,11 @@ a sheet has no `.agy` image and `still.py` does not run on it. The script needs 
 and Pillow: check them before you run agy, and stop if one is missing.
 
 **Reference sprite.** Make and accept the character's still sprite first, and name it (its
-`.agy` image when it has one) under `Reference images` in the sheet's prompt.
+`.agy` image when it has one) under `Reference images` in the sheet's prompt. agy changes the
+proportions from one image to the next: when the still sprite's head is not as wide as the walk's
+at game size, tell the user to use a passing frame of the strip as the idle image, one per
+direction. The head-width item then holds once that frame replaces the idle image. In the front
+and back views a passing frame has one foot lifted: say so when you propose it.
 
 **Frame list.** In the step 3 template, ask for a sheet instead of one sprite, and replace
 the `Composition` lines with these, one numbered entry per frame:
@@ -209,8 +213,7 @@ that the contract's kind is too narrow rather than editing anything.
 python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check_asset.py" <contract.json> <asset folder>/<name>-strip.png --kind <kind>
 ```
 
-Commit only when every strip exits 0. On a failure, commit nothing, report the failing lines
-(exit 1) or the message (exit 2), and do not run agy again unless the user asks.
+Commit only when every strip exits 0; else stop as below.
 
 Keying takes purple and pink close to the silhouette for background colour, and no check
 sees it: when the palette has such colours, compare the frames with the sheet before you
@@ -312,10 +315,9 @@ sheet per direction, each as described above, with what follows.
    `--walk` checks the feet of `left` and `right` only, and prints `skipped` for the others.
 3. Review the motion and check each new strip as above, the mirrored one included.
 4. Compare the directions: open the `<asset folder>/<name>/<name>-<direction>-x1.png` of every
-   direction made so far. No script does it, as each sheet has its own scale. The character must
-   have the same height, the same head and body proportions, and the same clothes and colours. A
-   difference in height or look is a failed check. A side walk smaller than the others often means
-   that its stride is wider than the kind: report the kind as too narrow.
+   direction made so far. No script does it, as each sheet has its own scale. A difference in
+   height, head width, proportions, clothes or colours is a failed check. A side walk smaller than
+   the others often means that its stride is wider than the kind: report the kind as too narrow.
 5. Only when all this passes, commit the direction (its folder and its files in
    `<asset folder>/<name>/`), then go on to the next one. On a failed check, stop as above: the
    directions already accepted stay, and a bad one is redone alone. Report the directions that are
