@@ -48,7 +48,7 @@ models already give beautiful renders with no link to gameplay; we do not compet
 
 ## What we ignore
 
-Pixel art through agy or by converting an image (left to dedicated tools such as
+Pixel art by scaling, blurring or approximating an image (left to dedicated tools such as
 pixelforge-mcp, which a project can use beside this plugin); standalone illustrations (splash
 screens, key art); hosted credits; providers billed per use.
 

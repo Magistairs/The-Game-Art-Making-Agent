@@ -8,7 +8,7 @@ example kit (#161) is the exit proof.
 - In: style contract #147, #148; checks #149 (one asset), #150 (the kit), #154 (tile seams);
   animation #151, #158, #152, #153; tiles #155 (transitions); game data #156; scene #157;
   pixel-art craft #159, #160; example #161.
-- Out: #162 (community files); agy assets in the example kit (it must replay for free).
+- Out: #162 (community files).
 
 Exit criteria:
 
@@ -189,8 +189,8 @@ under First use):
   and buildings (images and prompts committed); the ground is drawn by code. The kit's own
   `agy.py`, not a process of the plugin, turns each block of an agy image that stands for one
   drawn pixel into exactly one pixel, without scaling, then takes the nearest palette colour.
-  The drawing scripts run it through `draw.py`, so a rebuild is free and never calls agy. Whether
-  this way of making pixel art is in scope is an open choice (see Final scope).
+  The drawing scripts run it through `draw.py`, so a rebuild is free and never calls agy. #346
+  and #347 will move this reading into `agy-sprite`.
 - Examples in `examples/agy/` (shown in the README), made with agy for two games and
   committed with their prompts: an illustrated mercenary, an island title-screen candidate,
   and a 4-frame walk cycle drawn as one sheet with a reference sprite. The sheet's magenta
@@ -437,23 +437,18 @@ Linux and Windows in GitHub Actions.
   animation (strips and sheets drawn by code, agy sheets of several rows, 2D rigs of rigid
   parts), all checked by the same frame checks, review sheets and motion checklist; ground
   tiles and their transitions. Views: top-down and 3/4.
-- Pixel art is drawn by code (`code-drawn`, whichever model writes the script): the project's
-  grid, no anti-aliasing, palette colours only (see [decisions.md](decisions.md)). Other 2D
-  styles (flat shapes, simple illustration) stay covered, after pixel art.
+- Pixel art is made in two ways (see [decisions.md](decisions.md)): drawn by code (`code-drawn`,
+  whichever model writes the script), or read from a committed agy image whose every drawn block
+  becomes exactly one pixel (today only in the example kit; planned for `agy-sprite`, #346 and
+  #347). Both keep the project's grid and pixel size, no anti-aliasing, palette colours only.
+  Other 2D styles (flat shapes, simple illustration) stay covered, after pixel art.
 - 6 to 8 processes. Asset kinds: sprites, icons, UI, effects and particles, backgrounds
   (ground tiles are declared as `backgrounds`).
 - Sources: code-drawn, agy backend, free tiers; post-processing; checks by script against the
   style contract; a scene mock-up.
-- **Beyond the scope**: standalone illustrations (splash screens, key art); pixel art through
-  agy or by converting an image (downscaling, palette reduction); 3D models and textures, 3D
+- **Beyond the scope**: standalone illustrations (splash screens, key art); pixel art
+  by scaling, blurring or approximating an image; 3D models and textures, 3D
   rigs and skeletal animation, video, a hosted service, buying assets, APIs billed per use.
-- **Open choice for the human: pixel art read from agy images.** The example kit (#314) makes
-  its characters and buildings from agy images, read at their own pixel grid and brought to the
-  palette. The M3 exit criteria now ask for this, but the M3 *Out* line ("agy assets in the
-  example kit"), the line above, the *Non-goals* and two decisions (2026-12-13 and 2026-12-14,
-  [decisions.md](decisions.md)) still refuse it. Either accept it (a new decision that replaces
-  those refusals, and says whether the plugin offers it as a process) or keep it as an exception
-  of the example. Placeholder: an exception; no process offers it and the refusals stand.
 
 ## First milestone
 
@@ -490,8 +485,8 @@ See [tests.md](tests.md).
   `rig`, see *Character animation* below.
 - **Meant to differ**: by design they are not equivalent. `code-drawn` is free, always
   available and pixel-identical on re-run with the same Pillow version; `agy-sprite` aims at
-  the better render, costs subscription quota and is optional; only `code-drawn` covers
-  pixel art. Each must win in its own situation: a project
+  the better render, costs subscription quota and is optional; today only `code-drawn` covers
+  pixel art, until #347 adds it to `agy-sprite`. Each must win in its own situation: a project
   without agy, or needing exact replays, picks `code-drawn`; a project with agy that wants
   richer sprites picks `agy-sprite`.
 - **Metric**: open choice for the human. Placeholder: for the same sprite brief, the human
@@ -522,8 +517,9 @@ See [tests.md](tests.md).
 - Choosing for the project: the choice belongs to tgma or the user; this plugin only
   declares.
 - Teaching art direction: that is tgma's `art` skill.
-- Pixel art beyond `code-drawn`: generated or post-processed pixel art is left to
-  dedicated tools (see [market.md](market.md)).
+- Turning any image into pixel art: downscaling, blur and approximate conversion are left to
+  dedicated tools (see [market.md](market.md)). Only an image drawn on a readable pixel grid is
+  read, one pixel per drawn block.
 
 ## Comparable tools
 
