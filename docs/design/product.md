@@ -193,11 +193,10 @@ under First use):
   and a fishing shop (208x160), grass and sand tiles (32x32) with their transition set, a
   style document, a palette, a three-quarter contract with no outline colour, a kit list and
   a scene. agy drew the characters, the buildings and the tufts and ripples of the grounds (images
-  and prompts committed); the two ground scripts only place them in a tile (#348). The kit's own
-  `agy.py`, not a process of the plugin, turns each block of an agy image that stands for one
-  drawn pixel into exactly one pixel, without scaling, then takes the nearest palette colour.
-  The drawing scripts run it through `draw.py`, so a rebuild is free and never calls agy. #346
-  and #347 will move this reading into `agy-sprite`.
+  and prompts committed); the two ground scripts only place them in a tile (#348). The images
+  are read by `agy-sprite`'s `pixel_grid.py` (#346, below); the kit's own `agy.py` keeps only its
+  grids, sizes, colour groups, building shadows and ground layout. The drawing scripts run both
+  through `draw.py`, so a rebuild is free and never calls agy.
 - Examples in `examples/agy/` (shown in the README), made with agy for a game and
   committed with their prompts: an illustrated mercenary and a 4-frame walk cycle drawn as
   one sheet with a reference sprite. The sheet's magenta
@@ -251,6 +250,18 @@ under First use):
   `pose.py` also draws front and back walk guides (`--view`, 4 frames, arms included) and
   side-view arms (`--arms`); the skill's own rule still uses a guide only for a 4-frame
   side-view walk facing right.
+  `scripts/pixel_grid.py` (#346) reads an agy image of pixel art, a sprite or a row of frames, at
+  its own grid: each drawn block gives one pixel (the median colour of its middle), which takes the
+  nearest opaque colour of the palette file, and each subject stands on the bottom of its frame. It
+  never scales or blurs. The grid is found from a size range of the blocks (`--block 8-10`) or given
+  as even blocks (`--grid 256x192`); `--size`, `--frames` and `--head` (the rows that keep the
+  frames of a walk aligned) are options too, so it holds no number of a project. It writes nothing,
+  prints one line and exits 1 when the image has no regular grid (the colour changes inside the
+  blocks are over half of those on the lines), when the drawing is made of 2x2 blocks of equal
+  colour (60% or more of its colour changes fall on every second line, in both directions), or when
+  a subject is missing, crosses into the next frame or does not fit. Both limits were measured on
+  the images of `examples/`. Same image, palette and options, same pixels. The skill does not use it
+  yet (#347).
 - `agy-tiles`: seamless ground textures for tiles (not pixel art, not transition tiles). The
   agent asks agy, in one image to save quota, for a grid of flat-lit materials made to
   repeat; `scripts/tiles.py` cuts the grid, cross-fades each square's edges so that it
@@ -452,7 +463,7 @@ Linux and Windows in GitHub Actions.
   tiles and their transitions. Views: top-down and 3/4.
 - Pixel art is made in two ways (see [decisions.md](decisions.md)): drawn by code (`code-drawn`,
   whichever model writes the script), or read from a committed agy image whose every drawn block
-  becomes exactly one pixel (today only in the example kit; planned for `agy-sprite`, #346 and
+  becomes exactly one pixel (`agy-sprite`'s `pixel_grid.py`, #346; its skill will use it with
   #347). Both keep the project's grid and pixel size, no anti-aliasing, palette colours only.
   Other 2D styles (flat shapes, simple illustration) stay covered, after pixel art.
 - 6 to 8 processes. Asset kinds: sprites, icons, UI, effects and particles, backgrounds

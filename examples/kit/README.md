@@ -16,9 +16,11 @@ agy images and never call agy. [style.md](style.md) is its style document,
 | The scene | [scene.json](scene.json), `scene.py` | `scene.png` |
 
 Each agy image has its prompt next to it (`<name>.prompt.md`). In such an image one drawn pixel
-covers a block of image pixels, about 9 for the characters and 4.5 for the buildings and the grounds. [agy.py](agy.py)
-turns each block into exactly one pixel, so nothing is blurred or scaled and every asset has the same
-pixel size; the colours are then brought to the palette. The sailor walking left is the mirror of
+covers a block of image pixels, about 9 for the characters and 4.5 for the buildings and the grounds.
+[pixel_grid.py](../../processes/agy-sprite/scripts/pixel_grid.py) of `agy-sprite` turns each block into
+exactly one pixel, so nothing is blurred or scaled and every asset has the same pixel size; the colours
+are then brought to the palette. [agy.py](agy.py) holds what is specific to this kit: grids, sizes, the
+shadow of the buildings and the layout of the grounds. The sailor walking left is the mirror of
 the one walking right.
 
 A prompt alone does not fix the pixel size. [shop.guide.png](shop.guide.png), a reference image made
