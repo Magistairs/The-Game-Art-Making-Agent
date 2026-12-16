@@ -13,7 +13,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "processes" / "agy-
 from sheet import cut_out
 
 OPAQUE = 128
-GRID = (256, 192)  # drawn pixels of an image of a building: each covers 4.5 image pixels
+GRID = (256, 192)  # drawn pixels of an image of a building or of the grounds: 4.5 image pixels each
+TILE = 32
 BUILDING = 195  # columns of that grid that hold the building; the sailor, there for scale, is after
 SHADOW = (5, 2)  # how far a building's shadow comes out on the right and below
 BLOCK = (8, 10)  # a drawn pixel covers 8 to 10 image pixels in the walk sheets
@@ -130,3 +131,30 @@ def building(palette, name, size, foot=0):
     result.paste(ImageColor.getrgb(palette["grass-1"]), (right, ground - 3, result.width, ground + below))
     result.alpha_composite(image)
     return stand(result, size)
+
+
+def ground(palette, material, half, details):
+    """A seamless ground tile from one half (0: left, 1: right) of grounds.jpg, whose flat colour
+    becomes the middle shade of the material.
+
+    `details` gives, from back to front, the box of a drawn detail on the grid of the image and
+    where its top left corner goes in the tile. What leaves the tile on one side comes back on the
+    other, so that the tile repeats."""
+    with Image.open(Path(__file__).resolve().parent / "grounds.jpg") as opened:
+        sheet = opened.convert("RGBA")
+    image = pixels(sheet, even_lines(sheet.width, GRID[0]), even_lines(sheet.height, GRID[1]))
+    middle = ImageColor.getrgb(palette[f"{material}-3"])
+    width = GRID[0] // 2
+    flat = ImageStat.Stat(image.crop((width * half, 0, width * (half + 1), GRID[1]))).median
+    tile = Image.new("RGBA", (TILE, TILE), middle)
+    for box, (left, top) in details:
+        detail = image.crop(box)
+        bands = [band.point([min(max(level + new - old, 0), 255) for level in range(256)])
+                 for band, new, old in zip(detail.split(), middle, flat)]
+        detail = with_palette(Image.merge("RGBA", (*bands, detail.getchannel("A"))), palette, material)
+        for y in range(detail.height):
+            for x in range(detail.width):
+                colour = detail.getpixel((x, y))
+                if colour[:3] != middle:
+                    tile.putpixel(((left + x) % TILE, (top + y) % TILE), colour)
+    return tile
