@@ -154,9 +154,9 @@ under First use):
   Once the strip passes, the skill renders its review sheet with `setup`'s
   `scripts/motion_sheet.py` (see below) and answers each item of
   `processes/code-drawn/motion-checklist.md` (arcs, weight and squash, planted feet, silhouette
-  readable at 1x, timing per frame, loop seam) in its report, fixing and redrawing until each
-  holds or reporting why one does not; an animation is not done before that (#265). A script
-  that defines `VARIANTS` (axis names to
+  readable at 1x, timing per frame, same head and outline, loop seam) in its report, fixing and
+  redrawing until each holds or reporting why one does not; an animation is not done before that
+  (#265). A script that defines `VARIANTS` (axis names to
   lists of values) is drawn once per combination into one sheet, one row each, with `rows`
   (variant and `y`) in the data file; `--only <axis>=<value>` limits the preview to some rows.
   `scripts/redraw.py <project folder> [--check]`
