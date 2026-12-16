@@ -1,34 +1,14 @@
-import contextlib
-import importlib.util
-import io
 import shutil
-import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
+from tests.script_runner import run_script
+
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ROOT / "processes" / "setup" / "scripts"
-SCRIPT = SCRIPTS / "plan.py"
+SCRIPT = ROOT / "processes" / "setup" / "scripts" / "plan.py"
 CONTRACT = ROOT / "tests" / "fixtures" / "contract"
 
-# Cases call main() in-process: only the command line contract needs a new interpreter.
-# contract_sizes imports check_asset by name.
-sys.path.insert(0, str(SCRIPTS))
-spec = importlib.util.spec_from_file_location("plan", SCRIPT)
-plan_script = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(plan_script)
-
-
-def run_plan(command, path, real=False):
-    if real:
-        return subprocess.run([sys.executable, str(SCRIPT), command, str(path)],
-                              capture_output=True, text=True, encoding="utf-8")
-    out, err = io.StringIO(), io.StringIO()
-    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-        code = plan_script.main(command, path)
-    return subprocess.CompletedProcess([], code, out.getvalue(), err.getvalue())
 
 HERO = "| yes | hero | sprite | 32x32 | code-drawn | skin, ink | The hero, side view. |"
 COIN = "| no | coin | icon | 16x16 | none | gold | A coin. |"
@@ -52,7 +32,7 @@ class TestSetupPlan(unittest.TestCase):
             "Notes | after the table.", ""])
         self.plan = self.folder / "plan.md"
         self.plan.write_text(self.text, encoding="utf-8")
-        return run_plan(command, self.plan, real)
+        return run_script(SCRIPT, command, self.plan, real=real)
 
     def assert_reported(self, row, name, fault):
         result = self.run_script("check", HERO, row)
@@ -116,7 +96,7 @@ class TestSetupPlan(unittest.TestCase):
     def test_unreadable_plan_or_palette_exits_2(self):
         (self.folder / "palette.json").unlink()
         self.assertEqual(self.run_script("check", HERO).returncode, 2)
-        missing = run_plan("next", self.folder / "no.md")
+        missing = run_script(SCRIPT, "next", self.folder / "no.md")
         self.assertEqual(missing.returncode, 2, missing.stderr)
 
     def check_with_contract(self, *rows):

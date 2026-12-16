@@ -1,40 +1,17 @@
-import contextlib
-import importlib.util
-import io
 import json
-import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest import mock
+
+from tests.script_runner import run_script
 
 ROOT = Path(__file__).resolve().parents[1]
 RAMP = ROOT / "processes" / "setup" / "scripts" / "ramp.py"
 RED = ["make", "red", "--from", "#ff0000", "--steps", "3", "--light", "0.2", "0.8"]
 
-# Cases call main() in-process: only the command line contract needs a new interpreter.
-spec = importlib.util.spec_from_file_location("ramp", RAMP)
-ramp = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(ramp)
-
 
 def run_ramp(*arguments, real=False):
-    arguments = list(map(str, arguments))
-    if real:
-        return subprocess.run([sys.executable, str(RAMP), *arguments],
-                              capture_output=True, text=True)
-    out, err = io.StringIO(), io.StringIO()
-    with mock.patch.object(sys, "argv", [str(RAMP), *arguments]), \
-            contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-        try:
-            code = ramp.main()
-        except SystemExit as exit:  # argparse refuses the arguments
-            code = exit.code
-        except (ramp.RampError, ramp.DrawError) as error:  # what __main__ turns into exit code 2
-            print(error, file=sys.stderr)
-            code = 2
-    return subprocess.CompletedProcess([], code, out.getvalue(), err.getvalue())
+    return run_script(RAMP, *arguments, real=real)
 
 
 class TestRamp(unittest.TestCase):
