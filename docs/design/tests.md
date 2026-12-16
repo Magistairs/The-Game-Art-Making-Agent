@@ -115,6 +115,11 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   `check_asset.py` passes, and exits 2 on a bad contract or kind without touching any file.
   `sheet.py`, `tiles.py` and
   `contact_sheet.py` refuse an image of another format saved under a `.png` name.
+- `pixel_grid.py` (`agy-sprite`, no agy call): turns each drawn block of an image drawn in the
+  test, with even and uneven blocks, into one palette pixel; reads the sailor's committed sheet into
+  the frames of the kit, byte-identical on re-run; refuses, with one line and nothing written, an
+  image without a regular grid or with another block size, a drawing in 2x2 blocks (one drawn in the
+  test, and the kit's first cottage), and a subject that would be cut.
 - `pose.py`: one walking figure per cell on a shared baseline, in proportions that follow
   its height in heads, byte-identical on re-run; front and back views and side-view arms
   are drawn (front and back refuse other than 4 frames).
@@ -173,8 +178,8 @@ that does not exist, and on a `plugin install` line that does not match the mani
 Unattended runs rebuild the
 `examples/<name>/` assets declared in a `render.json` with `./tools/render-examples.ps1`: a new
 code-drawn example comes with its `render.json`, so the run that adds it commits its images.
-`sheet.py` is refused there (an agy process): to use a committed agy sheet, a drawing script
-imports its functions, as `examples/kit/agy.py` does.
+The scripts of `agy-sprite` are refused there (an agy process): to use a committed agy image, a
+drawing script imports their functions, as `examples/kit/agy.py` does.
 They cannot render any other committed image: a ticket that adds or changes one is done in an
 interactive session, or split so that its runner part commits no rendered image. Two cannot be
 split, as a test fails once the script or palette no longer matches the PNG: the plugin icon
