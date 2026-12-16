@@ -56,7 +56,7 @@ The same need, a walk cycle, made by two processes of the plugin:
 |---|---|
 | <img src="examples/sailor/walk.gif" alt="An animated young sailor with a wide straw hat and a red jacket, walking toward the viewer" height="256"> | <img src="examples/courier/courier-walk.gif" alt="An animated pixel-art courier with a red cap and a blue tunic, walking in four directions: down, left, right and up" height="384"> |
 | Antigravity draws the character once, then all the frames in one image, from that reference. A script cuts, aligns and checks them. | Claude writes a Python script that places each pixel and assembles each frame. |
-| Detailed, rounded shapes. Uses Antigravity's quota, with one image per direction (left can mirror right). The sailor looks like pixel art, but its pixels follow no exact grid or palette. | True pixel art, 16x24 here, with exact palette colours. Free, and a colour or a pose is a one-line edit. Shapes stay simpler and blockier at this size. |
+| Detailed, rounded shapes. Uses Antigravity's quota, with one image per direction (left can mirror right). This preview is scaled, so its pixels follow no exact grid or palette; for true pixel art, a script reads the same sheet at its own grid, as in the [example kit](examples/kit/README.md). | True pixel art, 16x24 here, with exact palette colours. Free, and a colour or a pose is a one-line edit. Shapes stay simpler and blockier at this size. |
 | [How it was made](examples/sailor/README.md) | [How it was made](examples/courier/README.md) |
 
 ### Illustrated characters
@@ -160,7 +160,7 @@ without a step from you.
 | Process | Makes | Uses Antigravity | Cost |
 |---|---|---|---|
 | `code-drawn` | sprites, icons, UI, effects, backgrounds, drawn by a Pillow script | no | free |
-| `agy-sprite` | generated sprites and animation sheets | yes | your Antigravity quota |
+| `agy-sprite` | generated sprites and animation sheets, pixel art included | yes | your Antigravity quota |
 | `agy-tiles` | seamless ground tile textures, cut from one generated image of materials (not pixel art, not transition tiles) | yes | your Antigravity quota |
 | `transition-tiles` | the 16 transition tiles between two ground tiles you already have, built by script | no | free |
 | `rig` | the animation strip of one drawn character, posed from rigid parts, for a character seen from one side | no | free |
@@ -168,10 +168,10 @@ without a step from you.
 For example, with **no external tool**, `code-drawn`, `rig` and `transition-tiles` remain, and only
 `code-drawn` draws an asset from nothing.
 
-**Pixel art** is a style of `code-drawn` only: a script draws it on your pixel grid, with your
-palette colours. Antigravity can imitate the look, off any exact grid: true pixel sprites from
-Antigravity and pixel post-processing (downscaling or palette reduction of generated images) are
-out of scope.
+**Pixel art** characters and buildings can be made in two ways, both on your pixel grid and with
+your palette colours. `agy-sprite` gives a richer look: it uses your Antigravity quota, and a script
+reads the committed image, each drawn block becoming exactly one pixel, never scaled or blurred.
+`code-drawn` is exact and free, and replays the asset from a script.
 
 ## What each process needs
 
@@ -180,7 +180,7 @@ out of scope.
 | `code-drawn` | yes | yes | |
 | `rig` | yes | yes | a drawing of the character's parts. One way to animate, not the default: see [when to choose it](processes/rig/SKILL.md#rig-or-frame-by-frame) |
 | `transition-tiles` | yes | no | two seamless square ground tiles of one size |
-| `agy-sprite` | Python always; Pillow for an animation sheet, and for a still sprite of a project with a style contract | yes | Antigravity |
+| `agy-sprite` | Python always; Pillow for an animation sheet, for pixel art, and for a still sprite of a project with a style contract | yes | Antigravity |
 | `agy-tiles` | yes | yes | Antigravity |
 
 Without Antigravity, use `code-drawn`. To add it:

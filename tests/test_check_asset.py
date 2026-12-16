@@ -130,7 +130,7 @@ class TestCheckAsset(unittest.TestCase):
     def test_agy_jpeg_scaled_by_still_passes(self):
         source, asset = self.folder / "hero.agy.jpg", self.folder / "asset.png"
         arguments = self.arguments(sprite(), "character")  # writes the contract
-        self.contract["pixelArt"] = False  # agy makes no pixel art: scaling smooths the edges
+        self.contract["pixelArt"] = False  # still.py scales, which smooths the edges
         self.contract["kinds"]["character"]["heightUnits"] = 1  # 16 pixels, under the size
         (self.folder / "contract.json").write_text(json.dumps(self.contract), encoding="utf-8")
         command = [sys.executable, str(STILL), str(source), str(asset), arguments[0], "--kind", "character"]
