@@ -114,6 +114,13 @@ class TestPlugin(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertEqual(readme.count("](https://github.com/Magistairs/The-Game-Making-Agent)"), 1)
 
+    def test_readme_prose_says_antigravity(self):
+        # "agy" only where it is literal: code and link targets. Alt texts are prose.
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        prose = re.sub(r'```.*?```|`[^`\n]*`|\]\([^)]*\)|(?:src|href)="[^"]*"', "", readme, flags=re.DOTALL)
+        self.assertIn("Antigravity", prose)
+        self.assertNotRegex(prose, r"(?i)\bagy\b")
+
     def test_no_external_tool_selects_the_processes_without_backend(self):
         # The README example: the declarations alone must lead to this choice.
         declarations = [

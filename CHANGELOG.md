@@ -6,6 +6,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Examples and README
+- The README explains first what the plugin does beyond drawing an image, puts the examples in one section and the first use right after the install, and calls the image generator by its name, Antigravity (`agy` is its command-line tool). How each example was made and the commands that draw it again are now in a README in its folder
+
 ## v0.3.0 (2026-12-16)
 
 The plugin is still a work in progress: expect missing features and changes between releases.
