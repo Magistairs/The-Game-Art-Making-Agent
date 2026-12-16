@@ -43,9 +43,10 @@ RUNS = (
      ("art/grass.png", "art/grass.preview.png", "art/sand.png", "art/sand.preview.png")),
     # No reference images yet: only the exit code is checked.
     (TRANSITIONS, ("art/sand.png", "art/grass.png", "art", "--name", "sand-grass"), ()),
-    (DRAW, (str(RIG_WALK / "base.py"), str(RIG_WALK / "palette.json"), "art/rig-base.png"), ()),
-    (RIG, ("art/rig-base.png", str(RIG_WALK / "rig.json"), str(RIG_WALK / "poses.json"),
-           str(RIG_WALK / "palette.json"), "art/rig-walk.png"), ()),
+    # The example is copied into the project: rig.py refuses paths on two Windows drives.
+    (DRAW, ("rig-walk/base.py", "rig-walk/palette.json", "art/rig-base.png"), ()),
+    (RIG, ("art/rig-base.png", "rig-walk/rig.json", "rig-walk/poses.json",
+           "rig-walk/palette.json", "art/rig-walk.png"), ()),
 )
 
 
@@ -74,6 +75,7 @@ def main():
     with tempfile.TemporaryDirectory() as folder:
         copy = Path(folder) / "project"
         shutil.copytree(PROJECT, copy)
+        shutil.copytree(RIG_WALK, copy / "rig-walk")
         # Without the references, a script that writes nothing cannot pass.
         for _, _, outputs in RUNS:
             for output in outputs:

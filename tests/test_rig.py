@@ -1,4 +1,5 @@
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -137,15 +138,18 @@ class TestRig(unittest.TestCase):
                 self.assertFalse((self.folder / "out.png").exists())
 
     def test_example_walk_passes_the_frame_checks(self):
-        base, strip = self.folder / "base.png", self.folder / "walk.png"
+        # A copy: rig.py refuses inputs and output on two Windows drives.
+        example = self.folder / "example"
+        shutil.copytree(EXAMPLE, example)
+        base, strip = example / "base.png", example / "walk.png"
         for command in (
-            [DRAW, EXAMPLE / "base.py", EXAMPLE / "palette.json", base, "--palette-only"],
-            [RIG, base, EXAMPLE / "rig.json", EXAMPLE / "poses.json", EXAMPLE / "palette.json",
-             strip, "--preview", self.folder / "walk.gif", "--ground", "#88a868"],
+            [DRAW, example / "base.py", example / "palette.json", base, "--palette-only"],
+            [RIG, base, example / "rig.json", example / "poses.json", example / "palette.json",
+             strip, "--preview", example / "walk.gif", "--ground", "#88a868"],
         ):
             result = subprocess.run([sys.executable, *map(str, command)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        with Image.open(self.folder / "walk.gif") as gif:
+        with Image.open(example / "walk.gif") as gif:
             self.assertEqual(gif.n_frames, 6)
 
 

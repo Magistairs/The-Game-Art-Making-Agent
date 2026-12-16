@@ -283,7 +283,9 @@ under First use):
   part may list other drawings (`looks`) that a pose picks, drawn upright (the feet of a walk).
   A gap of 1 to 4 pixels takes the edge colour of the parent part of the nearest joint. It
   refuses an off-palette base drawing, a part that leaves the frame and a target out of reach
-  (exit 2), and writes nothing then or when a frame check fails (exit 1). The skill draws the
+  (exit 2), and writes nothing then or when a frame check fails (exit 1). It writes a `recipe`
+  in the data file (#357: the paths of the base drawing, rig, poses and palette, relative to it)
+  and refuses inputs and output on different Windows drives (exit 2). The skill draws the
   parts with a `code-drawn` script (distinct pieces such as boots or a belt get their own outline
   there when the style document asks, #324), reviews the strip with the motion sheet and checklist,
   then (#311) runs `check_asset.py` on the finished strip when the project has a contract and

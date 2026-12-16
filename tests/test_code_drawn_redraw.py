@@ -159,6 +159,13 @@ class TestRedraw(unittest.TestCase):
         self.assert_run(redraw(self.project), 0,
                         "unchanged art/dot.png", "0 changed, 1 unchanged, 0 failed, 0 skipped")
         self.assertEqual(json.loads(data.read_text(encoding="utf-8")), extended)
+        # A recipe left by rig.py goes when draw.py writes the strip again.
+        stale = dict(extended, recipe={"base": "b.png", "rig": "r.json", "poses": "p.json",
+                                       "palette": "palette.json"}, frames=3)
+        data.write_text(json.dumps(stale, indent=2) + "\n", encoding="utf-8", newline="\n")
+        self.assert_run(redraw(self.project), 0,
+                        "changed art/dot.png", "1 changed, 0 unchanged, 0 failed, 0 skipped")
+        self.assertEqual(json.loads(data.read_text(encoding="utf-8")), extended)
         # Outdated frame data alone makes the asset changed.
         data.write_text("{}", encoding="utf-8")
         self.assert_run(redraw(self.project, "--check"), 1,
