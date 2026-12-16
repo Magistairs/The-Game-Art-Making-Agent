@@ -29,16 +29,19 @@ the other way. The pose file:
 Rotation samples the nearest pixel. In each frame, an enclosed transparent region of 1 to 4
 pixels takes the edge colour of the parent part of the nearest joint, then the outline is added.
 The strip and its <out>.json are those of draw.py, and the same frame checks apply: nothing is
-written when one fails.
+written when one fails. The .json file also holds a "recipe": the paths of the base drawing, the
+rig, the poses and the palette, relative to that file, from which redraw.py builds the strip again.
 
 Exit codes:
   0  strip written
   1  a frame check failed (listed on stdout)
   2  usage error: bad arguments, unreadable or invalid file, off-palette base drawing, a part
-     that leaves the frame or a target out of reach
+     that leaves the frame or a target out of reach, an input on another Windows drive than
+     the output
 """
 import argparse
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -54,6 +57,7 @@ from check_asset import UsageError, style
 
 REACH_SLACK = 0.5  # pixels beyond its reach at which a target still counts as reached
 ROUNDING = 6  # decimals kept of a source position, so that every system picks the same pixel
+RECIPE_KEYS = ("base", "rig", "poses", "palette")  # the inputs of a strip, as in its "recipe"
 PART_FIELDS = ("name", "rect", "pivot", "at", "parent", "order")
 
 
@@ -319,10 +323,11 @@ def pose_frame(base, size, outline, parts, pose):
     return frame
 
 
-def render(base_path, rig_path, poses_path, palette_path):
-    """The frames and their duration in ms."""
+def render(base_path, rig_path, poses_path, palette_path, base=None):
+    """The frames and their duration in ms. `base` is the base drawing when it is not the file's
+    (redraw.py gives the one it has just drawn)."""
     palette = draw.load_palette(palette_path)
-    base = check_asset.read_asset(base_path).convert("RGBA")
+    base = (check_asset.read_asset(base_path) if base is None else base).convert("RGBA")
     off = draw.off_palette(base, palette)
     if off:
         rgb, (count, position) = next(iter(off.items()))
@@ -352,6 +357,13 @@ def main(argv=None):
     gif = arguments.preview is not None and arguments.preview.suffix.lower() == ".gif"
     if gif and arguments.ground is None:
         parser.error('--ground "#rrggbb" is required with a GIF preview')
+    try:  # relative to the data file, which is next to the strip
+        recipe = {key: Path(os.path.relpath(getattr(arguments, key), arguments.output.parent)).as_posix()
+                  for key in RECIPE_KEYS}
+    except ValueError:  # another drive on Windows
+        print("an input and the output are on different drives: no relative path for the recipe",
+              file=sys.stderr)
+        return 2
     try:
         frames, frame_ms = render(arguments.base, arguments.rig, arguments.poses, arguments.palette)
     except (UsageError, draw.DrawError) as error:
@@ -364,7 +376,7 @@ def main(argv=None):
     if not all(passed for _, passed, _ in checks):
         return 1
     draw.write_outputs(draw.paste_sheet(rows), rows, frame_ms, {}, arguments.output,
-                       arguments.preview, arguments.scale, gif, arguments.ground)
+                       arguments.preview, arguments.scale, gif, arguments.ground, recipe=recipe)
     return 0
 
 

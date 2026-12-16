@@ -1,9 +1,13 @@
+import contextlib
+import io
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from PIL import Image
 
@@ -115,7 +119,9 @@ class TestRig(unittest.TestCase):
                          | {(x, y) for x in (2, 9) for y in range(6, 9)})
         data = json.loads((self.folder / "out.json").read_text(encoding="utf-8"))
         self.assertEqual(data, {"image": "out.png", "frames": 2, "frameWidth": 16,
-                                "frameHeight": 16, "frameMs": 100})
+                                "frameHeight": 16, "frameMs": 100,
+                                "recipe": {"base": "base.png", "rig": "rig.json",
+                                           "poses": "poses.json", "palette": "palette.json"}})
         first = [(self.folder / name).read_bytes() for name in ("out.png", "out.json")]
         self.rig(boxes, parts, [{}, {}], outline=outline)
         self.assertEqual([(self.folder / name).read_bytes() for name in ("out.png", "out.json")], first)
@@ -134,16 +140,32 @@ class TestRig(unittest.TestCase):
                 self.assertIn(message, result.stderr)
                 self.assertFalse((self.folder / "out.png").exists())
 
+    def test_inputs_and_output_on_different_drives_are_refused(self):
+        # Only Windows raises ValueError from relpath, so it is simulated.
+        sys.path.insert(0, str(RIG.parent))
+        self.addCleanup(sys.path.remove, str(RIG.parent))
+        import rig
+        paths = [str(self.folder / name) for name in ("base.png", "rig.json", "poses.json",
+                                                      "palette.json", "out.png")]
+        with mock.patch("os.path.relpath", side_effect=ValueError), \
+                contextlib.redirect_stderr(io.StringIO()) as error:
+            self.assertEqual(rig.main(paths), 2)
+        self.assertIn("different drives", error.getvalue())
+        self.assertFalse((self.folder / "out.png").exists())
+
     def test_example_walk_passes_the_frame_checks(self):
-        base, strip = self.folder / "base.png", self.folder / "walk.png"
+        # A copy: rig.py refuses inputs and output on two Windows drives.
+        example = self.folder / "example"
+        shutil.copytree(EXAMPLE, example)
+        base, strip = example / "base.png", example / "walk.png"
         for command in (
-            [DRAW, EXAMPLE / "base.py", EXAMPLE / "palette.json", base, "--palette-only"],
-            [RIG, base, EXAMPLE / "rig.json", EXAMPLE / "poses.json", EXAMPLE / "palette.json",
-             strip, "--preview", self.folder / "walk.gif", "--ground", "#88a868"],
+            [DRAW, example / "base.py", example / "palette.json", base, "--palette-only"],
+            [RIG, base, example / "rig.json", example / "poses.json", example / "palette.json",
+             strip, "--preview", example / "walk.gif", "--ground", "#88a868"],
         ):
             result = subprocess.run([sys.executable, *map(str, command)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        with Image.open(self.folder / "walk.gif") as gif:
+        with Image.open(example / "walk.gif") as gif:
             self.assertEqual(gif.n_frames, 6)
 
 

@@ -289,10 +289,11 @@ def paste_sheet(rows):
     return sheet
 
 
-def frame_data(output_path, rows, frame_ms, limits):
+def frame_data(output_path, rows, frame_ms, limits, recipe=None):
     """The text of the .json file written next to a strip or a sheet of variants.
 
-    The other keys of an existing strip data file, such as asset_data.py's, are kept.
+    The other keys of an existing strip data file, such as asset_data.py's, are kept, but not
+    its "recipe": only rig.py gives one, so a strip drawn here never keeps a rig's.
     """
     try:
         old = json.loads(output_path.with_suffix(".json").read_text(encoding="utf-8"))
@@ -305,6 +306,10 @@ def frame_data(output_path, rows, frame_ms, limits):
     for key in ("rows", *LIMIT_KEYS.values()):  # the script may have lost what set them
         data.pop(key, None)
     data.update(limits)
+    if recipe is None:
+        data.pop("recipe", None)
+    else:
+        data["recipe"] = recipe  # in place when there was one, so the key order stays
     if rows[0][0] is not None:
         data["rows"] = [{"variant": variant, "y": row * frames[0].height}
                         for row, (variant, _) in enumerate(rows)]
@@ -368,7 +373,7 @@ def main(script, palette, output, preview=None, scale=8, palette_only=False, gro
 
 
 def write_outputs(image, rows, frame_ms, limits, output_path, preview, scale, gif, ground,
-                  kept=None, checked=""):
+                  kept=None, checked="", recipe=None):
     """Writes the sheet, its .json file (when frame_ms is set) and the preview, then says so."""
     count = len(rows[0][1])
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -376,7 +381,7 @@ def write_outputs(image, rows, frame_ms, limits, output_path, preview, scale, gi
     if frame_ms is not None:
         # "\n" on every system, so that the same script gives the same bytes.
         output_path.with_suffix(".json").write_text(
-            frame_data(output_path, rows, frame_ms, limits), encoding="utf-8", newline="\n")
+            frame_data(output_path, rows, frame_ms, limits, recipe), encoding="utf-8", newline="\n")
     if preview:
         preview_path = Path(preview)
         preview_path.parent.mkdir(parents=True, exist_ok=True)

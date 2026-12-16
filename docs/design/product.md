@@ -169,7 +169,13 @@ under First use):
   transition set whose JSON file holds a `recipe` (#315, see `transition-tiles`) from its two
   tiles as they are after the run, without the preview map, and reports it like a drawing; a set
   without a recipe is `skipped`, and one with a missing or unusable tile is `failed`. `--check`
-  writes nothing and exits 1 when a drawing or a set would change. After the batch, the skill
+  writes nothing and exits 1 when a drawing or a set would change. Then it builds again each rigged
+  strip whose data file holds the `recipe` that `rig.py` writes (#357: the paths of the base
+  drawing, rig, poses and palette, relative to that file), from the base drawing as it is after
+  the run, and reports it like a drawing; a missing or unusable input, an unusable recipe or a
+  failed frame check is `failed` and leaves its files, `--check` exits 1 when a strip would
+  change, and the keys `asset_data.py` added are kept. `draw.py` writing a strip drops an old
+  `recipe`. A strip made before has no recipe and is not listed: run `rig.py` once more. After the batch, the skill
   runs `kit_check.py` when the project has a kit list (#328). When the project has a style contract, the skill runs `check_asset.py`
   on the asset after the last fix round, with the kind of its kit plan entry (asked, or the
   check skipped and reported when no user can answer), and commits only once it exits 0;
@@ -277,7 +283,9 @@ under First use):
   part may list other drawings (`looks`) that a pose picks, drawn upright (the feet of a walk).
   A gap of 1 to 4 pixels takes the edge colour of the parent part of the nearest joint. It
   refuses an off-palette base drawing, a part that leaves the frame and a target out of reach
-  (exit 2), and writes nothing then or when a frame check fails (exit 1). The skill draws the
+  (exit 2), and writes nothing then or when a frame check fails (exit 1). It writes a `recipe`
+  in the data file (#357: the paths of the base drawing, rig, poses and palette, relative to it)
+  and refuses inputs and output on different Windows drives (exit 2). The skill draws the
   parts with a `code-drawn` script (distinct pieces such as boots or a belt get their own outline
   there when the style document asks, #324), reviews the strip with the motion sheet and checklist,
   then (#311) runs `check_asset.py` on the finished strip when the project has a contract and

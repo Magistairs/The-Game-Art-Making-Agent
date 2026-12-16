@@ -14,6 +14,11 @@ A script that defines draw() without that line is listed as skipped and is never
 After the drawings, each transition set (a <name>-transitions.json with a "recipe", made by
 transitions.py) is built again from its two ground tiles, as they are after this run, and
 reports like a drawing. It writes no preview map. A set without a recipe is listed as skipped.
+Then each rigged strip (a <name>.json with "frames" and a "recipe", made by rig.py) is built
+again from its base drawing, rig, poses and palette, the base drawing as it is after this run,
+and reports like a drawing; its other keys are kept. A frame check that fails makes it failed
+and leaves its files. It writes no preview. A strip made without a recipe is not listed:
+make it again with rig.py.
 """
 import argparse
 import ast
@@ -31,6 +36,8 @@ import draw
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "transition-tiles" / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "agy-tiles" / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "rig" / "scripts"))
+import rig
 import transitions
 from tiles import plain_name, square_tile
 
@@ -172,6 +179,31 @@ def rebuild(path, data, check, drawn):
     return "changed" if changed else "unchanged"
 
 
+def rebuild_strip(path, data, check, drawn):
+    """Builds a rigged strip again from its recipe: changed or unchanged. Only the plugin's own
+    rig code runs, on the paths of the recipe. Nothing is written when a step fails."""
+    recipe = data["recipe"]
+    if not (isinstance(recipe, dict) and all(isinstance(recipe.get(key), str) and recipe[key]
+                                             for key in rig.RECIPE_KEYS)):
+        raise ValueError("unusable recipe, make the strip again with rig.py")
+    name = data["image"]
+    if not (isinstance(name, str) and plain_name(name) and name.endswith(".png")):
+        raise ValueError("unusable image name {!r}".format(name))
+    paths = {key: path.parent / recipe[key] for key in rig.RECIPE_KEYS}
+    base = drawn.get(paths["base"].resolve())  # the base drawing as this run draws it
+    frames, frame_ms = rig.render(paths["base"], paths["rig"], paths["poses"], paths["palette"], base)
+    rows = [(None, frames)]
+    checks = draw.check_rows(rows, False, {})
+    if not all(passed for _, passed, _ in checks):
+        raise draw.DrawError("frame check failed, " + "; ".join(
+            "{}: {}".format(check_name, detail) for check_name, passed, detail in checks if not passed))
+    strip = path.parent / name
+    text = draw.frame_data(strip, rows, frame_ms, {}, recipe)
+    changed = update(draw.paste_sheet(rows), strip, check)
+    changed |= update_text(text, path, check)
+    return "changed" if changed else "unchanged"
+
+
 def main(project, check=False):
     count = dict.fromkeys(("changed", "unchanged", "failed", "skipped"), 0)
     drawn = {}
@@ -198,10 +230,15 @@ def main(project, check=False):
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue  # not JSON, so not a set
-        if not (isinstance(data, dict) and "cornerBits" in data and "image" in data):
-            continue  # not a transition set
+        if not (isinstance(data, dict) and "image" in data):
+            continue
+        strip = "frames" in data and "recipe" in data
+        if not (strip or "cornerBits" in data):
+            continue  # neither a transition set nor a rigged strip
         try:
-            if "recipe" not in data:
+            if strip:
+                status, text = rebuild_strip(path, data, check, drawn), name
+            elif "recipe" not in data:
                 status = "skipped"
                 text = ("{}: no recipe, build the set again with transitions.py to add one "
                         "(see the transition-tiles skill)".format(name))

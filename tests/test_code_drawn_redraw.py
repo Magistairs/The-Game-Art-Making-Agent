@@ -159,6 +159,13 @@ class TestRedraw(unittest.TestCase):
         self.assert_run(redraw(self.project), 0,
                         "unchanged art/dot.png", "0 changed, 1 unchanged, 0 failed, 0 skipped")
         self.assertEqual(json.loads(data.read_text(encoding="utf-8")), extended)
+        # A recipe left by rig.py goes when draw.py writes the strip again.
+        stale = dict(extended, recipe={"base": "b.png", "rig": "r.json", "poses": "p.json",
+                                       "palette": "palette.json"}, frames=3)
+        data.write_text(json.dumps(stale, indent=2) + "\n", encoding="utf-8", newline="\n")
+        self.assert_run(redraw(self.project), 0,
+                        "changed art/dot.png", "1 changed, 0 unchanged, 0 failed, 0 skipped")
+        self.assertEqual(json.loads(data.read_text(encoding="utf-8")), extended)
         # Outdated frame data alone makes the asset changed.
         data.write_text("{}", encoding="utf-8")
         self.assert_run(redraw(self.project, "--check"), 1,
@@ -237,6 +244,45 @@ class TestRedraw(unittest.TestCase):
         self.assertIn("1 unchanged, 1 failed, 1 skipped", result.stdout)
         self.assertEqual((self.art / "shore-transitions.png").read_bytes(), sheet)
 
+    def test_rigged_strip_is_rebuilt_from_its_new_base_drawing(self):
+        root = self.project / "root"
+        walk = root / "rig-walk"
+        shutil.copytree(ROOT / "examples" / "rig-walk", walk, ignore=shutil.ignore_patterns("__pycache__"))
+        data = walk / "walk.json"
+        extended = dict(json.loads(data.read_text(encoding="utf-8")), footprint={"columns": 1})
+        data.write_text(json.dumps(extended, indent=2) + "\n", encoding="utf-8", newline="\n")
+        tunic = (0x4a, 0x90, 0xb8, 255)
+        # An up-to-date strip with asset_data.py's keys after its recipe is unchanged.
+        self.assert_run(redraw(root, "--check"), 0, "unchanged rig-walk/base.png",
+                        "unchanged rig-walk/walk.json", "0 changed, 2 unchanged, 0 failed, 0 skipped")
+        before ={name: (walk / name).read_bytes() for name in ("base.png", "walk.png", "walk.json")}
+        palette = (walk / "palette.json").read_text(encoding="utf-8")
+        (walk / "palette.json").write_text(palette.replace("#4a90b8", "#b84a4a"), encoding="utf-8")
+        counts = "{} changed, {} unchanged, 0 failed, 0 skipped"
+        # --check sees the strip go stale from the base drawing it would redraw, and writes nothing.
+        stale = ("changed rig-walk/base.png", "changed rig-walk/walk.json", counts.format(2, 0))
+        self.assert_run(redraw(root, "--check"), 1, *stale)
+        self.assertEqual({name: (walk / name).read_bytes() for name in before}, before)
+        self.assert_run(redraw(root), 0, *stale)
+        with Image.open(walk / "walk.png") as strip:
+            colours = {colour for _, colour in strip.convert("RGBA").getcolors()}
+        self.assertIn((0xb8, 0x4a, 0x4a, 255), colours)
+        self.assertNotIn(tunic, colours)
+        rebuilt = json.loads(data.read_text(encoding="utf-8"))
+        self.assertEqual(rebuilt["footprint"], {"columns": 1})  # asset_data.py's keys are kept
+        self.assertEqual(rebuilt["recipe"]["base"], "base.png")
+        self.assert_run(redraw(root, "--check"), 0, "unchanged rig-walk/base.png",
+                        "unchanged rig-walk/walk.json", counts.format(0, 2))
+        # A missing input fails the strip alone, and leaves its files.
+        files = {name: (walk / name).read_bytes() for name in ("walk.png", "walk.json")}
+        (walk / "poses.json").unlink()
+        result = redraw(root)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("failed rig-walk/walk.json: UsageError: ", result.stdout)
+        self.assertIn("poses.json", result.stdout)
+        self.assertIn("1 unchanged, 1 failed", result.stdout)
+        self.assertEqual({name: (walk / name).read_bytes() for name in files}, files)
+
     def test_examples_match_their_scripts(self):
         examples = self.project / "examples"
         # The kit is drawn by test_kit.py.
@@ -263,10 +309,9 @@ class TestRedraw(unittest.TestCase):
                         "unchanged pixel-meadow/meadow.png",
                         "unchanged pixel-potion/pixel-potion.png",
                         "unchanged potion/potion.png",
-                        # rig-walk/base.py is drawn by render.json, which also poses it.
-                        "skipped rig-walk/base.py: no draw: line, add to its docstring: "
-                        "draw: palette=<path> output=<path> [preview=<path>] [scale=N] [palette-only]",
-                        "0 changed, 5 unchanged, 0 failed, 1 skipped")
+                        "unchanged rig-walk/base.png",
+                        "unchanged rig-walk/walk.json",
+                        "0 changed, 7 unchanged, 0 failed, 0 skipped")
         # The ground tile of the meadow passes the check of tiles.py.
         script = runpy.run_path(str(meadow / "meadow.py"))
         palette = json.loads((meadow / "palette.json").read_text(encoding="utf-8"))
