@@ -225,6 +225,7 @@ what you see and the change to the prompt you propose.
 | Failed check | Meaning | Change to propose |
 |---|---|---|
 | `frames` | another number of frames, frames touching, a detached part, or a background that is neither transparent nor flat magenta (nothing is written) | ask again for `{N}` frames, one row, wider gaps, flat `#ff00ff` |
+| `rows` | with `--rows`, something is drawn above or below the row, or a background as for `frames` (nothing is written) | ask again for one row and nothing else, flat `#ff00ff` |
 | `height` | a frame is drawn at another scale (spread above 8%) | insist on the same size and scale in every frame |
 | `colour` | a third of a frame (top, middle, bottom) no longer has the colours of frame 1 | name the part that changed and its colour, keep the reference image |
 | `feet` | frames 1 and 3 are not wider at the feet than 2 and 4: wrong order or no stride | restate the frame list, contacts with legs apart, passings with legs together |
@@ -256,6 +257,76 @@ runs failed).
 
 When every item holds, commit the sheet, its prompt, the pose guide if there is one and the
 `<asset folder>/<name>/` folder.
+
+### A walk in several directions
+
+A character seen from above or at three-quarter often walks down, up, left and right. Make one
+sheet per direction, each as described above, with what follows.
+
+**Before the first run of agy:**
+
+1. Take the directions from the user or the style document, never from a default. With no user to
+   answer, make only those that the ticket or plan names; if it names none, stop and report it.
+2. If both `left` and `right` are wanted, ask whether one may mirror the other. It saves one image,
+   but everything on one side of the body changes side: a bag or a weapon, a parting, and the
+   light when it comes from one side. With no user to answer, do not mirror, and say so in your
+   report. To mirror, draw `right` (the pose guide exists only for it) and mirror `left`.
+3. Tell the user how many images this needs: one per drawn direction (a mirrored one is free),
+   plus the still sprite if it is not made yet.
+
+**Files.** Each drawn direction has its own folder, so that all the strips share one `<name>`:
+`<asset folder>/<direction>/<name>.<png or jpg>`, with its `<name>.prompt.md` and, for `right`, its
+`<name>.guide.png` next to it. Use these paths in step 4.
+
+**Then, one direction at a time**, starting with the one the still sprite faces if it is wanted:
+
+1. Write the prompt. The first sheet has the still sprite as its reference image. Every later one
+   has the still sprite and the first accepted sheet. Replace the line `Exactly the character of
+   the reference image, ...` with these, keeping only the `View` line of this direction:
+
+   ```text
+   Exactly the character of the reference images: same height, proportions, clothes and colours.
+   Only the side we see changes, and it is the same in every frame. The camera angle stays the one
+   of the style rules.
+   View: from the side, walking to the {right or left} of the image.
+   View: from the front, walking toward the camera. The face and the front of the clothes are
+   visible. The character's right side is on the LEFT of the image: {what is worn or carried on one
+   side, and the side of the image it is on}. The legs do not spread sideways: on a contact, the
+   foot that steps forward is nearer the camera, so slightly lower and larger, and the other one
+   slightly higher and smaller. On a passing, the legs are together and one foot is lifted.
+   View: from behind, walking away from the camera. The face is not visible: draw the back of the
+   head and of the clothes. The character's right side is on the RIGHT of the image: {what is worn
+   or carried on one side, and the side of the image it is on}. The legs do not spread sideways: on
+   a contact, the foot that steps forward is farther from the camera, so slightly higher and
+   smaller, and the other one slightly lower and larger. On a passing, the legs are together and
+   one foot is lifted.
+   ```
+
+   For a front or back view, also write `the lowest foot of each frame on the same baseline` in
+   place of `feet on the same baseline`.
+2. Run agy (step 4), then the script, with `--height <pixels>` in place of `--contract` and `--kind`
+   as above when there is no contract (`python` on Windows):
+
+   ```
+   python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/sheet.py" <asset folder>/<direction>/<name>.<png or jpg> <asset folder>/<name> --frames 4 --contract <contract.json> --kind <kind> --ground "#rrggbb" --walk --rows <direction>
+   ```
+
+   For `right`, add `--mirror left=right` only if the user accepted the mirror: it also writes the
+   left walk. The files are named `<asset folder>/<name>/<name>-<direction>-strip.png` and so on.
+   `--walk` checks the feet of `left` and `right` only, and prints `skipped` for the others.
+3. Review the motion and check each new strip as above, the mirrored one included.
+4. Compare the directions: open the `<asset folder>/<name>/<name>-<direction>-x1.png` of every
+   direction made so far. No script does it, as each sheet has its own scale. The character must
+   have the same height, the same head and body proportions, and the same clothes and colours. A
+   difference in height or look is a failed check. A side walk smaller than the others often means
+   that its stride is wider than the kind: report the kind as too narrow.
+5. Only when all this passes, commit the direction (its folder and its files in
+   `<asset folder>/<name>/`), then go on to the next one. On a failed check, stop as above: the
+   directions already accepted stay, and a bad one is redone alone. Report the directions that are
+   still missing.
+
+With a contract, all the strips have one frame size, the kind's. Without one, each strip keeps the
+scale of its own sheet: say so, and that the game must read the size in each `-strip.json`.
 
 ## Redo an asset in the same style
 
