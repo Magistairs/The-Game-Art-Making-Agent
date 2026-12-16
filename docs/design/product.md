@@ -16,8 +16,8 @@ Exit criteria:
 - [ ] Every asset of that kit passes `check_asset.py` and the kit passes `kit_check.py`, with the commands in `examples/kit/README.md`; `./tools/test.ps1` shows `kit_check.py` failing on a building drawn at half scale.
 - [ ] `examples/kit/scene.png` is built by `scene.py` from a committed scene file, a GIF shows the walk, and the human accepts both by eye (verdict quoted in the PR of #161).
 - [ ] A unit test re-draws the example's scripts and gets the same pixels as the committed PNG files.
-- [ ] In the plugin's test project, a run of `setup` writes a style contract that `contract.py` accepts and a kit plan whose every entry names a kind of that contract (yes/no).
-- [ ] `./tools/test.ps1` passes on `main`, in GitHub Actions on Linux and Windows, and `tools/lint_declarations.py` accepts every declaration.
+- [ ] In the game Sunquest, a run of `setup` writes a style contract that `contract.py` accepts and a kit plan whose every entry names a kind of that contract, both committed there (yes/no, #304).
+- [ ] `./tools/test.ps1` passes on `develop`, in GitHub Actions on Linux and Windows, and `tools/lint_declarations.py` accepts every declaration.
 
 ## Design status
 

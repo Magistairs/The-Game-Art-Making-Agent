@@ -99,3 +99,9 @@
 - **Why:** users install the plugin from `main`, so a new install received unreleased work under the last version number, and the README described features that version did not have.
 - **Replaces:** merging every change directly into `main`.
 - **Refused:** nothing
+
+## 2026-12-16 The M3 setup proof is a run in Sunquest
+- **Decision:** the M3 exit criterion about `setup` is proven by one run of `/tgma-art:setup` by the human in the game Sunquest, not in this repository's test project. The style contract and the kit plan it writes are committed in Sunquest, through that game's own issue and PR, and #304 links them.
+- **Why:** the human does not want to set up another project for a proof. Sunquest already uses the plugin, so the contract and the plan will serve a real game, and the run shows whether the questions are clear to a real user.
+- **Replaces:** the M3 exit criterion "In the plugin's test project, a run of `setup` writes a style contract..." (product.md) and the choice of 2026-12-15 on #304 (a run in `tests/functional/project/`). The entry of 2026-12-12 on the first users still holds: the functional tests stay in this repository, and Sunquest joins Breakthru and Greenwood as a user.
+- **Refused:** a run in the test project; a new project made for the proof.
