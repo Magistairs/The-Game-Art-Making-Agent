@@ -3,7 +3,7 @@
   "documentLanguage": "en",
   "projectType": "tool",
   "phase": "production",
-  "baseBranch": "main",
+  "baseBranch": "develop",
   "distribution": [
     "claude-plugin"
   ],
@@ -25,7 +25,7 @@
     ".claude-plugin/**"
   ],
   "claudePlan": "max5",
-  "parallelism": 2,
+  "parallelism": 1,
   "maintenanceLanes": 1,
   "window": null,
   "pauseWhenUserActiveMinutes": 0,

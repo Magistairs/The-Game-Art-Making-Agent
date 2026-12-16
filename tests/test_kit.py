@@ -43,7 +43,7 @@ class TestKit(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.kit = Path(folder.name) / "examples" / "kit"
         shutil.copytree(KIT, self.kit, ignore=shutil.ignore_patterns("__pycache__"))
-        # sailor.py reads the agy sheets of examples/sailor/, and agy.py uses sheet.py.
+        # sailor.py reads the agy sheets of examples/sailor/, and agy.py uses pixel_grid.py.
         shutil.copytree(KIT.parent / "sailor", self.kit.parent / "sailor")
         scripts = Path("processes") / "agy-sprite" / "scripts"
         shutil.copytree(ROOT / scripts, Path(folder.name) / scripts,
