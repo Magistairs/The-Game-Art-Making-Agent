@@ -53,6 +53,9 @@ bullet, never another one: parallel PRs then change different lines and do not c
   frame of a sheet that touches the top edge; gives one error line for a missing
   file, an unknown kind or a sheet whose data does not match; measures an animation sheet row
   by row and names the row that fails.
+- Example kit (`examples/kit/`, `tests/test_kit.py`): the commands of its `render.json` give the
+  committed pixels (PNG and GIF) and data files; `contract.py`, `kit_check.py` and `tiles.py
+  check` pass, and `kit_check.py` fails the shop at half scale.
 - `check_frames.py` (`setup`): reports each defect of a strip drawn in the test with its frame
   and position, passes a clean one, follows the limits of the data file and `--island-size`,
   and gives JSON or a usage error.
@@ -69,7 +72,7 @@ bullet, never another one: parallel PRs then change different lines and do not c
   sheet of variants, byte-identical on re-run; refuses a strip image whose size differs from
   the one its data gives, as `check_frames.py` does; `--track` draws the path on the onion skin.
 - `tools/icon.py`: the plugin icon matches what it draws.
-- `tools/render-examples.ps1`: on a copy of `examples/`, writes the outputs of each folder's
+- `tools/render-examples.ps1`: on a copy of `examples/` without `kit/` (covered above), writes the outputs of each folder's
   `render.json`, a folder it does not know included, exits non-zero when a command fails, and refuses
   an agy process before running anything.
 - Plugin manifests: both name the author, the marketplace has a description, and no
@@ -142,17 +145,17 @@ test or CI job calls agy.
 
 ## Image outputs in unit tests
 
-No unit test compares against a committed PNG (exceptions below). A test renders its
+No unit test compares against a committed PNG (three exceptions below). A test renders its
 fixture into a temporary folder and compares the SHA-256 of the raw pixels (`image.tobytes()`,
 plus size and mode) with a hash kept as text in the repository. A missing reference fails the
 test: a test never skips. Every script takes an explicit seed when it uses randomness.
 
 The exceptions are `tests/test_icon.py` (the plugin icon, `.claude-plugin/icon.png`, is the
 file under test, so its pixels are compared with what `tools/icon.py` draws),
-`tests/test_kit.py` (the images of `examples/kit/`, against its `render.json` commands) and
 `redraw.py --check` on `examples/`, which fails when an example no longer matches its script
-(pixels, not bytes); the same test compares the PNG files of `examples/pixel-meadow/`
-with what `meadow.py` draws.
+(pixels, not bytes; the same test compares the three PNG files of `examples/pixel-meadow/`
+with what `meadow.py` draws), and `tests/test_kit.py`, which compares every drawn image of
+`examples/kit/`, the scene and the GIFs included, with a new render.
 
 The functional run is not a unit test: it compares pixels with the images committed in
 `tests/functional/project/`. `transition-tiles` and `rig` (the `examples/rig-walk/` walk) have
