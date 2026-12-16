@@ -1,6 +1,8 @@
 # The Game Making Agent: Art — product design
 
-Current milestone: M3 — **A coherent top-down pixel-art kit, checked by script and shown as one scene** (#163)
+Current milestone: to be proposed for phase production
+
+Last milestone: M3 — **A coherent top-down pixel-art kit, checked by script and shown as one scene** (#163), accepted by the human on 2026-12-16
 
 Goal: the characters, buildings and ground of one top-down pixel-art project are checked by
 script against its style contract and shown together in one scene at their real scale. The
@@ -12,12 +14,12 @@ example kit (#161) is the exit proof.
 
 Exit criteria:
 
-- [ ] `examples/kit/` holds a top-down pixel-art project made only with the plugin: style document, palette, a style contract that `contract.py` accepts, one character walking in at least three directions and two different buildings, made from agy images committed with their prompts, and the drawing scripts of two ground tiles with their transition set (#161).
-- [ ] Every asset of that kit passes `check_asset.py` and the kit passes `kit_check.py`, with the commands in `examples/kit/README.md`; `./tools/test.ps1` shows `kit_check.py` failing on a building drawn at half scale.
-- [ ] `examples/kit/scene.png` is built by `scene.py` from a committed scene file, a GIF shows the walk, and the human accepts both by eye (verdict quoted in the PR of #161).
-- [ ] A unit test re-draws the example's scripts and gets the same pixels as the committed PNG files.
-- [ ] In the game Sunquest, a run of `setup` writes a style contract that `contract.py` accepts and a kit plan whose every entry names a kind of that contract, both committed there (yes/no, #304).
-- [ ] `./tools/test.ps1` passes on `develop`, in GitHub Actions on Linux and Windows, and `tools/lint_declarations.py` accepts every declaration.
+- [x] `examples/kit/` holds a top-down pixel-art project made only with the plugin: style document, palette, a style contract that `contract.py` accepts, one character walking in at least three directions and two different buildings, made from agy images committed with their prompts, and the drawing scripts of two ground tiles with their transition set (#161).
+- [x] Every asset of that kit passes `check_asset.py` and the kit passes `kit_check.py`, with the commands in `examples/kit/README.md`; `./tools/test.ps1` shows `kit_check.py` failing on a building drawn at half scale.
+- [x] `examples/kit/scene.png` is built by `scene.py` from a committed scene file, a GIF shows the walk, and the human accepts both by eye (verdict quoted in the PR of #161).
+- [x] A unit test re-draws the example's scripts and gets the same pixels as the committed PNG files.
+- [x] In the game Sunquest, a run of `setup` writes a style contract that `contract.py` accepts and a kit plan whose every entry names a kind of that contract, both committed there (yes/no, #304).
+- [x] `./tools/test.ps1` passes on `develop`, in GitHub Actions on Linux and Windows, and `tools/lint_declarations.py` accepts every declaration.
 
 ## Design status
 
@@ -484,7 +486,7 @@ All verified on `main` on 2026-12-13 (#74).
 - [x] Given the constraint "no external tool" (`backend: none`), reading only the two declarations selects the code-drawn process (yes/no, written in the README example).
 
 Later milestones: M2 — **First use (setup to first asset) and free checks of agy sprite
-sheets** (#109), closed on 2026-12-13 after its milestone gate; M3 is the current milestone
+sheets** (#109), closed on 2026-12-13 after its milestone gate; M3 was accepted on 2026-12-16
 (top of this file).
 
 ## Test strategy
