@@ -28,8 +28,9 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   inputs and output on different Windows drives are refused.
 - Code-drawn fixtures: coin and shaded character are re-drawn and compared to their
   reference pixel hashes.
-- Pixel art section of the `code-drawn` skill: stays under 120 lines and its Python examples
-  run; `examples/pixel-meadow/` matches its script (its committed PNG files are compared with
+- Pixel art section of the `code-drawn` skill: stays under 160 lines and its Python examples
+  run; its round shading keeps the light on the same side once the shape is mirrored, and gives the
+  shades of `examples/courier/`; `examples/pixel-meadow/` matches its script (its committed PNG files are compared with
   what the script draws) and its ground tile passes `tiles.py check`.
 - `draw.py`: `--preview` enlarges every pixel and leaves the PNG unchanged; `--version`
   names Python and Pillow; output folders are created; a bad palette, a missing colour, a
