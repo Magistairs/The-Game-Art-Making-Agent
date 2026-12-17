@@ -20,7 +20,9 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
 
 - Declarations: lint; the `setup` skill and declaration are found; the declarations alone,
   skipping those with an empty `assetKinds`, select `code-drawn`, `rig` and `transition-tiles`
-  for "no external tool".
+  for "no external tool"; for a pixel-art sprite (`sprites` in `assetKinds`, the entry
+  `pixel art` in `styles`) they select `agy-sprite` and `code-drawn`, and with `backend: none`
+  only `code-drawn`.
 - `rig.py`: a part rotates around its pivot; a two-bone limb reaches its target and an
   unreachable one stops the run; parts are drawn in their order; a look is drawn upright; a joint gap takes the parent's
   edge colour, the outline is added and the strip and data file are byte-identical on re-run; a
