@@ -7,12 +7,13 @@
 A Claude Code plugin to make 2D game assets that work together in play: coherent kits of
 characters, buildings and ground tiles, still or animated, pixel art first.
 
-<a href="examples/kit/README.md"><img src="examples/kit/scene.png" alt="A pixel-art scene: a cottage with an orange roof and a fishing shop with a blue roof on grass, a sand path between them, a sailor in a straw hat and a shopkeeper on the path"></a>
+<a href="examples/sunquest/README.md"><img src="examples/sunquest/walk.gif" alt="An animated pixel-art sailor with a white and blue cap and a shoulder bag, walking in four directions: toward the viewer, left, right and away"></a>
 
-The example kit, as one scene ([commands and files](examples/kit/README.md)). Characters,
-buildings and grounds come from Antigravity images, converted to the kit's pixel grid and palette
-by a script of the example; scripts lay Antigravity's grass tufts and sand ripples out as seamless
-tiles and build the shore between them. A script checks everything against one style contract.
+<a href="examples/sunquest/README.md"><img src="examples/sunquest/characters.gif" alt="Seven animated pixel-art characters, breathing: the sailor, an old woman with a rope, an old man with a lantern, a woman in an apron, a gardener with a potted plant, a child with a toy boat and a craftsman"></a>
+
+Characters of Sunquest, a game in development. Antigravity drew them, then the game's own scripts
+finished them: cutting, size, outline and breathing. They show the level of finish to aim for; no
+single command of the plugin makes them ([how they were made](examples/sunquest/README.md)).
 
 ## What it does beyond drawing an image
 
@@ -48,6 +49,23 @@ palette, and that the game can load. The plugin does the work around the drawing
 
 ## Examples
 
+### A boat from a real game
+
+<a href="examples/sunquest/README.md"><img src="examples/sunquest/boat.png" alt="A pixel-art wooden sailing boat with a patched cream sail, the sailor standing on its deck" width="640"></a>
+
+Also from Sunquest, like the characters at the top of this page. Antigravity drew the hull, the mast
+and the sail as separate pieces; the game's own scripts cut and assembled them
+([how it was made](examples/sunquest/README.md)).
+
+### A kit made with the plugin
+
+<a href="examples/kit/README.md"><img src="examples/kit/scene.png" alt="A pixel-art scene: a cottage with an orange roof and a fishing shop with a blue roof on grass, a sand path between them, a sailor in a straw hat and a shopkeeper on the path"></a>
+
+The example kit, as one scene ([commands and files](examples/kit/README.md)). Characters,
+buildings and grounds come from Antigravity images, converted to the kit's pixel grid and palette
+by a script of the example; scripts lay Antigravity's grass tufts and sand ripples out as seamless
+tiles and build the shore between them. A script checks everything against one style contract.
+
 ### Two ways to animate a character
 
 The same need, a walk cycle, made by two processes of the plugin:
@@ -59,23 +77,14 @@ The same need, a walk cycle, made by two processes of the plugin:
 | Detailed, rounded shapes. Uses Antigravity's quota, with one image per direction (left can mirror right). This preview is scaled, so its pixels follow no exact grid or palette; for true pixel art, a script reads the same sheet at its own grid, as in the [example kit](examples/kit/README.md). | True pixel art, 16x24 here, with exact palette colours. Free, and a colour or a pose is a one-line edit. Shapes stay simpler and blockier at this size. |
 | [How it was made](examples/sailor/README.md) | [How it was made](examples/courier/README.md) |
 
-### Illustrated characters
+### Free art that a script can redraw
 
-The same mercenary, made with Antigravity for a game: a detailed version, then a chunkier one that
-served as the reference for its walk ([prompts and files](examples/agy/README.md)).
+Each one is a Python script and a palette file, with no generator, account or key. Run the script
+again to redraw it, for example after a palette change.
 
-| Detailed | Chunkier | Walk cycle, 4 frames |
+| [Potion icon](examples/potion/README.md) | [Explosion, 8 frames](examples/explosion/README.md) | [Potion, 16x16](examples/pixel-potion/README.md) |
 |---|---|---|
-| <img src="examples/agy/realistic.png" alt="A burly mercenary with a headband, tattoo and shoulder plate, holding a rifle with cyan lights" height="240"> | <img src="examples/agy/reference.png" alt="The same mercenary with a bigger head and hands, standing, side view" height="200"> | <img src="examples/agy/walk.gif" alt="An animated burly mercenary with a headband walking to the right, holding a rifle" height="200"> |
-
-### Drawn by code
-
-Each one is a Python script and a palette file, with no generator, account or key.
-
-| Character and ground, 32x32 | Explosion, 8 frames | Potion icon | Potion, 16x16 |
-|---|---|---|---|
-| <img src="examples/pixel-meadow/meadow-scene.png" alt="A pixel-art sailor with a straw hat and a red jacket standing on a meadow" width="320"> | <img src="examples/explosion/explosion.gif" alt="An animated explosion: flash, fireball, smoke and sparks" width="128"> | <img src="examples/potion/potion.png" alt="A red health potion in a round glass flask" width="96"> | <img src="examples/pixel-potion/pixel-potion-preview.png" alt="A red health potion in pixel art" width="64"> |
-| [files](examples/pixel-meadow/README.md) | [files](examples/explosion/README.md) | [files](examples/potion/README.md) | [files](examples/pixel-potion/README.md) |
+| <img src="examples/potion/potion.png" alt="A red health potion in a round glass flask" width="96"> | <img src="examples/explosion/explosion.gif" alt="An animated explosion: flash, fireball, smoke and sparks" width="96"> | <img src="examples/pixel-potion/pixel-potion-preview.png" alt="A red health potion in pixel art" width="64"> |
 
 A [walk made with a rig](examples/rig-walk/README.md) is also in the examples.
 
