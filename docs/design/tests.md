@@ -206,8 +206,8 @@ no reference there yet: only their exit code is checked.
 
 An image a doc shows (the README examples) is committed with its script and palette, or, for
 an agy example, with its prompt file (except `examples/sunquest/`, a temporary exception: a game's own scripts
-finished it and are still in that game's repository, until #397, #398 and #399 bring them into
-the plugin; its boat has no prompt): `tests/test_plugin.py` fails on a local link or image
+finished it and are still in that game's repository; #397, #398 and #399 brought the same steps
+into the plugin, but these images were not made again with them; its boat has no prompt): `tests/test_plugin.py` fails on a local link or image
 that does not exist, and on a `plugin install` line that does not match the manifests.
 Unattended runs rebuild the
 `examples/<name>/` assets declared in a `render.json` with `./tools/render-examples.ps1`: a new
