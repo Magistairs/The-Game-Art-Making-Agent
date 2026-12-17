@@ -83,6 +83,11 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
 - `motion_sheet.py` (`setup`): gives a sheet of the expected size for a known strip and for a
   sheet of variants, byte-identical on re-run; refuses a strip image whose size differs from
   the one its data gives, as `check_frames.py` does; `--track` draws the path on the onion skin.
+- `breathe.py` (`setup`): on a character drawn in the test, the head then the chest sink by the
+  depth and come back in the same order; everything below the chest and the frame size are those
+  of the still; no new colour or alpha, and `check_frames.py` passes; the same files on re-run; bad
+  rows or depth, an output over the still and an opaque image give one line, exit 2 and nothing
+  written.
 - `tools/icon.py`: the plugin icon matches what it draws.
 - `tools/render-examples.ps1`: on a copy of `examples/` without `kit/` (covered above), writes the outputs of each folder's
   `render.json`, a folder it does not know included, with the GIF frames of the committed previews;
@@ -125,6 +130,11 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   without touching any file.
   `sheet.py`, `tiles.py` and
   `contact_sheet.py` refuse an image of another format saved under a `.png` name.
+- `objects.py` (`agy-sprite`, no agy call): cuts a sheet drawn in the test, on magenta and on a
+  transparent background, into objects named in reading order, with their detached parts and without
+  the pixels of a neighbour; gives every object one ratio; refuses to scale for a pixel art contract,
+  and `pixel_grid.py` reads the drawn pixels again from the cut objects; writes nothing on a wrong
+  number of objects or one that touches the edge.
 - `pixel_grid.py` (`agy-sprite`, no agy call): turns each drawn block of an image drawn in the
   test, with even and uneven blocks, into one palette pixel; reads the sailor's committed sheet into
   the frames of the kit, byte-identical on re-run; refuses, with one line and nothing written, an
@@ -135,6 +145,12 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   colour of its entry; recolours the kit's committed sailor sheet with the same alpha and drawing,
   byte-identical on re-run; refuses, with one line and nothing written, an off-palette pixel, an
   entry in use missing from the new palette or with another alpha, and one old colour with two new ones.
+- `steady.py` (`agy-sprite`, no agy call): on a walk drawn in the test whose head and outline differ
+  between frames, puts the head of the first or of a chosen frame on each body, follows its bob,
+  changes nothing below the head, byte-identical on re-run; with `--outline`, leaves one outline of 1
+  pixel, at a waist between two wider parts included, and a strip that `check_frames.py` passes, and
+  refuses a colour that is not opaque; compares the head of an idle image at and over the limit;
+  refuses an empty frame with nothing written.
 - `pose.py`: one walking figure per cell on a shared baseline, in proportions that follow
   its height in heads, byte-identical on re-run; front and back views and side-view arms
   are drawn (front and back refuse other than 4 frames).
