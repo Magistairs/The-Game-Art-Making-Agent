@@ -19,6 +19,7 @@ The plugin is still a work in progress: expect missing features and changes betw
 ### Sprites from agy
 - `agy-sprite` makes pixel art: the skill covers the prompt, a guide image that gives agy the size of a pixel beside an accepted character, and the conversion by `pixel_grid.py` at one pixel size for the whole project, whose new `--columns` option leaves out that character. `setup` and `code-drawn` point to both ways to make pixel art
 - `recolour.py` (`agy-sprite`) recolours a pixel art sprite or strip made with agy after a palette change: same drawing, no agy call. It refuses an image with a colour that is not in the old palette, so it does not apply to smooth agy images.
+- `objects.py` (`agy-sprite`) cuts one image of several different objects (props, buildings, inhabitants) into one transparent PNG each, named in reading order, with no box to type. `--height` gives the height of one object and all the others follow at the same ratio. The skill says when to ask for such an image and how
 
 ## v0.3.0 (2026-12-16)
 
