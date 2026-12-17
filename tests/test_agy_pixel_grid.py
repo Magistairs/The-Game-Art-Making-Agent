@@ -125,7 +125,7 @@ class TestAgyPixelGrid(unittest.TestCase):
     def test_image_without_a_regular_grid_is_refused(self):
         wrong_size = drawing(SPRITE, [12] * 9, [12] * 8)
         for image, options in (
-            (EXAMPLES / "agy" / "walk-sheet.jpg", ("--block", "8-10", "--frames", "4")),
+            (EXAMPLES / "potion" / "potion.png", ("--block", "8-10")),
             (wrong_size, ("--block", "8-10")),
             (wrong_size, ("--grid", "10x10")),
         ):

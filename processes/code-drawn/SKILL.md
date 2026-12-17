@@ -393,5 +393,8 @@ or unusable input is `failed`.
   line, or the old base drawing is used. After a change of shape, do the motion review of the
   `rig` skill. A strip without a recipe is not listed: run `rig.py` on it once more.
 
+The batch does not touch sprites made with agy: recolour the pixel art ones with
+[agy-sprite](../agy-sprite/SKILL.md)'s `recolour.py`.
+
 Commit the batch command with the project (for instance in its README), as the place of a
 transition set's own command.
