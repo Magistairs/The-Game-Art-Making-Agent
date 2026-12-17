@@ -257,8 +257,7 @@ under First use):
   compared with the others at game size before agy runs again. The script opens a sheet only as PNG or JPEG (#236). For a side-view walk, `scripts/pose.py` first
   draws a free pose guide (one stick figure per frame, proportions in heads) that agy gets as
   a second reference, for layout and poses only; it does not reliably set which leg leads.
-  `pose.py` also draws front and back walk guides (`--view`, 4 frames, arms included) and
-  side-view arms (`--arms`); the skill's own rule still uses a guide only for a 4-frame
+  `pose.py` also draws arms (`--arms`); the skill's own rule uses a guide only for a 4-frame
   side-view walk facing right.
   `scripts/pixel_grid.py` (#346) reads an agy image of pixel art, a sprite or a row of frames, at
   its own grid: each drawn block gives one pixel (the median colour of its middle), which takes the

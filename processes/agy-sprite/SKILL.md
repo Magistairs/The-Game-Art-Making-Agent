@@ -178,7 +178,7 @@ with `python` on Windows:
 python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/pose.py" <asset folder>/<name>.guide.png --size 1024 576 --frames 4 --heads <heads>
 ```
 
-The script also takes `[--view side|front|back] [--arms]` (side and no arms by default).
+The script also takes `[--arms]` (no arms by default).
 
 Add these lines to the prompt, under the frame list. Do not name the guide under
 `Reference images`: agy would copy its style.

@@ -130,8 +130,7 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   byte-identical on re-run; refuses, with one line and nothing written, an off-palette pixel, an
   entry in use missing from the new palette or with another alpha, and one old colour with two new ones.
 - `pose.py`: one walking figure per cell on a shared baseline, in proportions that follow
-  its height in heads, byte-identical on re-run; front and back views and side-view arms
-  are drawn (front and back refuse other than 4 frames).
+  its height in heads, byte-identical on re-run; arms are drawn on request.
 - `tiles.py` (`agy-tiles`, no agy call): cuts a generated grid into tiles; a gradient
   square fails its seam score before and passes after but still fails on evenness; a
   brightness ramp passes the seam score but fails on evenness; bad arguments are refused
