@@ -405,7 +405,9 @@ a test. An asset with an off-palette pixel (`palette-only`) or a failed frame ch
 and not written. For an animation it rewrites the strip and its `.json`, but no GIF (a
 `preview=<file>.gif` is `failed`): use `draw.py --preview`. When the project has a kit list,
 run `kit_check.py` on it after the batch command: it checks every asset against the style
-contract (see [setup](../setup/SKILL.md)), so what a change of style broke shows at once.
+contract (see [setup](../setup/SKILL.md)), so what a change of style broke shows at once. Give the
+user its `warn` lines too (an object hard to see on a ground tile) and change no asset unless the
+user asks.
 
 After the drawings, the batch also builds again, and reports in the same way, what holds a
 `recipe`; `--check` exits 1 when one no longer matches its inputs, on disk or as redrawn. A missing
