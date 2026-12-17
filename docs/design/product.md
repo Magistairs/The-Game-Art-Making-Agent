@@ -186,9 +186,10 @@ under First use):
   check skipped and reported when no user can answer), and commits only once it exits 0;
   animation strips and `VARIANTS` sheets are checked too, frame by frame (#290).
 - Examples in `examples/` (shown in the README), drawn by `code-drawn`: a potion icon, an
-  8-frame explosion animation (sprite strip, frame data and enlarged GIF preview), and a
-  16x16 pixel-art potion with its 8x preview. Each example folder has a README that says how the
-  example was made (#385).
+  8-frame explosion animation (sprite strip, frame data and enlarged GIF preview), a
+  16x16 pixel-art potion with its 8x preview, and a pixel-art meadow scene with its 5x preview
+  (`examples/pixel-meadow/`, below). Each example folder has a README that says how the example
+  was made (#385).
 - Images from a real game, `examples/sunquest/` (#386, #388): a character walking in four
   directions and seven characters breathing open the README, and a boat opens its examples
   section. Antigravity drew them and the game's own scripts finished them: they show the level of
@@ -402,8 +403,8 @@ under First use):
 - Pixel-art craft (#160): `setup` asks in open questions for the shades per material, the light,
   the outline and the dithering, and the `code-drawn` skill teaches shading, pixel clusters,
   outlines, sprites built from shapes and ground tiles without a visible repeat.
-  `examples/pixel-meadow/` shows a 32x32 character and ground tile of an invented project; the
-  README no longer shows it (#388).
+  `examples/pixel-meadow/` shows them in one 120x84 scene of an invented project (#395): a herb
+  gatherer on a path, with bushes, stones and flowers, on 32x32 ground tiles in four variants.
 - Lit variants (#267): `processes/setup/scripts/light.py` moves every pixel of a PNG along its
   ramp: `--shift N` steps up or down, `--light x,y,radius` one step up inside the circle and one
   down outside with an ordered dither at the edge (both add up), `--emissive` ramps never
