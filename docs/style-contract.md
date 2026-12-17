@@ -140,7 +140,16 @@ outline share (blank when `outline.colour` is `null`) and palette share, both me
   `anchor`, `margin`, `contrast`, `outline`, and `opaque` for a ground tile), with its thresholds.
   A passed check prints nothing.
 
-Before them, a check that needs an [undecided field](#undecided-fields) is one line for the
+After the failures come the warnings. For each asset of a kind with `heightUnits` (the first frame
+of each row of a sheet) and each ground tile of the kit list (a kind with `groundTile`), the mean
+colour of the asset's opaque pixels is compared with that of the tile, as `check_asset.py` does
+with the contract's `ground`. Under its `MIN_CONTRAST` it prints one line such as
+`warn contrast sailor.png on sand.png: 1.21:1 (at least 1.5:1)`. The list does not say which
+asset stands on which ground, so a warning is no failure: it changes neither the exit code nor the
+counts of the last line, and it does not need the contract's `ground`. The user may change the
+asset, change the ground, or accept it because the two never meet in the game.
+
+Before the failures, a check that needs an [undecided field](#undecided-fields) is one line for the
 whole kit, such as `skip scale: kinds.house.heightUnits is undecided`, and is no failure.
 
 A missing or unreadable file, an unknown kind or an image with no opaque pixel is one `error`

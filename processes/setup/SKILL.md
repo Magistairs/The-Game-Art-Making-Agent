@@ -265,9 +265,11 @@ Once the list holds at least two assets, run (on Windows, `python`):
 python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/kit_check.py" <contract path> <kit list>
 ```
 
-Give the user its output, with each `fail` and `error` line (on exit 2, its message). On a
-failure, the new asset stays committed and `yes`: do not redraw or edit it or any other asset
-unless the user asks.
+Give the user its output, with each `fail`, `error` and `warn` line (on exit 2, its message). A
+`warn contrast <asset> on <tile>` line says an object is hard to see on one of the kit's ground
+tiles: it leaves the exit code alone, and the user chooses to change the asset, change the ground
+or accept it. On a failure or a warning, the new asset stays committed and `yes`: do not redraw
+or edit it or any other asset unless the user asks.
 
 **Show the kit as one scene** after the kit check, once the kit list holds at least one asset of
 a kind with `groundTile` and one of a kind with `heightUnits` (before that, say nothing of a

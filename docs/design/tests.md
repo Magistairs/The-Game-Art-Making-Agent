@@ -63,7 +63,9 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   `check_asset.py`: names the one asset with too little contrast and counts it once, names the
   frame of a sheet that touches the top edge; gives one error line for a missing
   file, an unknown kind or a sheet whose data does not match; measures an animation sheet row
-  by row and names the row that fails; prints one line per check skipped for an undecided field
+  by row and names the row that fails; warns, without changing the exit code, about an object that
+  is hard to see on one ground tile and not on another (also a sheet row, and with an undecided
+  `ground`), and prints nothing for a kit without a ground tile; prints one line per check skipped for an undecided field
   and still fails the others.
 - Example kit (`examples/kit/`, `tests/test_kit.py`): the commands of its `render.json` give the
   committed pixels (PNG and GIF) and data files; `contract.py`, `kit_check.py` and `tiles.py

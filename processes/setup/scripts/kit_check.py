@@ -6,7 +6,10 @@ Usage: python kit_check.py <contract.json> <kit.json>
 The kit list is a JSON array of {"file": ..., "kind": ...} objects, the paths relative to the
 list (docs/style-contract.md). An animation sheet gives one table row per row of the sheet,
 measured on its first frame; its frames are checked one by one. A check that needs a field the
-contract leaves undecided is skipped, with one "skip" line for the whole kit. Reads the contract,
+contract leaves undecided is skipped, with one "skip" line for the whole kit. Each asset of a kind
+with heightUnits is also compared, by mean colour, with each ground tile of the list (kind with
+groundTile): a ratio under check_asset.MIN_CONTRAST prints a "warn" line, which changes neither
+the exit code nor the counts. Reads the contract,
 its palette, the list and the assets; writes nothing.
 
 Exit codes:
@@ -81,6 +84,7 @@ def measure(contract, palette, folder, file, kind):
             "outline": (None if outline is None
                         else check_asset.outline_share(opaque, palette[outline])),
             "palette": check_asset.palette_share(opaque, palette),
+            "mean": [sum(channel) / len(opaque) for channel in zip(*opaque.values())],
         })
     return measures, own, skipped
 
@@ -102,6 +106,28 @@ def failures(unit, assets):
             found.append(("palette", asset,
                           f"{palette:.1%}, more than {PALETTE_GAP_POINTS} points under the "
                           f"median of the kit ({palette_median:.1%})"))
+    return found
+
+
+def warnings(contract, assets):
+    """One "contrast <asset> on <tile>: ..." per object that is hard to see on a ground tile of
+    the kit. The mean colours are compared, as check_asset.py does with the contract's ground."""
+    kinds = contract["kinds"]
+    tiles = {}  # one per tile file: the first row of a sheet
+    objects = []
+    for asset in assets:
+        kind = kinds[asset["kind"]]
+        if kind.get("groundTile"):
+            tiles.setdefault(asset["entry"], asset)
+        elif kind.get("heightUnits") is not None:
+            objects.append(asset)
+    found = []
+    for asset in objects:
+        for tile in tiles.values():
+            ratio = check_asset.contrast_ratio(asset["mean"], tile["mean"])
+            if ratio < check_asset.MIN_CONTRAST:
+                found.append(f"contrast {asset['file']} on {tile['file']}: {ratio:.2f}:1 "
+                             f"(at least {check_asset.MIN_CONTRAST}:1)")
     return found
 
 
@@ -148,6 +174,8 @@ def main(argv=None):
         print(line)
     for name, asset, detail in found:
         print(f"fail {name} {asset['file']}: {detail}")
+    for line in warnings(contract, assets):
+        print(f"warn {line}")
     failed = len(errors) + len({asset["entry"] for _, asset, _ in found})
     print(f"{len(entries)} assets: {len(entries) - failed} ok, {failed} failed")
     return 1 if failed else 0
