@@ -1,6 +1,6 @@
 ---
 name: agy-sprite
-description: Generate or redo a 2D game sprite or sprite sheet, pixel art included, with agy, the Antigravity CLI, from the project's own style document and palette. The agent runs agy headless; the prompt is committed next to the sprite.
+description: Generate or redo a 2D game sprite or sprite sheet, pixel art included, with agy, the Antigravity CLI, from the project's own style document and palette. The agent runs agy headless; the prompt is committed next to the sprite. Also recolours, without agy, a pixel art sprite made with agy after a palette change.
 ---
 
 # Sprite generation through agy
@@ -463,8 +463,34 @@ commit nothing, report the line and propose a change, but run agy again only whe
 
 **Commit** agy's image, the prompt, the guide and its script if there is one, the result and, for a
 strip, its `.json`. Commit the `pixel_grid.py` command with the project too (for instance in its
-README): run on the committed image, after a palette change say, it rebuilds the asset for free,
-to the same pixels when nothing changed.
+README): run on the committed image with the same palette, it rebuilds the asset for free, to the
+same pixels. After a palette change, recolour the asset instead, as below.
+
+## Recolour pixel art after a palette change
+
+When only colours of the palette changed, do not generate a pixel art sprite again: that spends
+the user's quota and gives another drawing. Recolour it, without agy. It applies to a PNG, a sprite
+or a strip, whose pixels are all colours of the old palette, as `scripts/pixel_grid.py` writes it.
+It does not apply to images that are not pixel art, such as those `still.py` and `sheet.py` make:
+their gradients are not palette colours, so redo them as below. Redo a pixel art sprite too when its
+drawing must change.
+
+Get the palette as it was when the sprite was made, for instance `git show <commit>:<palette.json>`
+saved in a temporary file. Then, for each sprite (`python` on Windows):
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/recolour.py" <sprite>.png <old palette.json> <new palette.json> <sprite>.png
+```
+
+Each colour becomes the new colour of the palette entry with the same name; the alpha and the shape
+stay, so a strip's `.json` stays valid. On exit 1 nothing is written and one line says why: a pixel
+off the old palette, an entry in use that the new palette lacks (renamed or removed) or gives another
+alpha, or two entries that shared one old colour and no longer do. Report that line and do not edit
+the image. Run it once per palette change: the result has the new colours, not the old ones.
+
+With a style contract and a kind, run `check_asset.py` as in step 5 and commit only once it exits 0.
+Copy the new colours into `<name>.prompt.md`, for a later redo. agy's own image keeps the old
+colours: do not convert it again with the new palette, recolour the sprite.
 
 ## Redo an asset in the same style
 

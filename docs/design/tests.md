@@ -42,7 +42,7 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
 - `draw.py --palette-only`: accepts palette colours and full transparency, and writes
   nothing on an off-palette pixel.
 - Docs: the `plugin install` lines of every doc match the plugin manifests; every local
-  link and image exists.
+  link and image exists; the README's prose says Antigravity, with `agy` only in code and links.
 - `redraw.py`: reports changed, unchanged, failed and skipped assets on a temporary project;
   writes nothing with `--check` or for a `palette-only` asset with an off-palette pixel;
   writes an animation's strip and frame data (failing a failed frame check or a GIF preview);
@@ -63,6 +63,8 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
 - Example kit (`examples/kit/`, `tests/test_kit.py`): the commands of its `render.json` give the
   committed pixels (PNG and GIF) and data files; `contract.py`, `kit_check.py` and `tiles.py
   check` pass and name no undecided field, and `kit_check.py` fails the shop at half scale.
+- Example courier (`examples/courier/`): three shades or more per main material, six different
+  frames or more per direction, and the same head in every frame of a direction.
 - `check_frames.py` (`setup`): reports each defect of a strip drawn in the test with its frame
   and position, passes a clean one, follows the limits of the data file and `--island-size`,
   and gives JSON or a usage error.
@@ -126,6 +128,10 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   image without a regular grid or with another block size, a drawing in 2x2 blocks (one drawn in the
   test, and the kit's first cottage), and a subject that would be cut; `--columns` leaves out the
   character beside the kit's fishing shop.
+- `recolour.py` (`agy-sprite`, no agy call): swaps two colours at once and gives every pixel the new
+  colour of its entry; recolours the kit's committed sailor sheet with the same alpha and drawing,
+  byte-identical on re-run; refuses, with one line and nothing written, an off-palette pixel, an
+  entry in use missing from the new palette or with another alpha, and one old colour with two new ones.
 - `pose.py`: one walking figure per cell on a shared baseline, in proportions that follow
   its height in heads, byte-identical on re-run; front and back views and side-view arms
   are drawn (front and back refuse other than 4 frames).
@@ -180,7 +186,9 @@ The functional run is not a unit test: it compares pixels with the images commit
 no reference there yet: only their exit code is checked.
 
 An image a doc shows (the README examples) is committed with its script and palette, or, for
-an agy example, with its prompt file: `tests/test_plugin.py` fails on a local link or image
+an agy example, with its prompt file (except `examples/sunquest/`, a temporary exception: a game's own scripts
+finished it and are still in that game's repository, until #397, #398 and #399 bring them into
+the plugin; its boat has no prompt): `tests/test_plugin.py` fails on a local link or image
 that does not exist, and on a `plugin install` line that does not match the manifests.
 Unattended runs rebuild the
 `examples/<name>/` assets declared in a `render.json` with `./tools/render-examples.ps1`: a new

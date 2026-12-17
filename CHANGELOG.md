@@ -10,10 +10,12 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The README explains first what the plugin does beyond drawing an image, puts the examples in one section and the first use right after the install, and calls the image generator by its name, Antigravity (`agy` is its command-line tool). How each example was made and the commands that draw it again are now in a README in its folder
 - Examples from a real game in `examples/sunquest/`: a character walking in 4 directions, seven characters breathing and a boat.
 - A style contract can leave a field undecided with `null` (any but `palette` and `kinds`): `contract.py` lists what is still open, `check_asset.py` and `kit_check.py` skip the checks that need it and say so, a kit plan may give `?` as the size, and `still.py`, `sheet.py`, `scene.py` and `asset_data.py` stop and name the field when they need it
+- The pixel-art courier drawn by code (`examples/courier/`) is redrawn at 32x48, shaded from one light with five shades per material, with an 8-frame walk whose arms and bag move
 - The README opens on the animated characters of `examples/sunquest/` and shows its boat; the scene of `examples/kit/` is now in the examples section. The potion, the explosion and the pixel potion share one row, and the picture of `examples/pixel-meadow/` is no longer shown. The mercenary example (`examples/agy/`) is removed
 
 ### Sprites from agy
 - `agy-sprite` makes pixel art: the skill covers the prompt, a guide image that gives agy the size of a pixel beside an accepted character, and the conversion by `pixel_grid.py` at one pixel size for the whole project, whose new `--columns` option leaves out that character. `setup` and `code-drawn` point to both ways to make pixel art
+- `recolour.py` (`agy-sprite`) recolours a pixel art sprite or strip made with agy after a palette change: same drawing, no agy call. It refuses an image with a colour that is not in the old palette, so it does not apply to smooth agy images.
 
 ## v0.3.0 (2026-12-16)
 
