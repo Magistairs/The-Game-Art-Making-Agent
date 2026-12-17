@@ -6,8 +6,9 @@ Usage: python sheet.py <sheet> <output folder> --frames N (--height H | --contra
 With --contract and --kind, <name>-strip.png and its .json are written at the kind's size (same
 rule as still.py: the tallest frame gets the kind's heightUnits, one ratio for all frames and
 rows, the whole strip shrinks to fit a wide stride) and the previews are at that size too. The
-checks, the frames and the sheet keep the full size. An invalid contract or an unknown kind
-prints one line and exits 2 before anything is removed or written.
+checks, the frames and the sheet keep the full size. An invalid contract, an unknown kind or an
+undecided size, anchor, heightUnits or unit the kind needs prints one line and exits 2 before
+anything is removed or written.
 
 The sheet holds the frames in one row, on a transparent or a flat magenta background. With
 --rows it holds one row per name (a facing direction), from top to bottom, and each row is
@@ -89,8 +90,8 @@ def scaled(subject, kind, unit):
 
 
 def read_kind(contract, name):
-    """(kind, unit) of the contract, or None when there is none. An invalid contract or
-    an unknown kind prints one line on stderr and exits 2."""
+    """(kind, unit) of the contract, or None when there is none. An invalid contract, an unknown
+    kind or an undecided field that scaled() needs prints one line on stderr and exits 2."""
     if contract is None:
         return None
     sys.dont_write_bytecode = True  # the import below would otherwise write __pycache__
@@ -98,7 +99,12 @@ def read_kind(contract, name):
     import check_asset
     try:
         data, _ = check_asset.read_contract(Path(contract))
-        return check_asset.kind_of(data, name), data["unit"]
+        kind = check_asset.kind_of(data, name)
+        check_asset.require(data, *(check_asset.style.kind_field(name, field)
+                                    for field in ("size", "anchor", "heightUnits")))
+        if "heightUnits" in kind:
+            check_asset.require(data, "unit")
+        return kind, data["unit"]
     except check_asset.UsageError as error:
         print(error, file=sys.stderr)
         raise SystemExit(2) from None

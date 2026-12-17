@@ -6,7 +6,8 @@ Reads the contract, its palette and the asset; writes nothing. When <asset>.json
 the PNG is an animation sheet: its frames are checked, each check named with its row and frame.
 
 Exit codes:
-  0  no check failed: one "ok" or "fail" line per check
+  0  no check failed: one "ok" or "fail" line per check, or "skip" when the check needs a
+     field the contract leaves undecided
   1  at least one check failed
   2  usage error: bad arguments, invalid contract, unknown kind or unreadable file
 """
@@ -115,8 +116,11 @@ def outline_share(opaque, colour):
     return share_near(edge, [rgb(colour)]) if edge else 0
 
 
-def check(contract, palette, kind, image):
-    """One (passed, check name, detail) per check that applies to this contract and kind."""
+def check(contract, palette, kind_name, image):
+    """One (passed, check name, detail) per check that applies to this contract and kind.
+
+    passed is None for a check skipped because it needs an undecided field."""
+    kind = contract["kinds"][kind_name]
     image = image.convert("RGBA")
     width, height = image.size
     opaque = opaque_pixels(image)
@@ -127,13 +131,24 @@ def check(contract, palette, kind, image):
     def report(passed, name, detail):
         results.append((passed, name, detail))
 
-    expected = tuple(kind["size"])
-    report(image.size == expected, "size",
-           f"{width}x{height}, expected {expected[0]}x{expected[1]}")
-    if contract["pixelArt"]:
+    def skip(name, field):
+        report(None, name, f"{field} is undecided")
+
+    if kind["size"] is None:
+        skip("size", style.kind_field(kind_name, "size"))
+    else:
+        expected = tuple(kind["size"])
+        report(image.size == expected, "size",
+               f"{width}x{height}, expected {expected[0]}x{expected[1]}")
+    if contract["pixelArt"] is None:
+        skip("alpha", "pixelArt")
+    elif contract["pixelArt"]:
         report(not partial, "alpha", f"{partial} partly transparent pixels")
 
-    if opaque:
+    # An empty image fails whatever the anchor is.
+    if opaque and anchor is None:
+        skip("anchor", style.kind_field(kind_name, "anchor"))
+    elif opaque:
         left, top, right, bottom = opaque_box(opaque)
         off_x = abs(left + right - width) / 2 / width
         detail = f"{anchor}, {off_x:.1%} off centre horizontally"
@@ -159,12 +174,23 @@ def check(contract, palette, kind, image):
                f"{palette_share(opaque, palette):.1%} of the opaque pixels (report only)")
         return results
 
-    if anchor == "bottom-centre":
+    # Whether the kind is a ground tile decides which of the checks below apply.
+    tile_field = style.kind_field(kind_name, "groundTile") if ground_tile is None else None
+    if tile_field:
+        skip("opaque", tile_field)
+
+    if anchor != "centre" and (tile_field or anchor is None):
+        skip("margin", tile_field or style.kind_field(kind_name, "anchor"))
+    elif anchor == "bottom-centre":
         cut = sum(x in (0, width - 1) or y == 0 for x, y in opaque)
         report(not cut, "margin", f"{cut} opaque pixels on the left, right or top edge")
 
-    if not opaque:
+    if tile_field:
+        skip("contrast", tile_field)
+    elif not opaque:
         report(False, "contrast", "no opaque pixel")
+    elif contract["ground"] is None:
+        skip("contrast", "ground")
     else:
         mean = [sum(channel) / len(opaque) for channel in zip(*opaque.values())]
         ratio = contrast_ratio(mean, rgb(palette[contract["ground"]]))
@@ -174,9 +200,13 @@ def check(contract, palette, kind, image):
     share = palette_share(opaque, palette)
     report(True, "palette share", f"{share:.1%} of the opaque pixels (report only)")
 
-    outline = contract["outline"]["colour"]
-    if outline is not None:
-        share = outline_share(opaque, palette[outline])
+    outline = contract["outline"]
+    if outline is None:
+        skip("outline", "outline")
+    elif outline["colour"] is not None and tile_field:
+        skip("outline", tile_field)
+    elif outline["colour"] is not None:
+        share = outline_share(opaque, palette[outline["colour"]])
         report(share >= MIN_OUTLINE_SHARE, "outline",
                f"{share:.1%} of the edge pixels (at least {MIN_OUTLINE_SHARE:.0%})")
     return results
@@ -210,19 +240,24 @@ def row_name(variant, index, count):
     return f"row {index}" if count > 1 else ""
 
 
-def check_sheet(contract, palette, kind, rows):
+def check_sheet(contract, palette, kind_name, rows):
     """The results of check for each frame of a sheet, the frame named in each check name.
 
-    SHEET_CHECKS apply to every frame; the others to the first frame of each row only.
+    SHEET_CHECKS apply to every frame; the others to the first frame of each row only. A skipped
+    check is reported once, for the whole sheet.
     """
     results = []
     for index, (variant, frames) in enumerate(rows):
         name = row_name(variant, index, len(rows))
         for number, frame in enumerate(frames):
             where = ", ".join(filter(None, (name, f"frame {number}")))
-            results += [(passed, f"{check_name} ({where})", detail)
-                        for passed, check_name, detail in check(contract, palette, kind, frame)
-                        if number == 0 or check_name in SHEET_CHECKS]
+            for passed, check_name, detail in check(contract, palette, kind_name, frame):
+                if number and check_name not in SHEET_CHECKS:
+                    continue
+                if passed is not None:
+                    results.append((passed, f"{check_name} ({where})", detail))
+                elif (None, check_name, detail) not in results:
+                    results.append((None, check_name, detail))
     return results
 
 
@@ -245,6 +280,13 @@ def kind_of(contract, name):
     return contract["kinds"][name]
 
 
+def require(contract, *fields):
+    """Refuses a contract that leaves one of these fields undecided ("unit", "kinds.hero.size")."""
+    for field in style.undecided(contract):
+        if field in fields:
+            raise UsageError(f"{field} is undecided in the contract: decide it first")
+
+
 def read_asset(path):
     try:
         with Image.open(path, formats=["PNG"]) as image:
@@ -262,17 +304,17 @@ def main(argv=None):
     arguments = parser.parse_args(argv)
     try:
         contract, palette = read_contract(arguments.contract)
-        kind = kind_of(contract, arguments.kind)
+        kind_of(contract, arguments.kind)  # refuses an unknown kind
         image = read_asset(arguments.asset)
         rows = read_sheet(arguments.asset)
     except UsageError as error:
         print(error, file=sys.stderr)
         return 2
-    results = (check(contract, palette, kind, image) if rows is None
-               else check_sheet(contract, palette, kind, rows))
+    results = (check(contract, palette, arguments.kind, image) if rows is None
+               else check_sheet(contract, palette, arguments.kind, rows))
     for passed, name, detail in results:
-        print(f"{'ok' if passed else 'fail'} {name}: {detail}")
-    return 0 if all(passed for passed, _, _ in results) else 1
+        print(f"{'skip' if passed is None else 'ok' if passed else 'fail'} {name}: {detail}")
+    return 1 if any(passed is False for passed, _, _ in results) else 0
 
 
 if __name__ == "__main__":
