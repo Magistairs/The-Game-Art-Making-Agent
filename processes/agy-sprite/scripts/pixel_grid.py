@@ -1,7 +1,8 @@
 """Reads the pixel art of an agy image at its own grid: each drawn block becomes one pixel.
 
 Usage: python pixel_grid.py <image> <output.png> <palette.json> --size WxH
-                            (--block LOW-HIGH | --grid COLUMNSxROWS) [--frames N] [--head ROWS]
+                            (--block LOW-HIGH | --grid COLUMNSxROWS) [--columns N]
+                            [--frames N] [--head ROWS]
 
 agy answers with a large image in which one drawn pixel covers a block of image pixels. Nothing is
 scaled or blurred here: each block gives the median colour of its middle, then takes the nearest
@@ -10,6 +11,8 @@ colour of the palette (its "#rrggbb" entries and opaque "#rrggbbaa" ones).
 --block finds the grid lines, LOW to HIGH image pixels apart, for blocks that are not all the same
 size (8-10 for agy's walk sheets). --grid is for even blocks: the number of drawn pixels of the
 image, or of each frame's part of it. The subject is on a transparent or a flat magenta background.
+--columns N keeps the first N drawn columns only, to leave out what stands on the right of the
+subject, such as a character drawn for scale.
 --frames N reads N frames side by side, in parts of equal width, and writes them as a strip. Each
 subject stands on the bottom edge of its WxH frame, its middle in the middle; with --head, the
 middle of its first ROWS rows, which the legs do not move.
@@ -18,7 +21,7 @@ Exit codes:
   0  PNG written
   1  nothing written, with one FAIL line: no regular grid, a drawing made of 2x2 blocks of equal
      colour (too coarse for the project's pixel size), no background, no subject, or a subject
-     that crosses into the next frame or does not fit in its frame
+     that crosses into the next frame, touches the cut of --columns or does not fit in its frame
   2  usage error: bad arguments, invalid palette, unreadable image or unwritable output
 """
 import argparse
@@ -181,13 +184,25 @@ def head_centre(image, rows):
     return (left + right) / 2
 
 
-def convert(image, colours, size, count=1, block=None, grid=None, head=None):
+def first_columns(frame, count):
+    """The first columns of a drawing, cut where nothing is drawn."""
+    if frame.crop((count - 1, 0, count + 1, frame.height)).getbbox():
+        raise Refused(f"columns: something is drawn on one side or the other of the cut after column {count}")
+    kept = frame.crop((0, 0, count, frame.height))
+    if not kept.getbbox():
+        raise Refused(f"columns: no subject in the first {count} columns")
+    return kept
+
+
+def convert(image, colours, size, count=1, block=None, grid=None, head=None, columns=None):
     """The strip of the frames of an agy image, in these colours."""
     sheet = cut_out(image)
     if sheet.getchannel("A").getextrema()[0] == 255:
         raise Refused("background: no transparent or flat magenta background")
     frames = []
     for i, frame in enumerate(read_frames(sheet, count, block, grid), 1):
+        if columns:
+            frame = first_columns(frame, columns)
         frame = with_colours(frame, colours)
         share = every_second_line(frame)
         if share >= COARSE:
@@ -241,6 +256,8 @@ def main():
                         help="size range of a drawn block, in image pixels")
     blocks.add_argument("--grid", type=pair("x"), metavar="COLUMNSxROWS",
                         help="drawn pixels of the image (of each frame's part), in even blocks")
+    parser.add_argument("--columns", type=positive, metavar="N",
+                        help="keep the first N drawn columns (of each frame's part)")
     parser.add_argument("--frames", type=positive, default=1, help="frames side by side (1)")
     parser.add_argument("--head", type=positive, metavar="ROWS",
                         help="centre each frame on the first rows of its subject")
@@ -249,7 +266,7 @@ def main():
     try:
         with Image.open(arguments.image, formats=["PNG", "JPEG"]) as image:
             result = convert(image, colours, arguments.size, arguments.frames, arguments.block,
-                             arguments.grid, arguments.head)
+                             arguments.grid, arguments.head, arguments.columns)
     except Refused as error:
         print(f"FAIL {error}")
         return 1
