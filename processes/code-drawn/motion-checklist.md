@@ -27,9 +27,9 @@ the `--track` pixel when given.
 - **Same head, same outline.** In the enlarged frames, the head keeps its width unless it turns,
   and the outline its colour and thickness: one that comes and goes flickers in play. Reducing a
   larger image often causes that. Where the process may redraw frames (`code-drawn`, `rig`), draw
-  one outline by script on every frame after the reduction, not a new image; `agy-sprite` never
-  edits a frame, so there the item does not hold. Also compare the idle image with the walk in the
-  same view, at game size: the same head width, not only the same height, or the character
+  one outline by script on every frame after the reduction, not a new image; `agy-sprite` edits a
+  front or back walk only, with its `steady.py`, so for its other animations the item does not
+  hold. Also compare the idle image with the walk in the same view, at game size: the same head width, not only the same height, or the character
   shrinks when it starts to walk.
 - **Loop seam.** For a looping animation, compare the last column with the first: the step from
   the last frame to frame 0 is as large as the others, with no repeated pose and no jump. For a

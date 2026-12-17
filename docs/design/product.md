@@ -247,8 +247,8 @@ under First use):
   review sheet with `setup`'s `motion_sheet.py` and answers each item of the motion checklist in
   its report (#312), reading the silhouette at 1x from the game-size preview. An item that does
   not hold, such as a two-pose walk, counts as a failed check: the user accepts or rejects the
-  sheet, and with no user nothing is committed; no frame is edited and agy is not run again
-  unless the user asks. When the still sprite's head is not as wide as the walk's at game size, the
+  sheet, and with no user nothing is committed; no frame is edited, except by `steady.py` (below), and
+  agy is not run again unless the user asks. When the still sprite's head is not as wide as the walk's at game size, the
   skill proposes a passing frame of the strip as the idle image (#370). `check_frames.py` is not run
   on these sheets, as an anti-aliased image cannot pass it; it is run on pixel art strips (below).
   Next to the strip, `sheet.py` writes
@@ -301,6 +301,16 @@ under First use):
   file (the agent does, from the numbers it gave) nor a mirrored direction (the game flips the
   strip). A kind anchored at its centre, such as an icon, is left to `code-drawn`, as the script
   stands every subject on the bottom edge.
+  `scripts/steady.py` (#399) steadies a walk seen from the front or the back, from the strip of
+  `sheet.py` or `pixel_grid.py` and its data: the head (the first rows, a number the agent gives) of
+  one chosen frame replaces that of every frame. It moves by whole pixels with the upper body, found
+  as the shift that changes the fewest colours, so the bob stays, and nothing changes below the head.
+  `--outline`, for pixel art, replaces the outline in one opaque palette colour, up to 2 pixels thick,
+  by one of 1 pixel around every frame; areas of 3x3 pixels or more in that colour and lines inside
+  the drawing stay. `--idle` prints the head widths of the idle image and of the walk and exits 1 when
+  they differ by more than 1 pixel (the strip is written all the same); it never scales. It is the one
+  allowed edit of a generated image. A side view is left alone: there the head turns with the stride
+  and the limbs cross the body, so no steady body can carry one head.
   `scripts/recolour.py` (#362) recolours such a sprite or strip after a palette change, with no agy
   call and the same drawing: it takes the PNG, the old palette and the new one, and gives each pixel
   the new colour of the same entry, all at once, so two colours can be swapped. Alpha and shape never
