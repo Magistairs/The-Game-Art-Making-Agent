@@ -384,6 +384,15 @@ under First use):
   `frameMs` of at least 1. On the `--ground` colour (grey without it), byte-identical
   on re-run, exit 2 on a usage error. It judges nothing: the `code-drawn`, `rig`
   and `agy-sprite` (#312) skills read it against the motion checklist.
+- Breathing loop (#398): `processes/setup/scripts/breathe.py` makes a 4-frame idle strip and its
+  data file from one transparent still character, drawn by agy or by code, with no new image. The
+  user gives the rows where the head and the chest end and a depth in pixels (1 by default): the
+  head sinks, then the chest, and they come back in the same order. The head covers the chest, the
+  chest goes behind what is below it, which never moves, and the last row of the head fills the gap
+  while the head alone is back up; every pixel is copied from the still. Rows outside the subject or
+  in the wrong order, a depth larger than the chest, an opaque image or an output over the still
+  exit 2 with nothing written. The `code-drawn` and `agy-sprite` skills use it for a character that
+  only breathes, and review its motion as any other animation. `redraw.py` does not rebuild it.
 - Shades of a material (#159): `processes/setup/scripts/ramp.py make` builds `<name>-1` to
   `<name>-N` from a base colour and the project's own numbers (steps, lightness range, hue
   shift; no default), refuses shades whose WCAG relative luminance does not rise, and with

@@ -79,6 +79,11 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
 - `motion_sheet.py` (`setup`): gives a sheet of the expected size for a known strip and for a
   sheet of variants, byte-identical on re-run; refuses a strip image whose size differs from
   the one its data gives, as `check_frames.py` does; `--track` draws the path on the onion skin.
+- `breathe.py` (`setup`): on a character drawn in the test, the head then the chest sink by the
+  depth and come back in the same order; everything below the chest and the frame size are those
+  of the still; no new colour or alpha, and `check_frames.py` passes; the same files on re-run; bad
+  rows or depth, an output over the still and an opaque image give one line, exit 2 and nothing
+  written.
 - `tools/icon.py`: the plugin icon matches what it draws.
 - `tools/render-examples.ps1`: on a copy of `examples/` without `kit/` (covered above), writes the outputs of each folder's
   `render.json`, a folder it does not know included, exits non-zero when a command fails, and refuses
