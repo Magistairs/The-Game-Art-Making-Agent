@@ -29,8 +29,10 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
 - Code-drawn fixtures: coin and shaded character are re-drawn and compared to their
   reference pixel hashes.
 - Pixel art section of the `code-drawn` skill: stays under 120 lines and its Python examples
-  run; `examples/pixel-meadow/` matches its script (its committed PNG files are compared with
-  what the script draws) and its ground tile passes `tiles.py check`.
+  run.
+- Example meadow (`examples/pixel-meadow/`): three shades or more of each main material in the
+  scene; the ground tile variants differ, pass `tiles.py check` and are never laid next to
+  themselves.
 - `draw.py`: `--preview` enlarges every pixel and leaves the PNG unchanged; `--version`
   names Python and Pillow; output folders are created; a bad palette, a missing colour, a
   missing `draw()` or a non-image result each give one line and exit code 2. An animation
@@ -172,8 +174,7 @@ test: a test never skips. Every script takes an explicit seed when it uses rando
 The exceptions are `tests/test_icon.py` (the plugin icon, `.claude-plugin/icon.png`, is the
 file under test, so its pixels are compared with what `tools/icon.py` draws),
 `redraw.py --check` on `examples/` without `kit/`, which fails when an example no longer
-matches its script (pixels, not bytes; the same test compares the three PNG files of `examples/pixel-meadow/`
-with what `meadow.py` draws), `tests/test_kit.py`, which compares every drawn image of
+matches its script (pixels, not bytes), `tests/test_kit.py`, which compares every drawn image of
 `examples/kit/`, the scene and the GIFs included, with a new render, and
 `tests/test_render_examples.py`, which does the same for the GIFs of the other examples.
 
@@ -192,6 +193,6 @@ code-drawn example comes with its `render.json`, so the run that adds it commits
 The scripts of `agy-sprite` are refused there (an agy process): to use a committed agy image, a
 drawing script imports their functions, as `examples/kit/agy.py` does.
 They cannot render any other committed image: a ticket that adds or changes one is done in an
-interactive session, or split so that its runner part commits no rendered image. Two cannot be
+interactive session, or split so that its runner part commits no rendered image. One cannot be
 split, as a test fails once the script or palette no longer matches the PNG: the plugin icon
-(`tools/icon.py`) and `examples/pixel-meadow/`, whose scene only `meadow.py` itself writes.
+(`tools/icon.py`).
