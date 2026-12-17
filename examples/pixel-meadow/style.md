@@ -8,7 +8,7 @@ style document of this example only, not a default: every project writes its own
 - **Character:** "a young herb gatherer: wide straw hat with a blue band, an auburn braid over one
   shoulder, purple jacket open over a cream shirt, leather bag, rolled-up blue trousers, brown
   boots, flowers in her hand."
-- **Sizes:** up to 44x58 for a character, 32x32 for a ground tile, one pixel size everywhere.
+- **Sizes:** 37x59 for the character, outline included, 32x32 for a ground tile, one pixel size everywhere.
 - **Shades:** "five per material, the dark ones cooler or redder, the light ones warmer."
 - **Light:** "from the upper left."
 - **Outline:** "no black line: the dark shade of each material, lighter on the lit side."

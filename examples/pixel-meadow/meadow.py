@@ -137,7 +137,7 @@ DETAILS = {"k": ("ink", None), "w": ("glint", None), "B": ("blush", None),
            "e": ("path", 5), "d": ("path", 4), "f": ("path", 3), "n": ("path", 1)}
 
 
-# The character: 44 pixels wide, her soles on row 57.
+# The character: 37x59 pixels with her outline, her soles on row 57.
 FACE = (
     "..hhhhhhhhhhhhhh..",
     ".hhhhhhhhhhhhhhhh.",
