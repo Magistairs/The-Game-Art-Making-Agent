@@ -10,7 +10,8 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The README explains first what the plugin does beyond drawing an image, puts the examples in one section and the first use right after the install, and calls the image generator by its name, Antigravity (`agy` is its command-line tool). How each example was made and the commands that draw it again are now in a README in its folder
 - Examples from a real game in `examples/sunquest/`: a character walking in 4 directions, seven characters breathing and a boat.
 - The pixel-art courier drawn by code (`examples/courier/`) is redrawn at 32x48, shaded from one light with five shades per material, with an 8-frame walk whose arms and bag move
-- The README opens on the animated characters of `examples/sunquest/` and shows its boat; the scene of `examples/kit/` is now in the examples section. The potion, the explosion and the pixel potion share one row, and the picture of `examples/pixel-meadow/` is no longer shown. The mercenary example (`examples/agy/`) is removed
+- The README opens on the animated characters of `examples/sunquest/` and shows its boat; the scene of `examples/kit/` is now in the examples section. The potion, the explosion and the pixel potion share one row. The mercenary example (`examples/agy/`) is removed
+- The pixel-art character and ground drawn by code (`examples/pixel-meadow/`) are redrawn as a composed scene, shown in the README: a herb gatherer on a path, with bushes, stones and flowers, on a ground of several tile variants
 
 ### Code-drawn art
 - `code-drawn` pixel art now explains how to shade a rounded part from the direction its surface faces, and to mirror a view before shading it, so that the light stays on the same side in the left and right views

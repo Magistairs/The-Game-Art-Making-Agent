@@ -290,8 +290,8 @@ resampling blurs the pixels. Add `--palette-only` to its draw command: it writes
 lists the off-palette colours if a pixel is not a palette colour. Add `palette-only` to its
 `draw:` line too, so that the batch command checks it. Complete examples, under
 `${CLAUDE_PLUGIN_ROOT}`: `examples/pixel-potion/` (a typed grid) and `examples/pixel-meadow/`
-(a character and a ground tile built from shapes; copy its techniques, not its layout: write
-one script per asset).
+(a scene: a character built from shapes on a ground of several tiles; copy its techniques, not its
+layout: write one script per asset).
 
 ## Animation
 
