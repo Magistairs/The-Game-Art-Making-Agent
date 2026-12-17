@@ -260,6 +260,16 @@ under First use):
   `pose.py` also draws front and back walk guides (`--view`, 4 frames, arms included) and
   side-view arms (`--arms`); the skill's own rule still uses a guide only for a 4-frame
   side-view walk facing right.
+  `scripts/objects.py` (#397) cuts one agy image of several different still objects into one
+  transparent PNG each, named in reading order (rows from the top, then left to right), with one empty
+  pixel on every side. It reuses the background removal of `sheet.py` and finds the objects from the
+  empty space between them: a part under 20% of the area of a larger one near it (a gap under 3% of the
+  sheet's longer side) belongs to the nearest object, as does a speck anywhere. Nothing is
+  scaled unless `--height` gives the height of one object, whose ratio all of them get; with a
+  `pixelArt` contract `--height` is refused, and each object is read by `pixel_grid.py` instead. It
+  writes nothing, prints one line with the number found and exits 1 when that is not the number of
+  names or when an object touches the edge of the sheet. Objects with a kind in the style contract go
+  through `still.py` one by one, so the contract gives their sizes.
   `scripts/pixel_grid.py` (#346) reads an agy image of pixel art, a sprite or a row of frames, at
   its own grid: each drawn block gives one pixel (the median colour of its middle), which takes the
   nearest opaque colour of the palette file, and each subject stands on the bottom of its frame. It

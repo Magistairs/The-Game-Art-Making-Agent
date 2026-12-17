@@ -118,6 +118,11 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   `check_asset.py` passes, and exits 2 on a bad contract or kind without touching any file.
   `sheet.py`, `tiles.py` and
   `contact_sheet.py` refuse an image of another format saved under a `.png` name.
+- `objects.py` (`agy-sprite`, no agy call): cuts a sheet drawn in the test, on magenta and on a
+  transparent background, into objects named in reading order, with their detached parts and without
+  the pixels of a neighbour; gives every object one ratio; refuses to scale for a pixel art contract,
+  and `pixel_grid.py` reads the drawn pixels again from the cut objects; writes nothing on a wrong
+  number of objects or one that touches the edge.
 - `pixel_grid.py` (`agy-sprite`, no agy call): turns each drawn block of an image drawn in the
   test, with even and uneven blocks, into one palette pixel; reads the sailor's committed sheet into
   the frames of the kit, byte-identical on re-run; refuses, with one line and nothing written, an
