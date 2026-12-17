@@ -5,7 +5,14 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from PIL import Image, ImageSequence
+
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def gif_frames(path):
+    with Image.open(path) as image:
+        return [frame.convert("RGB").tobytes() for frame in ImageSequence.Iterator(image)]
 
 
 class RenderExamplesTest(unittest.TestCase):
@@ -33,6 +40,10 @@ class RenderExamplesTest(unittest.TestCase):
             run = render(examples)
             self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
             self.assertEqual([output for output in outputs if not output.is_file()], [])
+            # A preview that its command no longer gives would change in every run of the script.
+            stale = [output.name for output in outputs if output.suffix == ".gif"
+                     and gif_frames(output) != gif_frames(ROOT / "examples" / output.relative_to(examples))]
+            self.assertEqual(stale, [], "run ./tools/render-examples.ps1 and commit these previews")
             # "added" sorts first: the run fails on its first command.
             (examples / "added" / "palette.json").write_text("{}", encoding="utf-8")
             self.assertNotEqual(render(examples).returncode, 0)

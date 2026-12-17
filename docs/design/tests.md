@@ -79,8 +79,9 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   the one its data gives, as `check_frames.py` does; `--track` draws the path on the onion skin.
 - `tools/icon.py`: the plugin icon matches what it draws.
 - `tools/render-examples.ps1`: on a copy of `examples/` without `kit/` (covered above), writes the outputs of each folder's
-  `render.json`, a folder it does not know included, exits non-zero when a command fails, and refuses
-  an agy process before running anything.
+  `render.json`, a folder it does not know included, with the GIF frames of the committed previews;
+  exits non-zero when a command fails, and refuses an agy process before running anything.
+- Environment (`tests/test_env.py`): the installed Pillow is the one `requirements.txt` pins.
 - Plugin manifests: both name the author, the marketplace has a description, and no
   `CLAUDE.md` sits at the plugin root.
 - `check.py` (`setup`): reports present, missing and too old prerequisites and which
@@ -162,7 +163,7 @@ test or CI job calls agy.
 
 ## Image outputs in unit tests
 
-No unit test compares against a committed PNG (three exceptions below). A test renders its
+No unit test compares against a committed image (four exceptions below). A test renders its
 fixture into a temporary folder and compares the SHA-256 of the raw pixels (`image.tobytes()`,
 plus size and mode) with a hash kept as text in the repository. A missing reference fails the
 test: a test never skips. Every script takes an explicit seed when it uses randomness.
@@ -171,8 +172,9 @@ The exceptions are `tests/test_icon.py` (the plugin icon, `.claude-plugin/icon.p
 file under test, so its pixels are compared with what `tools/icon.py` draws),
 `redraw.py --check` on `examples/` without `kit/`, which fails when an example no longer
 matches its script (pixels, not bytes; the same test compares the three PNG files of `examples/pixel-meadow/`
-with what `meadow.py` draws), and `tests/test_kit.py`, which compares every drawn image of
-`examples/kit/`, the scene and the GIFs included, with a new render.
+with what `meadow.py` draws), `tests/test_kit.py`, which compares every drawn image of
+`examples/kit/`, the scene and the GIFs included, with a new render, and
+`tests/test_render_examples.py`, which does the same for the GIFs of the other examples.
 
 The functional run is not a unit test: it compares pixels with the images committed in
 `tests/functional/project/`. `transition-tiles` and `rig` (the `examples/rig-walk/` walk) have
