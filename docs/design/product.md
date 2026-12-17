@@ -482,7 +482,14 @@ object of colour names to hex strings; the user's own style, no preset) and styl
 pixel art or not, the size of a game unit, and per kind of asset its size, anchor, height
 in game units and whether it is a ground tile that repeats, all asked in open questions and
 checked by `contract.py` before going on; the main character's size is settled first, as the
-other sizes follow from it, #368), checks which backends are available (agy installed or not)
+other sizes follow from it, #368). "Not decided yet" is a valid answer to any question (#382):
+the assistant may propose a value but writes it only once the user accepts it, otherwise the
+field is `null`. It asks first only what the first asset needs (the game and its references,
+the view, pixel art or not, the colours, and the size and anchor of the first asset's kind),
+gives the user the `undecided:` lines of `contract.py` as what is still open, not as problems,
+and asks the rest only if the user wants to settle it now. Before making an entry, it asks the
+undecided fields that entry needs, and no other, writes the answers in the contract and the
+plan, and runs `contract.py` and `plan.py check` again. The assistant then checks which backends are available (agy installed or not)
 and says what each process needs (`setup/scripts/check.py`: standard library only, it prints
 whether Python 3.11+, Pillow and agy are present, how to install what is missing on Linux or
 Windows, and which processes can run; exit 1 when Python or Pillow is missing, agy being

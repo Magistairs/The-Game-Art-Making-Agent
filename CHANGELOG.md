@@ -4,6 +4,12 @@ All notable changes to this plugin are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Style contract and setup
+- `setup` accepts "not decided yet" as the answer to any question and writes `null` in the style contract instead of a guess. It asks first only what the first asset needs (the game and its references, the view, pixel art or not, the colours, and the size and anchor of the first asset's kind), shows what is still open, and asks each open field when an asset needs it. A kit plan gives `?` as the size of a kind whose size is open
+- `setup` says that the ground colour is only the reference of the contrast check, and that the `three-quarter` view includes a top-down view whose buildings are seen strictly from the front
+
 ## v0.4.0 (2026-12-17)
 
 The plugin is still a work in progress: expect missing features and changes between releases. Full changes: [v0.3.0...v0.4.0](https://github.com/Magistairs/The-Game-Making-Agent-Art/compare/v0.3.0...v0.4.0).
