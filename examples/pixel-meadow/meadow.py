@@ -127,16 +127,13 @@ class Thing:
 
 
 DETAILS = {"k": ("ink", None), "w": ("glint", None), "B": ("blush", None),
-           "m": ("skin", 1), "s": ("skin", 2), "S": ("skin", 4), "Z": ("skin", 5),
-           "h": ("hair", 2), "H": ("hair", 5), "r": ("hair", 1),
-           "y": ("straw", 2), "Y": ("straw", 5), "g": ("straw", 4), "G": ("straw", 1),
-           "j": ("jacket", 5), "J": ("jacket", 1), "c": ("shirt", 2), "C": ("shirt", 5),
-           "b": ("leather", 2), "x": ("leather", 5), "t": ("trousers", 5), "T": ("trousers", 1),
+           "m": ("skin", 1), "b": ("leather", 2), "a": ("stone", 2),
+           "G": ("straw", 1), "y": ("straw", 2), "g": ("straw", 4), "Y": ("straw", 5),
+           "c": ("shirt", 2), "C": ("shirt", 5),
            "l": ("leaf", 2), "L": ("leaf", 4), "M": ("leaf", 5),
            "p": ("petal", 2), "P": ("petal", 4), "Q": ("petal", 5),
            "u": ("band", 2), "U": ("band", 4), "V": ("band", 5),
-           "1": ("grass", 1), "2": ("grass", 2), "3": ("grass", 3), "4": ("grass", 4),
-           "5": ("grass", 5), "a": ("stone", 2),
+           "2": ("grass", 2), "4": ("grass", 4), "5": ("grass", 5),
            "e": ("path", 5), "d": ("path", 4), "f": ("path", 3), "n": ("path", 1)}
 
 
@@ -145,8 +142,8 @@ FACE = (
     "..hhhhhhhhhhhhhh..",
     ".hhhhhhhhhhhhhhhh.",
     ".hhhhhhhhhhhhhhhh.",
-    ".hhhhsshhhhhhhhhh.",
-    ".hhhssssshhhsshhh.",
+    ".hhhhhsssshhhhhhh.",
+    ".hhhsssssssssshhh.",
     ".hhsssssssssssshh.",
     ".hhsssssssssssshh.",
     ".hhsssssssssssshh.",
@@ -233,8 +230,8 @@ def gatherer():
     thing.add(typed(FACE, 13, 13, "hs"), "hair")
     thing.add(typed(FACE, 13, 13, "s", 0.7, 0.75), "skin")
     thing.shift([(x, y) for x in range(13, 31) for y in range(13, 18)], -1)  # under the brim
-    thing.stamp(("kkk..kkk", ".wk..wk.", ".kk..kk."), 18, 19)
-    thing.stamp(("BB........BB", "BB.m..m..BB.", "....mm......"), 16, 22)
+    thing.stamp(("wk....wk", "kk....kk", "kk....kk"), 18, 19)
+    thing.stamp(("BB........BB", "BB..m..m..BB", ".....mm....."), 16, 22)
     # The braid, over the shoulder.
     for cx, cy, radius in ((28.3, 25.5, 2.4), (28, 28.6, 2.4), (27.6, 31.6, 2.2)):
         thing.add(ball(cx, cy, radius, 2.2), "hair")
@@ -263,14 +260,13 @@ def crown_foot(x):
 DAISY = (".CC.", "CggC", "cgyc", ".cc.")
 PINK = (".QP.", "QggP", "PgyP", ".pp.")
 BLUE = (".VU", "VgU", "Uu.")
-BUD = ("VU", "Uu")
 
 # Leaves: steps from the shade under them.
 LEAVES = ((".++", "+++", "+--", "-.."), ("++.", "+++", "--+", "..-"), (".+.", "+++", "++-", ".--"),
           ("++", "+-", "-."))
 
 
-def bush(cx, base, rx, ry, seed, berries=0):
+def bush(cx, base, rx, ry, seed, blossoms=0):
     """A dome of leaves: the light of the dome, then leaves one step lighter or darker."""
     rng = random.Random(seed)
     cy = base - ry
@@ -289,8 +285,8 @@ def bush(cx, base, rx, ry, seed, berries=0):
             for key, steps in (("+", 1), ("-", -1)):
                 thing.shift([(x + i, y + j) for j, row in enumerate(leaf)
                              for i, cell in enumerate(row) if cell == key], steps)
-    for _ in range(berries):
-        angle, far = rng.uniform(0, math.tau), rng.uniform(0.2, 0.7)
+    for i in range(blossoms):  # along a spiral, so that they spread evenly
+        angle, far = 2.4 * i, 0.8 * math.sqrt((i + 0.5) / blossoms)
         thing.stamp(("QP", "Pp"), round(cx + math.cos(angle) * rx * far),
                     round(cy + math.sin(angle) * ry * far))
     return thing
@@ -337,14 +333,14 @@ CRACK = ("a..", ".a.", ".aa", "..a")
 
 
 def tile(material, variant):
-    """The shades of one ground tile. A detail stays inside it, so any variant goes next to any."""
+    """The shades of one ground tile. No detail touches its border: any variant goes next to any."""
     rng = random.Random(f"{material} {variant}")
     shades = {(x, y): BASE[material] for x in range(TILE) for y in range(TILE)}
     for top in range(0, TILE, CELL):
         for left in range(0, TILE, CELL):
             detail = rng.choice(TILE_DETAILS[material])
-            x = min(left + rng.randrange(CELL), TILE - max(map(len, detail)))
-            y = min(top + rng.randrange(CELL), TILE - len(detail))
+            x = rng.randrange(max(left, 1), min(left + CELL, TILE - max(map(len, detail))))
+            y = rng.randrange(max(top, 1), min(top + CELL, TILE - len(detail)))
             for j, row in enumerate(detail):
                 for i, key in enumerate(row):
                     if key != ".":
@@ -408,7 +404,7 @@ def scene_things():
         (verge(), 0, 0, None),
         (typed_thing((PEBBLE, 83, 12), (PEBBLE, 92, 5), (PEBBLE, 76, 33), (PEBBLE, 45, 78),
                      (PEBBLE, 63, 76), (PEBBLE, 79, 38)), 0, 0, None),
-        (bush(0, 0, 18, 13, 3, berries=12), 108, 28, 0),
+        (bush(0, 0, 18, 13, 3, blossoms=14), 108, 28, 0),
         (bush(0, 0, 18, 15, 11), 14, 38, 0),
         (flowers((BLUE, 0, 2), (BLUE, 6, 5), (BLUE, 9, -1)), 95, 36, None),
         (stone(0, 0, 9, 8, (MOSS, -7, -11), (CRACK, 0, -6)), 104, 63, 0),
@@ -430,7 +426,7 @@ def draw(palette):
     shadow = set()  # slanted, away from the light; the feet of a thing touch it
     for thing, left, top, foot in things:
         if foot is not None:
-            shadow |= {(left + round(x + (foot - y) * 0.3), top + round(foot - (foot - y) * 0.1))
+            shadow |= {(left + round(x + (foot - y) * 0.3), top + round(foot - (foot - y) * 0.2))
                        for x, y in thing.pixels}
     for xy in shadow & pixels.keys():
         material, step = pixels[xy]
