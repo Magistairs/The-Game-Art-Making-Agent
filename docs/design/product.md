@@ -344,7 +344,10 @@ under First use):
   ground colour, outline colour and width, and per asset kind its size, anchor and optional
   height in game units, and whether it is a ground tile that repeats, `groundTile`). Every
   field but `heightUnits` and `groundTile` is required (no default, no preset) and unknown
-  fields are refused; a `groundTile` kind must be `unit` x `unit`. `processes/setup/scripts/contract.py` checks a contract:
+  fields are refused; a `groundTile` kind must be `unit` x `unit`. Any field but the palette and
+  the kinds can be `null`, not decided yet (#381): `contract.py` lists it, the checks that need it
+  are skipped with a `skip` line, and a script that cannot work without it (`still.py`,
+  `sheet.py`, `scene.py`, `asset_data.py`) exits 2 naming it; none invents a value. `processes/setup/scripts/contract.py` checks a contract:
   exit 0 with one summary line per kind, or exit 1 with one line per problem, each starting
   with its field name. `processes/setup/scripts/check_asset.py` (#149) checks one PNG against
   the contract (size, alpha for pixel art, anchor, margin, contrast, outline, and a palette
@@ -470,7 +473,9 @@ or that starts with `-` (#235). A plan names its style contract on a line of its
 `Contract: <path>` (relative to the plan; only a project without a contract leaves it out);
 `plan.py check` then reports a kind the contract lacks and a size that is not the kind's, and
 only checks that the process is `none` or a known one, since a contract kind maps to no
-declared asset kind (#234). A process is planned
+declared asset kind (#234). The size is `?` while the contract leaves that kind's size
+undecided, and only then; `plan.py next` lists the undecided fields of the entry's kind (#381).
+A process is planned
 only if it can run on this machine and covers the kind and style (`none` otherwise). When several
 do, the user chooses from their costs and, for a pixel-art sprite, from the difference between
 `code-drawn` and `agy-sprite` (#347). The

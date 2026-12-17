@@ -132,7 +132,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check_asset.py" <contract
 `still.py` keys out the background, crops the subject and scales it as the sheet script does, to
 the kind's `heightUnits` (else to its size). Commit only once both exit 0. When one does not,
 commit nothing, and put the failing lines (exit 1) or the message (exit 2, usage error) in your
-report. Do not edit the image, and do not run agy again unless the user asks. Without a contract
+report. A `skip` line names a field the contract leaves undecided: report it too. Do not fill in
+that field yourself, do not edit the image, and do not run agy again unless the user asks. Without a contract
 or a kind, say in your report that there was no conversion and no check.
 
 Commit the sprite, its `.agy` image if there is one and `<name>.prompt.md` together. If you
@@ -208,7 +209,8 @@ of a transparent PNG or keys out flat magenta, cuts the frames on empty columns,
 (same scale, feet on one baseline) and writes `<name>-frame1.png`..., `<name>-strip.png`,
 `<name>-strip.json` and previews at x1 and x2 (`.gif` and `.png`). The game reads
 `<name>-strip.json` instead of hard-coding the frame count and size. It prints one line per check and exits with 1 when
-one fails; an invalid contract or an unknown kind is one line and exit 2, with nothing written.
+one fails; an invalid contract, an unknown kind or a field it needs that the contract leaves
+undecided (`null`) is one line and exit 2, with nothing written: never fill in that field yourself.
 It does not change the sheet. A long stride wider than the kind shrinks the whole strip: report
 that the contract's kind is too narrow rather than editing anything.
 
