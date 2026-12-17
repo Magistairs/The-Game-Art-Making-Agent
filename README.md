@@ -147,8 +147,10 @@ that the plugin finds Pillow.
 
 Ask "Set up this project's art", or call `/tgma-art:setup`. It:
 
-1. asks about your style and writes the style document, the palette file and the
-   [style contract](docs/style-contract.md), at paths you confirm;
+1. asks about your style, first only what the first asset needs, and writes the style
+   document, the palette file and the [style contract](docs/style-contract.md), at paths you
+   confirm. "Not decided yet" is a valid answer: the field stays open in the contract, and
+   setup asks it again when an asset needs it;
 2. says which processes can run and what is missing (it installs nothing);
 3. plans the asset kit and makes its first asset.
 

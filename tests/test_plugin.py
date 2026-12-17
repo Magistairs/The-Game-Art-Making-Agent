@@ -51,9 +51,20 @@ class TestPlugin(unittest.TestCase):
         for asked in ("no list to pick from", "how many shades a material has",
                       "where the light comes from", "what kind of outline", "dithering"):
             self.assertIn(asked, questions)
+        # Step 2: "not decided yet" is an answer, and the two wordings that raised questions.
+        for said in ('"Not decided yet" is a valid answer to any question',
+                     "the field is `null` in the contract", "Ask first only what the first asset needs",
+                     "not the game's only ground", "buildings are seen strictly from the front"):
+            self.assertIn(said, questions)
+        flat = " ".join(skill.split())
+        self.assertNotIn("cannot leave a field open", flat)
+        self.assertNotIn("ask for any the answers left open", flat)
+        self.assertIn("one `undecided:` line per field left open", flat)
+        self.assertIn("or `?` when the contract leaves that size undecided", flat)
         self.assertIn('scripts/ramp.py" make <material>', skill)
-        # Step 6: the game data, then the kit check, then the scene.
+        # Step 6: the undecided fields first, then the game data, the kit check and the scene.
         step = skill.split("## 6.")[1].split("## Lit variants")[0]
+        self.assertLess(step.index("Settle what the entry needs"), step.index("tgma-art:<process id>"))
         self.assertLess(step.index("asset_data.py"), step.index("kit_check.py"))
         self.assertLess(step.index("kit_check.py"), step.index("scene.py"))
 
