@@ -148,7 +148,8 @@ palette and the other sprites, which no script does. Say what differs, do not ed
 An animation, such as a walk cycle, is one image holding all its frames, so that the
 character stays the same from one frame to the next. Steps 1 to 5 apply, with what follows:
 a sheet has no `.agy` image and `still.py` does not run on it. The script needs Python 3.11+
-and Pillow: check them before you run agy, and stop if one is missing.
+and Pillow: check them before you run agy, and stop if one is missing. For a standing character that
+only breathes, ask for no sheet: see [Breathing loop](#breathing-loop-without-agy).
 
 **Reference sprite.** Make and accept the character's still sprite first, and name it (its
 `.agy` image when it has one) under `Reference images` in the sheet's prompt. agy changes the
@@ -517,6 +518,24 @@ commit nothing, report the line and propose a change, but run agy again only whe
 strip, its `.json`. Commit the `pixel_grid.py` command with the project too (for instance in its
 README): run on the committed image with the same palette, it rebuilds the asset for free, to the
 same pixels. After a palette change, recolour the asset instead, as below.
+
+## Breathing loop without agy
+
+An idle animation where the character only breathes needs no sheet and no quota: make it from the
+accepted still sprite, smooth or pixel art, at its size in the game and on a transparent background
+(the `.png` of `still.py` or `pixel_grid.py`, not the `.agy` image). Ask agy for a sheet only when
+something else must move. `python` on Windows:
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/breathe.py" <asset folder>/<name>.png <asset folder>/<name>-idle.png --head <rows> --chest <rows> [--depth <pixels>]
+```
+
+Its options, and how to choose them, are in
+[code-drawn](../code-drawn/SKILL.md#breathing-loop-from-a-still-character). Review the motion as for
+any other animation, with `motion_sheet.py` and the checklist as in [Sprite sheet](#sprite-sheet). When
+an item does not hold, change the rows or the depth and run the script again, which is free. Run
+`check_frames.py` on pixel art only and, with a contract, `check_asset.py` on the strip. Commit the
+strip, its `.json` and the command; run it again when the still sprite changes.
 
 ## Recolour pixel art after a palette change
 

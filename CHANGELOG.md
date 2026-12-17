@@ -16,6 +16,9 @@ The plugin is still a work in progress: expect missing features and changes betw
 - The README opens on the animated characters of `examples/sunquest/` and shows its boat; the scene of `examples/kit/` is now in the examples section. The potion, the explosion and the pixel potion share one row. The mercenary example (`examples/agy/`) is removed
 - The pixel-art character and ground drawn by code (`examples/pixel-meadow/`) are redrawn as a composed scene, shown in the README: a herb gatherer on a path, with bushes, stones and flowers, on a ground of several tile variants
 
+### Animation
+- `breathe.py` turns one still character, made by `agy-sprite` or `code-drawn`, into a breathing loop (a strip and its `.json`) with no new image: you give the rows where the head and the chest end, and the depth in pixels
+
 ### Sprites from agy
 - `agy-sprite` makes pixel art: the skill covers the prompt, a guide image that gives agy the size of a pixel beside an accepted character, and the conversion by `pixel_grid.py` at one pixel size for the whole project, whose new `--columns` option leaves out that character. `setup` and `code-drawn` point to both ways to make pixel art
 - `recolour.py` (`agy-sprite`) recolours a pixel art sprite or strip made with agy after a palette change: same drawing, no agy call. It refuses an image with a colour that is not in the old palette, so it does not apply to smooth agy images.
