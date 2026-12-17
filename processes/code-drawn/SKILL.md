@@ -26,6 +26,10 @@ gives the same file.
    chimneys sink in or stand out, within the style document's shading rules.
 5. When a reference image is given, list its details (clothes, straps, face, materials) and draw
    each one the grid can hold: do not simplify the subject unless the style document asks.
+6. A pixel-art sprite (a character, a building) can be made in two ways: here, exact, free and
+   replayed from a script; or by [agy-sprite](../agy-sprite/SKILL.md#pixel-art), with a richer
+   look, agy quota and a committed image. When the project has not chosen, give the user both and
+   let them choose; with no user to ask, go on here.
 
 The palette file is a JSON object of colour names to `#rrggbb` or `#rrggbbaa` strings:
 
@@ -251,8 +255,8 @@ resampling blurs the pixels. Add `--palette-only` to its draw command: it writes
 lists the off-palette colours if a pixel is not a palette colour. Add `palette-only` to its
 `draw:` line too, so that the batch command checks it. Complete examples, under
 `${CLAUDE_PLUGIN_ROOT}`: `examples/pixel-potion/` (a typed grid) and `examples/pixel-meadow/`
-(a character and a ground tile built from shapes; copy its techniques, not its layout: write
-one script per asset).
+(a scene: a character built from shapes on a ground of several tiles; copy its techniques, not its
+layout: write one script per asset).
 
 ## Animation
 
@@ -388,6 +392,9 @@ or unusable input is `failed`.
 - [Rig](../rig/SKILL.md) strips, without a GIF. The script of the base drawing needs its `draw:`
   line, or the old base drawing is used. After a change of shape, do the motion review of the
   `rig` skill. A strip without a recipe is not listed: run `rig.py` on it once more.
+
+The batch does not touch sprites made with agy: recolour the pixel art ones with
+[agy-sprite](../agy-sprite/SKILL.md)'s `recolour.py`.
 
 Commit the batch command with the project (for instance in its README), as the place of a
 transition set's own command.

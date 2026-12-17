@@ -29,8 +29,10 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
 - Code-drawn fixtures: coin and shaded character are re-drawn and compared to their
   reference pixel hashes.
 - Pixel art section of the `code-drawn` skill: stays under 120 lines and its Python examples
-  run; `examples/pixel-meadow/` matches its script (its committed PNG files are compared with
-  what the script draws) and its ground tile passes `tiles.py check`.
+  run.
+- Example meadow (`examples/pixel-meadow/`): three shades or more of each main material in the
+  scene; the ground tile variants differ, pass `tiles.py check` and are never laid next to
+  themselves.
 - `draw.py`: `--preview` enlarges every pixel and leaves the PNG unchanged; `--version`
   names Python and Pillow; output folders are created; a bad palette, a missing colour, a
   missing `draw()` or a non-image result each give one line and exit code 2. An animation
@@ -42,7 +44,7 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
 - `draw.py --palette-only`: accepts palette colours and full transparency, and writes
   nothing on an off-palette pixel.
 - Docs: the `plugin install` lines of every doc match the plugin manifests; every local
-  link and image exists.
+  link and image exists; the README's prose says Antigravity, with `agy` only in code and links.
 - `redraw.py`: reports changed, unchanged, failed and skipped assets on a temporary project;
   writes nothing with `--check` or for a `palette-only` asset with an off-palette pixel;
   writes an animation's strip and frame data (failing a failed frame check or a GIF preview);
@@ -62,6 +64,8 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
 - Example kit (`examples/kit/`, `tests/test_kit.py`): the commands of its `render.json` give the
   committed pixels (PNG and GIF) and data files; `contract.py`, `kit_check.py` and `tiles.py
   check` pass, and `kit_check.py` fails the shop at half scale.
+- Example courier (`examples/courier/`): three shades or more per main material, six different
+  frames or more per direction, and the same head in every frame of a direction.
 - `check_frames.py` (`setup`): reports each defect of a strip drawn in the test with its frame
   and position, passes a clean one, follows the limits of the data file and `--island-size`,
   and gives JSON or a usage error.
@@ -79,8 +83,9 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   the one its data gives, as `check_frames.py` does; `--track` draws the path on the onion skin.
 - `tools/icon.py`: the plugin icon matches what it draws.
 - `tools/render-examples.ps1`: on a copy of `examples/` without `kit/` (covered above), writes the outputs of each folder's
-  `render.json`, a folder it does not know included, exits non-zero when a command fails, and refuses
-  an agy process before running anything.
+  `render.json`, a folder it does not know included, with the GIF frames of the committed previews;
+  exits non-zero when a command fails, and refuses an agy process before running anything.
+- Environment (`tests/test_env.py`): the installed Pillow is the one `requirements.txt` pins.
 - Plugin manifests: both name the author, the marketplace has a description, and no
   `CLAUDE.md` sits at the plugin root.
 - `check.py` (`setup`): reports present, missing and too old prerequisites and which
@@ -101,7 +106,8 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
 - `agy-sprite` skill: asks agy for one image and no shell command; gives the pose guide to
   agy for layout and poses only; commits a still sprite only once `check_asset.py` passes, as
   the `code-drawn` and `rig` skills do for their assets; reviews the motion of a sheet with
-  `motion_sheet.py` and the motion checklist.
+  `motion_sheet.py` and the motion checklist. Its declaration lists pixel art, and the guide script
+  of its pixel art section draws the character's own pixels, enlarged in exact blocks.
 - `setup` skill: step 6 writes the game data before the kit check, and builds the scene after it.
 - `still.py` (`agy-sprite`): turns an agy-like JPEG into a PNG that `check_asset.py` passes,
   and writes nothing when the background cannot be cut out.
@@ -119,7 +125,12 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   test, with even and uneven blocks, into one palette pixel; reads the sailor's committed sheet into
   the frames of the kit, byte-identical on re-run; refuses, with one line and nothing written, an
   image without a regular grid or with another block size, a drawing in 2x2 blocks (one drawn in the
-  test, and the kit's first cottage), and a subject that would be cut.
+  test, and the kit's first cottage), and a subject that would be cut; `--columns` leaves out the
+  character beside the kit's fishing shop.
+- `recolour.py` (`agy-sprite`, no agy call): swaps two colours at once and gives every pixel the new
+  colour of its entry; recolours the kit's committed sailor sheet with the same alpha and drawing,
+  byte-identical on re-run; refuses, with one line and nothing written, an off-palette pixel, an
+  entry in use missing from the new palette or with another alpha, and one old colour with two new ones.
 - `pose.py`: one walking figure per cell on a shared baseline, in proportions that follow
   its height in heads, byte-identical on re-run; front and back views and side-view arms
   are drawn (front and back refuse other than 4 frames).
@@ -156,7 +167,7 @@ test or CI job calls agy.
 
 ## Image outputs in unit tests
 
-No unit test compares against a committed PNG (three exceptions below). A test renders its
+No unit test compares against a committed image (four exceptions below). A test renders its
 fixture into a temporary folder and compares the SHA-256 of the raw pixels (`image.tobytes()`,
 plus size and mode) with a hash kept as text in the repository. A missing reference fails the
 test: a test never skips. Every script takes an explicit seed when it uses randomness.
@@ -164,16 +175,18 @@ test: a test never skips. Every script takes an explicit seed when it uses rando
 The exceptions are `tests/test_icon.py` (the plugin icon, `.claude-plugin/icon.png`, is the
 file under test, so its pixels are compared with what `tools/icon.py` draws),
 `redraw.py --check` on `examples/` without `kit/`, which fails when an example no longer
-matches its script (pixels, not bytes; the same test compares the three PNG files of `examples/pixel-meadow/`
-with what `meadow.py` draws), and `tests/test_kit.py`, which compares every drawn image of
-`examples/kit/`, the scene and the GIFs included, with a new render.
+matches its script (pixels, not bytes), `tests/test_kit.py`, which compares every drawn image of
+`examples/kit/`, the scene and the GIFs included, with a new render, and
+`tests/test_render_examples.py`, which does the same for the GIFs of the other examples.
 
 The functional run is not a unit test: it compares pixels with the images committed in
 `tests/functional/project/`. `transition-tiles` and `rig` (the `examples/rig-walk/` walk) have
 no reference there yet: only their exit code is checked.
 
 An image a doc shows (the README examples) is committed with its script and palette, or, for
-an agy example, with its prompt file: `tests/test_plugin.py` fails on a local link or image
+an agy example, with its prompt file (except `examples/sunquest/`, a temporary exception: a game's own scripts
+finished it and are still in that game's repository, until #397, #398 and #399 bring them into
+the plugin; its boat has no prompt): `tests/test_plugin.py` fails on a local link or image
 that does not exist, and on a `plugin install` line that does not match the manifests.
 Unattended runs rebuild the
 `examples/<name>/` assets declared in a `render.json` with `./tools/render-examples.ps1`: a new
@@ -181,6 +194,6 @@ code-drawn example comes with its `render.json`, so the run that adds it commits
 The scripts of `agy-sprite` are refused there (an agy process): to use a committed agy image, a
 drawing script imports their functions, as `examples/kit/agy.py` does.
 They cannot render any other committed image: a ticket that adds or changes one is done in an
-interactive session, or split so that its runner part commits no rendered image. Two cannot be
+interactive session, or split so that its runner part commits no rendered image. One cannot be
 split, as a test fails once the script or palette no longer matches the PNG: the plugin icon
-(`tools/icon.py`) and `examples/pixel-meadow/`, whose scene only `meadow.py` itself writes.
+(`tools/icon.py`).

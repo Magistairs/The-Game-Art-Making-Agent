@@ -4,80 +4,105 @@
 
 [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
-A Claude Code plugin of processes to make game assets that work together in play: coherent kits
-of characters, buildings and tiles, 2D animation, top-down and three-quarter views, pixel art
-first.
+A Claude Code plugin to make 2D game assets that work together in play: coherent kits of
+characters, buildings and ground tiles, still or animated, pixel art first.
+
+<a href="examples/sunquest/README.md"><img src="examples/sunquest/walk.gif" alt="An animated pixel-art sailor with a white and blue cap and a shoulder bag, walking in four directions: toward the viewer, left, right and away"></a>
+
+<a href="examples/sunquest/README.md"><img src="examples/sunquest/characters.gif" alt="Seven animated pixel-art characters, breathing: the sailor, an old woman with a rope, an old man with a lantern, a woman in an apron, a gardener with a potted plant, a child with a toy boat and a craftsman"></a>
+
+Characters of Sunquest, a game in development. Antigravity drew them, then the game's own scripts
+finished them: cutting, size, outline and breathing. They show the level of finish to aim for; no
+single command of the plugin makes them ([how they were made](examples/sunquest/README.md)).
+
+## What it does beyond drawing an image
+
+An image generator gives one picture. A game needs many that share a style, a scale and a
+palette, and that the game can load. The plugin does the work around the drawing:
+
+- **One style for the whole game.** Claude asks about the game's look once, with no preset style,
+  and writes a style document, a palette and a *style contract*: the sizes and rules a script can
+  check. Every later drawing follows them ([set up a project](#set-up-a-project)).
+- **A list of the assets to make.** The kit is planned from the game's design documents, or from
+  a list given by the user, in a file that stays editable. Assets are then made one at a time, on
+  request.
+- **Generated images turned into game assets.** Scripts take the images of
+  [Antigravity](https://antigravity.google) (called through `agy`, its command-line tool), remove
+  the background, cut the frames of an animation and align them on their feet; cutting out a single
+  sprite, and scaling to the game's size, need the style contract. An image that fails a check is
+  neither committed nor retouched, and a new try uses quota again.
+- **Animation.** Walk cycles and other movements, in the directions the game needs, are generated,
+  drawn by code or, for a character seen from one side, posed from separate parts (a rig). Scripts
+  check the frames, then Claude reviews the motion against a checklist, which generated walks do
+  not always pass ([two ways to animate](#two-ways-to-animate-a-character)).
+- **Ground that repeats.** Seamless tiles, checked for visible seams, and the 16 tiles that join
+  two grounds, such as grass and sand.
+- **Checks of each asset and of the kit.** With a style contract, scripts compare sizes, scale and
+  colours, and a scene shows the assets together at their real size. Whether they look good stays
+  a human decision ([verify your assets](#verify-your-assets)).
+- **Data for the game.** A small file next to an asset tells the game where its feet are and which
+  tiles it blocks, so these numbers are not hard-coded.
+- **Assets that can be made again.** The drawing scripts and prompts are committed with the images,
+  so every scripted asset can be redrawn at once after a palette change. A script gives the same
+  pixels with the same Pillow version; an Antigravity prompt gives the same style, not the same
+  image.
+
+## Examples
+
+### A boat from a real game
+
+<a href="examples/sunquest/README.md"><img src="examples/sunquest/boat.png" alt="A pixel-art wooden sailing boat with a patched cream sail, the sailor standing on its deck" width="640"></a>
+
+Also from Sunquest, like the characters at the top of this page. Antigravity drew the hull, the mast
+and the sail as separate pieces; the game's own scripts cut and assembled them
+([how it was made](examples/sunquest/README.md)).
+
+### A kit made with the plugin
 
 <a href="examples/kit/README.md"><img src="examples/kit/scene.png" alt="A pixel-art scene: a cottage with an orange roof and a fishing shop with a blue roof on grass, a sand path between them, a sailor in a straw hat and a shopkeeper on the path"></a>
 
 The example kit, as one scene ([commands and files](examples/kit/README.md)). Characters,
-buildings and grounds come from agy images, converted to the kit's pixel grid and palette by a
-script of the example; scripts lay agy's grass tufts and sand ripples out as seamless tiles and
-build the shore between them. A script checks everything against one style contract.
+buildings and grounds come from Antigravity images, converted to the kit's pixel grid and palette
+by a script of the example; scripts lay Antigravity's grass tufts and sand ripples out as seamless
+tiles and build the shore between them. A script checks everything against one style contract.
 
-Each process ships a declaration, `process.json`, so that you can pick the one that fits your
-constraints. It states:
+### Two ways to animate a character
 
-- its mode: it runs unattended, or needs a step from you;
-- its backend: the outside generator it calls, if any;
-- its cost, and the API keys it needs;
-- the licence of its output;
-- the styles it covers;
-- how its output is verified.
+The same need, a walk cycle, made by two processes of the plugin:
 
-**Pixel art** is a style of `code-drawn` only: a script draws it on your pixel grid, with your
-palette colours. agy can imitate the look, off any exact grid: true pixel sprites from agy and pixel post-processing (downscaling or palette
-reduction of generated images) are out of scope.
-
-## Two ways to animate a character
-
-The same need, a walk cycle, made by two different processes of this plugin:
-
-| `agy-sprite`: a generated sprite sheet | `code-drawn`: a script that draws each frame |
+| Generated by Antigravity (`agy-sprite`) | Drawn by code (`code-drawn`) |
 |---|---|
 | <img src="examples/sailor/walk.gif" alt="An animated young sailor with a wide straw hat and a red jacket, walking toward the viewer" height="256"> | <img src="examples/courier/courier-walk.gif" alt="An animated pixel-art courier with a red cap and a blue tunic, walking in four directions: down, left, right and up" height="384"> |
-| [reference drawing](examples/sailor/frame1.jpg) and its [prompt](examples/sailor/frame1.prompt.md), [sheet from agy](examples/sailor/walk-sheet.jpg) and its [prompt](examples/sailor/walk-sheet.prompt.md) | [script](examples/courier/courier-walk.py), [palette](examples/courier/palette.json), [sprite sheet](examples/courier/courier-walk.png), [frame data](examples/courier/courier-walk.json) |
+| Antigravity draws the character once, then all the frames in one image, from that reference. A script cuts, aligns and checks them. | Claude writes a Python script that places each pixel and assembles each frame. |
+| Detailed, rounded shapes. Uses Antigravity's quota, with one image per direction (left can mirror right). This preview is scaled, so its pixels follow no exact grid or palette; for true pixel art, a script reads the same sheet at its own grid, as in the [example kit](examples/kit/README.md). | True pixel art, 32x48 here, with exact palette colours. Free, and a colour or a pose is a one-line edit. Shapes stay simpler and blockier at this size. |
+| [How it was made](examples/sailor/README.md) | [How it was made](examples/courier/README.md) |
 
-**Generated sprite sheet (the sailor).** An image generator draws, a script cuts and checks.
+### Free art that a script can redraw
 
-1. agy draws the character once, standing. That drawing is the reference.
-2. agy gets the reference and a prompt that describes every frame (which leg steps, how the arms
-   swing, when the body rises), and returns the four frames in one image, so the character stays
-   the same from one frame to the next.
-3. [`sheet.py`](processes/agy-sprite/scripts/sheet.py) removes the magenta background, cuts the
-   frames, aligns them on their feet, scales them to the game's size and checks them.
+Each one is a Python script and a palette file, with no generator, account or key. Run the script
+again to redraw it, for example after a palette change.
 
-It gives a detailed, rounded character. It uses your agy quota, each direction needs its own
-sheet, and a new run gives the same style, not the same image. The sailor looks like pixel art,
-but its pixels follow no exact grid or palette.
+<a href="examples/pixel-meadow/README.md"><img src="examples/pixel-meadow/meadow-preview.png" alt="A pixel-art herb gatherer with a straw hat, an auburn braid and a purple jacket holds flowers on a dirt path across a meadow, between bushes, stones and flowers" width="600"></a>
 
-**Drawn by code (the courier).** No generator: Claude writes a Python script.
+A character and the meadow around it, 120x84 pixels shown at 5x: every pixel comes from the script
+([how it was made](examples/pixel-meadow/README.md)).
 
-1. The script holds the character as small grids of letters, one letter per pixel and one
-   palette colour per letter: one head and body per view (front, back, side) and a few leg poses.
-2. Each frame is assembled from them: the legs change, the body drops by one pixel on each step,
-   and the left side is the right one mirrored.
-3. [`draw.py`](processes/code-drawn/scripts/draw.py) runs the script, checks the frames and writes
-   the sprite sheet, its frame data and the GIF.
+| [Potion icon](examples/potion/README.md) | [Explosion, 8 frames](examples/explosion/README.md) | [Potion, 16x16](examples/pixel-potion/README.md) |
+|---|---|---|
+| <img src="examples/potion/potion.png" alt="A red health potion in a round glass flask" width="96"> | <img src="examples/explosion/explosion.gif" alt="An animated explosion: flash, fireball, smoke and sparks" width="96"> | <img src="examples/pixel-potion/pixel-potion-preview.png" alt="A red health potion in pixel art" width="64"> |
 
-It gives true pixel art, 16x24 here, with exact palette colours. It is free, and the same script
-gives the same pixels on every run, so a colour or a pose is a one-line edit. At this size the
-shapes stay simpler and blockier.
+A [walk made with a rig](examples/rig-walk/README.md) is also in the examples.
 
-Re-run either from the repository root (agy is not needed to cut the sheet again):
+## Install
 
-```
-python processes/agy-sprite/scripts/sheet.py examples/sailor/walk-sheet.jpg sailor-walk --frames 4 --height 96 --ground "#8fc15c" --walk
-python processes/code-drawn/scripts/draw.py examples/courier/courier-walk.py examples/courier/palette.json courier-walk.png --palette-only --preview courier-walk.gif --scale 8 --ground "#8fc15c"
-```
-
-## Prerequisites
+### Prerequisites
 
 - [Claude Code](https://claude.com/claude-code).
 - Python 3.11 or newer, with `venv`.
 - Pillow, the Python imaging library.
-- PowerShell 7 (`pwsh`) is optional: only contributors need it, to run this repository's
-  tests.
+- Antigravity is optional, only for generated images: see
+  [What each process needs](#what-each-process-needs).
+- PowerShell 7 (`pwsh`) is optional: only contributors need it, to run this repository's tests.
 
 Install Python and Pillow in a virtual environment in your game project's folder.
 
@@ -101,11 +126,10 @@ pip install pillow
 If PowerShell refuses to run the activation script, use `.venv\Scripts\activate.bat` in
 `cmd` instead.
 
-Start `claude` from the terminal where the environment is active, so that the processes find
-Pillow. Do not commit `.venv/`. To get identical pixels when you re-run a code-drawn asset,
-keep the same Pillow version (pin it in your project's requirements).
+Do not commit `.venv/`. To get identical pixels when you re-run a code-drawn asset, keep the same
+Pillow version (pin it in your project's requirements).
 
-## Install
+### The plugin
 
 The same commands on Linux and Windows:
 
@@ -114,125 +138,130 @@ claude plugin marketplace add Magistairs/The-Game-Making-Agent-Art
 claude plugin install tgma-art@the-game-making-agent-art
 ```
 
-## Set up your project
+## First use
 
-In a new project, or when a process fails on a missing style document, palette or tool, call
-`/tgma-art:setup`. It asks about your style, writes your own style document, palette file and
-[style contract](docs/style-contract.md), on which every check depends, at paths you confirm,
-and says which processes can run and what is missing. It then plans your asset kit from your game design (or from your own list) in a file you can
-edit, and makes the first asset with its planned process. It installs nothing.
+Start `claude` in your game project's folder, from the terminal where the environment is active, so
+that the plugin finds Pillow.
+
+### Set up a project
+
+Ask "Set up this project's art", or call `/tgma-art:setup`. It:
+
+1. asks about your style and writes the style document, the palette file and the
+   [style contract](docs/style-contract.md), at paths you confirm;
+2. says which processes can run and what is missing (it installs nothing);
+3. plans the asset kit and makes its first asset.
+
+Call it again when a process fails on a missing style document, palette or tool.
+
+### Ask for assets
+
+Then ask in plain words, for example:
+
+- "Make the next asset of the kit plan."
+- "Draw a health potion icon in pixel art, by code."
+- "Generate the main character with Antigravity, then its walk down, left, right and up."
+- "Make grass and sand ground tiles, then the transition tiles between them."
+- "I changed the palette: redraw every asset drawn by code."
+- "Show the whole kit as one scene."
 
 ## Choose a process
 
-| Process | Makes | `mode` | `backend` | `cost` |
-|---|---|---|---|---|
-| [`code-drawn`](processes/code-drawn/process.json) | sprites, icons, UI, effects, backgrounds, drawn by a Pillow script | `unattended` | `none` | `free` |
-| [`agy-sprite`](processes/agy-sprite/process.json) | sprites generated by [agy](https://antigravity.google), the Antigravity CLI (installed and signed in by you) | `unattended` | `agy` | `subscription-quota` |
-| [`agy-tiles`](processes/agy-tiles/process.json) | seamless ground tile textures, cut from one agy image of materials (not pixel art, not transition tiles) | `unattended` | `agy` | `subscription-quota` |
-| [`transition-tiles`](processes/transition-tiles/process.json) | the 16 transition tiles between two ground tiles you already have, built by script | `unattended` | `none` | `free` |
-| [`rig`](processes/rig/process.json) | the animation strip of one drawn character, posed from rigid parts, for a character seen from one side | `unattended` | `none` | `free` |
+A *process* is one way to make an asset. Claude can pick it with you while it plans the kit; to
+choose yourself, name it in your request or call its skill, `/tgma-art:<process>`. Each one runs
+without a step from you.
 
-The table is a summary. Each `process.json` is the full declaration, and
-[docs/declaration.md](docs/declaration.md) defines its fields. Compare them with your
-project's constraints.
+| Process | Makes | Uses Antigravity | Cost |
+|---|---|---|---|
+| `code-drawn` | sprites, icons, UI, effects, backgrounds, drawn by a Pillow script | no | free |
+| `agy-sprite` | generated sprites and animation sheets, pixel art included | yes | your Antigravity quota |
+| `agy-tiles` | seamless ground tile textures, cut from one generated image of materials (not pixel art, not transition tiles) | yes | your Antigravity quota |
+| `transition-tiles` | the 16 transition tiles between two ground tiles you already have, built by script | no | free |
+| `rig` | the animation strip of one drawn character, posed from rigid parts, for a character seen from one side | no | free |
 
-For example, if you want **no external tool**, keep the processes with `"backend": "none"`:
-`code-drawn`, `rig` and `transition-tiles` remain, and only `code-drawn` draws an asset from nothing.
-The mode would not decide, since all these processes are `unattended`.
-(`setup` makes no asset of its own: its `assetKinds` is empty, so it is not one of the
-choices.)
+For example, with **no external tool**, `code-drawn`, `rig` and `transition-tiles` remain, and only
+`code-drawn` draws an asset from nothing.
 
-Then ask Claude to use the chosen process, or call its skill:
-`/tgma-art:code-drawn`, `/tgma-art:agy-sprite`,
-`/tgma-art:agy-tiles`, `/tgma-art:transition-tiles` or `/tgma-art:rig`. All that draw or generate need your
-project's own style document and palette file, which `setup` helps you write: the plugin has no
-default style.
+**Pixel art** characters and buildings can be made in two ways, both on your pixel grid and with
+your palette colours. `agy-sprite` gives a richer look: it uses your Antigravity quota, and a script
+reads the committed image, each drawn block becoming exactly one pixel, never scaled or blurred.
+`code-drawn` is exact and free, and replays the asset from a script.
 
 ## What each process needs
 
-**`code-drawn`**: Python 3.11+ and Pillow (see [Prerequisites](#prerequisites)). Nothing else: it
-is free and uses no external tool.
+| Process | Python 3.11+ and Pillow | Style document and palette file | Also |
+|---|---|---|---|
+| `code-drawn` | yes | yes | |
+| `rig` | yes | yes | a drawing of the character's parts. One way to animate, not the default: see [when to choose it](processes/rig/SKILL.md#rig-or-frame-by-frame) |
+| `transition-tiles` | yes | no | two seamless square ground tiles of one size |
+| `agy-sprite` | Python always; Pillow for an animation sheet, for pixel art, and for a still sprite of a project with a style contract | yes | Antigravity |
+| `agy-tiles` | yes | yes | Antigravity |
 
-**`transition-tiles`**: the same, plus two seamless square ground tiles of one size.
+Without Antigravity, use `code-drawn`. To add it:
 
-**`rig`**: the same as `code-drawn`, plus a drawing of the character's parts. It is one way to
-animate, not the default: see [when to choose it](processes/rig/SKILL.md#rig-or-frame-by-frame).
+1. Install its command-line tool, `agy`, and sign in, as
+   [antigravity.google](https://antigravity.google) explains.
+2. In a new terminal, check that it is on your PATH: `command -v agy` on Linux, `Get-Command agy`
+   on Windows.
 
-**`agy-sprite`** and **`agy-tiles`** (optional): `agy`, the Antigravity CLI, on your PATH, and
-Python 3.11+ (for their scripts). They use agy's own quota. Pillow is also needed for `agy-tiles`,
-for an `agy-sprite` sprite sheet, to cut and check its frames, and for a still sprite of a
-project with a style contract, to scale and check it. To add agy:
-
-1. Install agy and sign in, as [antigravity.google](https://antigravity.google) explains.
-2. In a new terminal, check that it is found: `command -v agy` on Linux, `Get-Command agy` on
-   Windows.
-
-Without agy, use `code-drawn`.
+Google's terms for Antigravity apply to the images it generates: check them before you publish.
 
 ## Verify your assets
 
-To judge whether your assets look alike, `python <plugin>/processes/setup/scripts/contact_sheet.py <asset folder> <output.png> --ground "#rrggbb"` (`<plugin>` is this plugin's folder) puts them side by side on your game's ground colour (`--scale N` enlarges them, `--palette <palette.json>` also counts the pixels off your palette). This contact sheet is a review aid: do not commit it with the assets unless your project wants it.
+`setup` runs the last three commands itself as it makes the assets of the kit. To run one by hand,
+replace `<plugin>` with this plugin's folder (`python3` instead of `python` on Linux).
 
-To check that the assets of a project with a style contract agree on scale and palette and pass the checks of `check_asset.py`, `python <plugin>/processes/setup/scripts/kit_check.py <contract.json> <kit.json>` measures every asset of a [kit list](docs/style-contract.md#check-the-kit); `setup` keeps that list and runs the check as it makes your assets.
-
-To judge them as the player sees them, `python <plugin>/processes/setup/scripts/scene.py <contract.json> <scene.json> <output.png>` places your tiles and objects on a grid at their real size, from a [scene file](docs/style-contract.md#mock-up-of-a-game-screen); `setup` proposes that file once your kit has a ground tile and an object, then adds each new asset to it.
-
-To let your game load where an asset's feet are and which tiles it blocks, instead of hard-coding them, `python <plugin>/processes/setup/scripts/asset_data.py <contract.json> <asset.png> --kind <name> [--footprint <columns>x<rows>]` writes `<asset>.json` next to the PNG, in the [asset data format](docs/style-contract.md#asset-data-for-a-game). `setup` runs it for each asset of a kind with `heightUnits`; run it again, with the same `--footprint`, when you redraw the image.
-
-## Examples
-
-Drawn by the code-drawn process: with the same Pillow version (13.0.0 here), a Python script
-and a palette file give the same PNG on every run, with no generator, account or key.
-
-| Potion icon (128x128) | Explosion, 8 frames (preview 4x) | Pixel-art potion, 16x16 (preview 8x) |
-|---|---|---|
-| <img src="examples/potion/potion.png" alt="A red health potion in a round glass flask" width="128"> | <img src="examples/explosion/explosion.gif" alt="An animated explosion: flash, fireball, smoke and sparks" width="256"> | <img src="examples/pixel-potion/pixel-potion-preview.png" alt="A red health potion in pixel art" width="128"> |
-| [script](examples/potion/potion.py), [palette](examples/potion/palette.json) | [script](examples/explosion/explosion.py), [palette](examples/explosion/palette.json), [sprite strip](examples/explosion/explosion.png), [frame data](examples/explosion/explosion.json) | [script](examples/pixel-potion/pixel-potion.py), [palette](examples/pixel-potion/palette.json), [sprite](examples/pixel-potion/pixel-potion.png) |
-
-Re-draw the potion from `examples/potion/`:
+**Do they look alike?** A contact sheet puts the assets side by side on the game's ground colour.
+`--scale N` enlarges them, `--palette <palette.json>` also counts the pixels off the palette. It is
+a review aid: do not commit it with the assets unless your project wants it.
 
 ```
-python ../../processes/code-drawn/scripts/draw.py potion.py palette.json potion.png
+python <plugin>/processes/setup/scripts/contact_sheet.py <asset folder> <output.png> --ground "#rrggbb"
 ```
 
-Re-draw the explosion strip, its frame data and its GIF from `examples/explosion/`:
+**Do they follow the style contract?** This measures every asset of a
+[kit list](docs/style-contract.md#check-the-kit): scale, palette, and the
+[checks of a single asset](docs/style-contract.md#check-an-asset).
 
 ```
-python ../../processes/code-drawn/scripts/draw.py explosion.py palette.json explosion.png --preview explosion.gif --scale 4 --ground "#282c3c"
+python <plugin>/processes/setup/scripts/kit_check.py <contract.json> <kit.json>
 ```
 
-Re-draw the pixel potion and its preview from `examples/pixel-potion/`:
+**How does the player see them?** This places tiles and objects on a grid at their real size, from
+a [scene file](docs/style-contract.md#mock-up-of-a-game-screen). `setup` proposes that file once the
+kit has a ground tile and an object, then adds each new asset to it.
 
 ```
-python ../../processes/code-drawn/scripts/draw.py pixel-potion.py palette.json pixel-potion.png --preview pixel-potion-preview.png
+python <plugin>/processes/setup/scripts/scene.py <contract.json> <scene.json> <output.png>
 ```
 
-A richer pixel-art example, a 32x32 character and ground tile built from shapes with shades of
-each material, is in `examples/pixel-meadow/`: [style document](examples/pixel-meadow/style.md),
-[script](examples/pixel-meadow/meadow.py), [palette](examples/pixel-meadow/palette.json). Run
-`python meadow.py` there to draw its PNG files, one of them a mock-up of the character on a
-repeated ground (`meadow-scene.png`).
+**Where does the game place them?** This writes `<asset>.json` next to the PNG, in the
+[asset data format](docs/style-contract.md#asset-data-for-a-game). `setup` runs it for each asset of
+a kind with `heightUnits` (what stands in the world). Run it again, with the same `--footprint`,
+when you redraw the image.
 
-Made with agy (the agy-sprite process), on 2026-12-13, for a game. An agy run is not
-replayable to the pixel: a new run of the same prompt gives the same style, not the same image.
+```
+python <plugin>/processes/setup/scripts/asset_data.py <contract.json> <asset.png> --kind <name> [--footprint <columns>x<rows>]
+```
 
-| Mercenary, illustrated (transparent PNG from agy) |
-|---|
-| <img src="examples/agy/realistic.png" alt="A burly mercenary with a headband, tattoo and shoulder plate, holding a rifle with cyan lights" height="240"> |
-| [prompt](examples/agy/realistic.prompt.md) (its style and palette come from the game's own design docs) |
+## Process declarations
 
-The same mercenary asked for chunkier, then a 4-frame walk cycle drawn in one image with that
-sprite as reference:
+Each process ships a declaration, `process.json`, that a tool such as The Game Making Agent can read
+to choose one that fits a project's constraints:
+[`code-drawn`](processes/code-drawn/process.json), [`agy-sprite`](processes/agy-sprite/process.json),
+[`agy-tiles`](processes/agy-tiles/process.json),
+[`transition-tiles`](processes/transition-tiles/process.json), [`rig`](processes/rig/process.json).
+It states:
 
-| Walk cycle, 4 frames (preview) | Reference sprite |
-|---|---|
-| <img src="examples/agy/walk.gif" alt="An animated burly mercenary with a headband walking to the right, holding a rifle" height="200"> | <img src="examples/agy/reference.png" alt="The same mercenary standing, side view" height="200"> |
-| [prompt](examples/agy/walk-sheet.prompt.md), [sheet from agy](examples/agy/walk-sheet.jpg) | [prompt](examples/agy/reference.prompt.md) (its style and palette come from the game's own design docs) |
+- `mode`: it runs `unattended`, or needs a step from you;
+- `backend`: the outside generator it calls (`agy`), or `none`;
+- `cost`, and the API `keys` it needs (none of these processes needs one);
+- the licence of its output;
+- the kinds of assets and the styles it covers;
+- how its output is verified, and what is committed to make it again.
 
-agy returned the sheet as a JPEG on a flat magenta background. This preview was made by a
-one-off Pillow step; the agy-sprite process now does it with
-[`sheet.py`](processes/agy-sprite/scripts/sheet.py), which keys out the magenta, cuts the
-frames, aligns them on their feet and checks them.
+[docs/declaration.md](docs/declaration.md) defines every field. `setup` has a declaration too, with
+no asset kind, since it makes no asset of its own.
 
 ## Licence
 

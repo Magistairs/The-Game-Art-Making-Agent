@@ -8,7 +8,7 @@ claim below is an **estimate** unless a link says otherwise. No sales or user fi
 Solo developers using Claude Code without art skills, with or without tgma, making 2D
 games that need assets which work together in play: pixel art first, seen top-down or at 3/4,
 with characters, buildings and tiles of one kit, and 2D animation. Flat shapes and simple
-illustration stay covered. First users: the tgma games Breakthru and Greenwood.
+illustration stay covered. First users: the tgma games Breakthru, Greenwood and Sunquest.
 
 ## Comparable tools
 
@@ -40,8 +40,8 @@ and a palette as the consistency levers; planning a coherent kit from the game d
 ## What we improve
 
 Almost every tool targets pixel art, one asset at a time; free code-drawn pixel tools exist
-(Pixelbolt, pixel-art-gen, codeart2d), so pixel art alone is not our difference. Our M3 goal
-is to make the assets of one game fit together: a style contract per project, checks by
+(Pixelbolt, pixel-art-gen, codeart2d), so pixel art alone is not our difference. Since M3,
+the assets of one game are made to fit together: a style contract per project, checks by
 script that every asset and the whole kit share its view, scale, outline and palette,
 animation and transition tiles in the same grid, and a scene mock-up at real scale. Image
 models already give beautiful renders with no link to gameplay; we do not compete there.
@@ -56,8 +56,7 @@ screens, key art); hosted credits; providers billed per use.
 
 A machine-readable declaration per process (unattended or human, cost and keys, licence,
 styles, verification), so tgma can choose; every asset committed with its recipe so it can
-be made again. Planned for M3: every asset checked by script against the project's style
-contract.
+be made again; assets and kits checked by script against the project's style contract (M3).
 
 ## What this tool brings
 
@@ -68,16 +67,17 @@ animation, top-down and 3/4 views) for agent-made games, choosable by tgma, with
 
 M1 is unchanged: the declaration format is the difference, and M1 proves it. The kit
 planning idea goes to the setup assistant, after M1. Since 2026-12-14 the goal is game
-assets that work together in play ([decisions.md](decisions.md)); M3 proves it with one
-coherent top-down pixel-art kit.
+assets that work together in play ([decisions.md](decisions.md)); M3 proved it with one
+coherent top-down pixel-art kit (accepted on 2026-12-16).
 
 ## Decisions
 
 - Post-processing: our own process with local scripts, no third-party MCP.
 - Coherent kit planning: in the setup assistant, after M1.
 - Scope: game assets that work together in play, pixel art first (2026-12-14, see
-  [decisions.md](decisions.md)), drawn by code or read from an agy image, one pixel per drawn
-  block (2026-12-16); no approximate conversion of an image to pixel art; no standalone
+  [decisions.md](decisions.md)), drawn by code (`code-drawn`: exact, free, replayed from a script)
+  or read from a committed agy image, one pixel per drawn block (`agy-sprite`: richer look, agy
+  quota) (2026-12-16); no approximate conversion of an image to pixel art; no standalone
   illustrations.
 - pixelforge-mcp: beside this plugin, no link; a pixel-art project installs it itself.
 
