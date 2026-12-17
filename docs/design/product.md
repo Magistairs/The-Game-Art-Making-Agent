@@ -1,6 +1,15 @@
 # The Game Making Agent: Art — product design
 
-Current milestone: to be proposed for phase production
+Current milestone: #383 M4: a kit made with the plugin is played in a real game, and can be recoloured
+
+## Exit criteria
+
+- [ ] A unit test gives `contract.py` a contract where the size of one kind is undecided: it exits 0 and names that field, and `kit_check.py` skips the checks that need it while still failing another asset drawn at half scale (#381).
+- [ ] A unit test reads the declarations alone: for a pixel-art sprite they select both `code-drawn` and `agy-sprite`, and with the constraint `backend: none` they no longer select `agy-sprite` (#347).
+- [ ] A unit test recolours a pixel-art sprite made from a committed agy image after a palette change: same shape and alpha, every opaque pixel in the new palette, no agy call (#362).
+- [ ] `./tools/test.ps1` passes on `develop`, in GitHub Actions on Linux and Windows.
+- [ ] (human) In Sunquest, one screen loads at least one animated character, one building or large object and one ground tile made with the plugin, each committed with its script or prompt, and `kit_check.py` exits 0 on their kit list (output quoted in this epic).
+- [ ] (human) Playing that screen, the owner accepts the scale of the assets side by side, the contrast of the character with the ground and the walk without sliding feet (verdict quoted in this epic, yes or no for each).
 
 Last milestone: M3 — **A coherent top-down pixel-art kit, checked by script and shown as one scene** (#163), accepted by the human on 2026-12-16
 

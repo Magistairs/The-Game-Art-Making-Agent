@@ -105,3 +105,9 @@
 - **Why:** the human does not want to set up another project for a proof. Sunquest already uses the plugin, so the contract and the plan will serve a real game, and the run shows whether the questions are clear to a real user.
 - **Replaces:** the M3 exit criterion "In the plugin's test project, a run of `setup` writes a style contract..." (product.md) and the choice of 2026-12-15 on #304 (a run in `tests/functional/project/`). The entry of 2026-12-12 on the first users still holds: the functional tests stay in this repository, and Sunquest joins Breakthru and Greenwood as a user.
 - **Refused:** a run in the test project; a new project made for the proof.
+
+## 2026-12-17 M4 is the next milestone, played in Sunquest
+- **Decision:** M4 (#383) is the next milestone, "a kit made with the plugin is played in a real game, and can be recoloured". It replaces M3 as the current milestone. The game is Sunquest.
+- **Why:** M3 proved a coherent kit inside this repository as a still mock-up. The goal of the plugin is assets that work together in play, and no exit criterion has tested that yet. In Sunquest, M3 only asked for the contract and the kit plan, not for the assets. A real kit, carried to the screen of a game, is the most likely way to find the next problems.
+- **Replaces:** the line "Current milestone: to be proposed for phase production" in product.md (which named no milestone for the production phase).
+- **Refused:** a kit of interface assets first (icons, panels, buttons), as it adds scope before the existing scope is proven in a game.
