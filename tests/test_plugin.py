@@ -142,6 +142,17 @@ class TestPlugin(unittest.TestCase):
         selected = [d["id"] for d in declarations if d["assetKinds"] and d["backend"] == "none"]
         self.assertEqual(sorted(selected), ["code-drawn", "rig", "transition-tiles"])
 
+    def test_pixel_art_sprite_selects_code_drawn_and_agy_sprite(self):
+        # M4 exit criterion: the declarations alone offer both ways of making pixel art.
+        declarations = [
+            json.loads(path.read_text(encoding="utf-8"))
+            for path in (ROOT / "processes").glob("*/process.json")
+        ]
+        pixel_art = [d for d in declarations if "sprites" in d["assetKinds"] and "pixel art" in d["styles"]]
+        self.assertEqual(sorted(d["id"] for d in pixel_art), ["agy-sprite", "code-drawn"])
+        # With the constraint `backend: none`, agy-sprite is dropped.
+        self.assertEqual([d["id"] for d in pixel_art if d["backend"] == "none"], ["code-drawn"])
+
     def test_changelog_version_matches_plugin_version(self):
         # The newest version section in CHANGELOG.md (ignoring Unreleased) must match
         # the version in .claude-plugin/plugin.json.
