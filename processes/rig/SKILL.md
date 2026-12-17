@@ -154,7 +154,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check_asset.py" <contract
 to ask, skip the check and say so in your report: do not guess a kind. The check measures each
 frame from `<out>.json`, and `<kind>` is the kind of one frame.
 On exit 1, fix the rig, the poses or the parts, run `rig.py` again and check again: commit the
-strip only once the check exits 0. Move the rig in its frame rather than relaxing a limit. On
+strip only once the check exits 0. Report its `skip` lines (a check that needs a field the
+contract leaves undecided). Move the rig in its frame rather than relaxing a limit. On
 exit 2 (usage error), commit nothing and report the message.
 
 A complete walk is in [examples/rig-walk](../../examples/rig-walk/README.md).

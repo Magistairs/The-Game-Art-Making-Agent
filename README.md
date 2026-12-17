@@ -147,8 +147,10 @@ that the plugin finds Pillow.
 
 Ask "Set up this project's art", or call `/tgma-art:setup`. It:
 
-1. asks about your style and writes the style document, the palette file and the
-   [style contract](docs/style-contract.md), at paths you confirm;
+1. asks about your style, first only what the first asset needs, and writes the style
+   document, the palette file and the [style contract](docs/style-contract.md), at paths you
+   confirm. "Not decided yet" is a valid answer: the field stays open in the contract, and
+   setup asks it again when an asset needs it;
 2. says which processes can run and what is missing (it installs nothing);
 3. plans the asset kit and makes its first asset.
 
@@ -194,7 +196,7 @@ reads the committed image, each drawn block becoming exactly one pixel, never sc
 | `code-drawn` | yes | yes | |
 | `rig` | yes | yes | a drawing of the character's parts. One way to animate, not the default: see [when to choose it](processes/rig/SKILL.md#rig-or-frame-by-frame) |
 | `transition-tiles` | yes | no | two seamless square ground tiles of one size |
-| `agy-sprite` | Python always; Pillow for an animation sheet, for pixel art, and for a still sprite of a project with a style contract | yes | Antigravity |
+| `agy-sprite` | Python always; Pillow for an animation sheet, for a sheet of several objects, for pixel art, and for a still sprite of a project with a style contract | yes | Antigravity |
 | `agy-tiles` | yes | yes | Antigravity |
 
 Without Antigravity, use `code-drawn`. To add it:

@@ -6,19 +6,32 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Style contract and setup
+- `setup` accepts "not decided yet" as the answer to any question and writes `null` in the style contract instead of a guess. It asks first only what the first asset needs (the game and its references, the view, pixel art or not, the colours, and the size and anchor of the first asset's kind), shows what is still open, and asks each open field when an asset needs it. A kit plan gives `?` as the size of a kind whose size is open
+- `setup` says that the ground colour is only the reference of the contrast check, and that the `three-quarter` view includes a top-down view whose buildings are seen strictly from the front
+
+## v0.4.0 (2026-12-17)
+
+The plugin is still a work in progress: expect missing features and changes between releases. Full changes: [v0.3.0...v0.4.0](https://github.com/Magistairs/The-Game-Making-Agent-Art/compare/v0.3.0...v0.4.0).
+
 ### Examples and README
 - The README explains first what the plugin does beyond drawing an image, puts the examples in one section and the first use right after the install, and calls the image generator by its name, Antigravity (`agy` is its command-line tool). How each example was made and the commands that draw it again are now in a README in its folder
 - Examples from a real game in `examples/sunquest/`: a character walking in 4 directions, seven characters breathing and a boat.
+- A style contract can leave a field undecided with `null` (any but `palette` and `kinds`): `contract.py` lists what is still open, `check_asset.py` and `kit_check.py` skip the checks that need it and say so, a kit plan may give `?` as the size, and `still.py`, `sheet.py`, `scene.py` and `asset_data.py` stop and name the field when they need it
 - The pixel-art courier drawn by code (`examples/courier/`) is redrawn at 32x48, shaded from one light with five shades per material, with an 8-frame walk whose arms and bag move
 - The README opens on the animated characters of `examples/sunquest/` and shows its boat; the scene of `examples/kit/` is now in the examples section. The potion, the explosion and the pixel potion share one row. The mercenary example (`examples/agy/`) is removed
 - The pixel-art character and ground drawn by code (`examples/pixel-meadow/`) are redrawn as a composed scene, shown in the README: a herb gatherer on a path, with bushes, stones and flowers, on a ground of several tile variants
 
 ### Code-drawn art
 - `code-drawn` pixel art now explains how to shade a rounded part from the direction its surface faces, and to mirror a view before shading it, so that the light stays on the same side in the left and right views
+### Animation
+- `breathe.py` turns one still character, made by `agy-sprite` or `code-drawn`, into a breathing loop (a strip and its `.json`) with no new image: you give the rows where the head and the chest end, and the depth in pixels
 
 ### Sprites from agy
 - `agy-sprite` makes pixel art: the skill covers the prompt, a guide image that gives agy the size of a pixel beside an accepted character, and the conversion by `pixel_grid.py` at one pixel size for the whole project, whose new `--columns` option leaves out that character. `setup` and `code-drawn` point to both ways to make pixel art
 - `recolour.py` (`agy-sprite`) recolours a pixel art sprite or strip made with agy after a palette change: same drawing, no agy call. It refuses an image with a colour that is not in the old palette, so it does not apply to smooth agy images.
+- `steady.py` (`agy-sprite`) steadies a walk seen from the front or the back: the same head in every frame, on request one outline 1 pixel thick around all of them, and a warning when the head of the idle image is not as wide as the walk's
+- `objects.py` (`agy-sprite`) cuts one image of several different objects (props, buildings, inhabitants) into one transparent PNG each, named in reading order, with no box to type. `--height` gives the height of one object and all the others follow at the same ratio. The skill says when to ask for such an image and how
 
 ## v0.3.0 (2026-12-16)
 

@@ -1,6 +1,6 @@
 ---
 name: agy-sprite
-description: Generate or redo a 2D game sprite or sprite sheet, pixel art included, with agy, the Antigravity CLI, from the project's own style document and palette. The agent runs agy headless; the prompt is committed next to the sprite. Also recolours, without agy, a pixel art sprite made with agy after a palette change.
+description: Generate or redo a 2D game sprite, sprite sheet or set of objects at one scale, pixel art included, with agy, the Antigravity CLI, from the project's own style document and palette. The agent runs agy headless; the prompt is committed next to the sprite. Also recolours, without agy, a pixel art sprite made with agy after a palette change.
 ---
 
 # Sprite generation through agy
@@ -132,7 +132,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check_asset.py" <contract
 `still.py` keys out the background, crops the subject and scales it as the sheet script does, to
 the kind's `heightUnits` (else to its size). Commit only once both exit 0. When one does not,
 commit nothing, and put the failing lines (exit 1) or the message (exit 2, usage error) in your
-report. Do not edit the image, and do not run agy again unless the user asks. Without a contract
+report. A `skip` line names a field the contract leaves undecided: report it too. Do not fill in
+that field yourself, do not edit the image, and do not run agy again unless the user asks. Without a contract
 or a kind, say in your report that there was no conversion and no check.
 
 Commit the sprite, its `.agy` image if there is one and `<name>.prompt.md` together. If you
@@ -140,14 +141,16 @@ changed what you asked of agy before accepting the image, add those changes to t
 first, so that the file alone describes the sprite.
 
 The human or the playtester then compares it at display size with the style document, the
-palette and the other sprites, which no script does. Say what differs, do not edit the image.
+palette and the other sprites, which no script does. Say what differs, do not edit the image. The
+only edit allowed is the one `steady.py` makes to a front or back walk ([Sprite sheet](#sprite-sheet)).
 
 ## Sprite sheet
 
 An animation, such as a walk cycle, is one image holding all its frames, so that the
 character stays the same from one frame to the next. Steps 1 to 5 apply, with what follows:
 a sheet has no `.agy` image and `still.py` does not run on it. The script needs Python 3.11+
-and Pillow: check them before you run agy, and stop if one is missing.
+and Pillow: check them before you run agy, and stop if one is missing. For a standing character that
+only breathes, ask for no sheet: see [Breathing loop](#breathing-loop-without-agy).
 
 **Reference sprite.** Make and accept the character's still sprite first, and name it (its
 `.agy` image when it has one) under `Reference images` in the sheet's prompt. agy changes the
@@ -207,9 +210,31 @@ of a transparent PNG or keys out flat magenta, cuts the frames on empty columns,
 (same scale, feet on one baseline) and writes `<name>-frame1.png`..., `<name>-strip.png`,
 `<name>-strip.json` and previews at x1 and x2 (`.gif` and `.png`). The game reads
 `<name>-strip.json` instead of hard-coding the frame count and size. It prints one line per check and exits with 1 when
-one fails; an invalid contract or an unknown kind is one line and exit 2, with nothing written.
+one fails; an invalid contract, an unknown kind or a field it needs that the contract leaves
+undecided (`null`) is one line and exit 2, with nothing written: never fill in that field yourself.
 It does not change the sheet. A long stride wider than the kind shrinks the whole strip: report
 that the contract's kind is too narrow rather than editing anything.
+
+**Steady a front or back walk.** agy redraws the head a little differently in each frame, so it
+trembles in play. Once every check of `sheet.py` passes, give every frame the same head, before the
+motion review (`python` on Windows):
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/steady.py" <asset folder>/<name>-strip.png <asset folder>/<name>-strip.json <asset folder>/<name>-strip.png --head <rows> --idle <idle image at game size>.png
+```
+
+`--head` is the number of rows of the strip, from the top of the character, that hold the head and
+that no arm or leg enters. The head of frame 1, or of `--frame <N>`, replaces the others and follows
+the body of each frame by whole pixels, so the bob of the walk stays, and nothing changes below it.
+Pass `--idle` only when the idle image and the strip are both at game size. The script prints both
+head widths and exits 1 when they differ by more than 1 pixel, the strip being written all the same:
+propose a passing frame of this strip as the idle image (*Reference sprite* above), never scale one.
+After any other failure nothing is written: report the line.
+
+Only the strip changes: the `-frame<N>.png` files and the previews of `sheet.py` keep the heads that
+agy drew, so review the strip and tell the user not to use those. Leave a side view alone: the head
+turns and leans with the stride, and the arms and legs cross the body, so there is no steady body to
+place one head on, and a fixed head would look stuck on.
 
 **Check the strip.** With a contract, once the motion review below holds, run on each strip
 (`<name>-strip.png`, or `<name>-<row>-strip.png` for each row) (`python` on Windows):
@@ -252,7 +277,8 @@ naming the item and the frames. With a contract the strip is at the game's size,
 "Silhouette readable at 1x" from `<name>-x1.png`, which is at game size.
 
 An item that does not hold is a failed check (stop as above), but the user may accept the sheet;
-with no user to answer, commit nothing. Never edit a frame. `check_frames.py` does not apply: an
+with no user to answer, commit nothing. Never edit a frame: the only exception is `steady.py`, run as
+above on a front or back walk. `check_frames.py` does not apply: an
 anti-aliased image cannot pass it.
 
 agy often draws a two-pose walk that passes `feet` (frame 3 with the legs of 1, frame 4 with
@@ -260,7 +286,8 @@ those of 2). It does not hold, and propose no rewording, pose guide or frame ref
 three runs failed.
 
 When every item holds, commit the sheet, its prompt, the pose guide if there is one and the
-`<asset folder>/<name>/` folder.
+`<asset folder>/<name>/` folder. If `steady.py` ran, commit its command with the project too (for
+instance in its README): its `--head` and `--frame` values are written nowhere else.
 
 ### A walk in several directions
 
@@ -318,7 +345,8 @@ sheet per direction, each as described above, with what follows.
    For `right`, add `--mirror left=right` only if the user accepted the mirror: it also writes the
    left walk. The files are named `<asset folder>/<name>/<name>-<direction>-strip.png` and so on.
    `--walk` checks the feet of `left` and `right` only, and prints `skipped` for the others.
-3. Review the motion and check each new strip as above, the mirrored one included.
+3. Steady the front and back strips, then review the motion and check each new strip as above, the
+   mirrored one included.
 4. Compare the directions: open the `<asset folder>/<name>/<name>-<direction>-x1.png` of every
    direction made so far. No script does it, as each sheet has its own scale. A difference in
    height, head width, proportions, clothes or colours is a failed check. A side walk smaller than
@@ -330,6 +358,58 @@ sheet per direction, each as described above, with what follows.
 
 With a contract, all the strips have one frame size, the kind's. Without one, each strip keeps the
 scale of its own sheet: say so, and that the game must read the size in each `-strip.json`.
+
+## Sheet of several objects
+
+Ask for one image of several different still objects (props, buildings, inhabitants) when they belong
+to the same set and their sizes must agree: agy draws them at one scale, in one style, for the quota
+of one image. Keep to about eight, as each one gets fewer pixels of the image. Make alone an object
+that needs a guide image or the finest details. Steps 1 to 4 apply, with `<name>` the name of the
+sheet, and no `.agy` image of the sheet. Check Python 3.11+ and Pillow before you run agy.
+
+**Prompt.** In the step 3 template, ask for a sheet instead of one sprite, list the objects under
+`Subject`, and replace the `Composition` lines with these:
+
+```text
+One image with {N} different objects, all drawn at the same scale, in {R} horizontal rows.
+Row 1, from left to right: {object, with its size compared with the others}; {object}; ...
+Row 2, from left to right: ...
+A wide empty gap, at least a tenth of the image, between any two objects, between the rows and
+around the edges of the image. No object overlaps, touches or stands behind another one. Every part
+of an object (flag, smoke, sign) touches it or stays very close to it.
+Draw each object once and nothing else: no text, no label, no frame, no ground, no shadow.
+```
+
+**Cut.** Give the names in the order of the prompt: row by row from the top, from left to right
+(`python` on Windows):
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/objects.py" <asset folder>/<name>.<png or jpg> <asset folder>/<name> --names <object> <object> ... --height <object>=<pixels> --contract <contract.json>
+```
+
+It removes the background as `sheet.py` does, finds the objects from the empty space between them and
+writes `<object>.png` for each, cropped to it with one empty pixel on every side. `--height` is the
+height in the game of one object, from the style document: all the others follow at the same ratio.
+Without it nothing is scaled. Leave `--contract` out when the project has none.
+
+When the objects have kinds in the style contract, leave `--height` out and name them
+`<object>.agy`: each `<object>.agy.png` is then the image of a still sprite with a kind, so run both
+commands of step 5 on each. The kinds' `heightUnits` then give their sizes, not the sheet.
+
+Look at every PNG before you commit: the script counts the objects but cannot tell that two of them
+changed places. Commit the sheet, its prompt and the objects together.
+
+**On exit 1, stop** as for a sprite sheet: nothing is written, and one line gives the number of
+objects found. First check your list of names against the sheet, which is free. Fewer found: two
+objects are too close, so ask for wider gaps. More found: a part is drawn too far from its object, or
+agy drew something else. One object that touches the edge: the background is neither transparent nor
+flat `#ff00ff`, or an object is cut by the edge.
+
+For pixel art, the prompt also takes the lines of [Pixel art](#pixel-art), and the script refuses
+`--height` with its contract: cut without it, then convert each `<object>.png` with `pixel_grid.py`,
+as described there. Give `--grid`, not `--block`, which can lose the last column of so tight a cut:
+its columns are the width of the PNG minus 2, divided by the size of a drawn block in the sheet (the
+sheet's width divided by the columns of its canvas), rounded; the same with the height for its rows.
 
 ## Pixel art
 
@@ -436,6 +516,12 @@ next to it, with your numbers:
 {"image": "<name>-strip.png", "frames": 4, "frameWidth": 48, "frameHeight": 64, "frameMs": 150}
 ```
 
+Steady a front or back walk as above. When its outline has one colour and changes thickness between
+frames, add `--outline <palette.json> <entry>`, with the palette entry of that colour: it removes the
+old outline, up to 2 pixels thick, and draws one of 1 pixel around every frame. An outline in several
+shades would get a second line around it: leave the option out. Pass the same option for the front and
+the back.
+
 Check the strip and review its motion as above (the strip is at the game's size: there is no
 `-x1.png`). Also run `check_frames.py`, which does apply here, and treat a defect as a failed
 check:
@@ -460,9 +546,27 @@ commit nothing, report the line and propose a change, but run agy again only whe
 | `size` | the subject is larger than its kind: ask for its size again, or let the user enlarge the kind. Never scale it |
 
 **Commit** agy's image, the prompt, the guide and its script if there is one, the result and, for a
-strip, its `.json`. Commit the `pixel_grid.py` command with the project too (for instance in its
-README): run on the committed image with the same palette, it rebuilds the asset for free, to the
-same pixels. After a palette change, recolour the asset instead, as below.
+strip, its `.json`. Commit the `pixel_grid.py` command, and the `steady.py` one if it ran, with the
+project too (for instance in its README): run on the committed image with the same palette, they
+rebuild the asset for free, to the same pixels. After a palette change, recolour the asset instead, as below.
+
+## Breathing loop without agy
+
+An idle animation where the character only breathes needs no sheet and no quota: make it from the
+accepted still sprite, smooth or pixel art, at its size in the game and on a transparent background
+(the `.png` of `still.py` or `pixel_grid.py`, not the `.agy` image). Ask agy for a sheet only when
+something else must move. `python` on Windows:
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/breathe.py" <asset folder>/<name>.png <asset folder>/<name>-idle.png --head <rows> --chest <rows> [--depth <pixels>]
+```
+
+Its options, and how to choose them, are in
+[code-drawn](../code-drawn/SKILL.md#breathing-loop-from-a-still-character). Review the motion as for
+any other animation, with `motion_sheet.py` and the checklist as in [Sprite sheet](#sprite-sheet). When
+an item does not hold, change the rows or the depth and run the script again, which is free. Run
+`check_frames.py` on pixel art only and, with a contract, `check_asset.py` on the strip. Commit the
+strip, its `.json` and the command; run it again when the still sprite changes.
 
 ## Recolour pixel art after a palette change
 

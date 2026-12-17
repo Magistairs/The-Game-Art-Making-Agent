@@ -351,6 +351,29 @@ Answer each item of the [motion checklist](motion-checklist.md) in your report. 
 draw and render again until each item holds; report any item that still does not hold, and why.
 An animation is not done before that.
 
+### Breathing loop from a still character
+
+For a standing character that only breathes (an idle animation), draw no frames: `breathe.py` makes
+the loop from its still PNG, whatever drew it. Use `FRAMES` when something else must move (a blink,
+an arm, hair). `python` on Windows:
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/breathe.py" <still.png> <name>-idle.png --head <rows> --chest <rows> [--depth <pixels>]
+```
+
+`--head` and `--chest` are numbers of rows from the top of the image, down to the end of the head
+(just under the chin, or on the neck when it shows) and of the chest (the waist). Read them on the
+enlarged preview. The head sinks by `--depth` pixels (1 by default), then the chest; the head comes
+back up, then the chest. Nothing below the chest moves and no colour is added. It writes a strip of
+4 frames and its `.json` (`frameMs` is 320).
+
+Run `check_frames.py` on the strip as above, then [review the motion](#review-the-motion) as for any
+other animation. What you fix is the rows and the depth: the last row of the head is repeated while
+the head is up and the chest still down, so a thick chin line there means a smaller depth or a
+`--head` on the neck. With a style contract, also run `check_asset.py` on the strip with the still's
+kind. Commit the command with the project: `redraw.py` does not rebuild this strip, run it again when
+the still changes.
+
 ## Variants
 
 A script that defines `VARIANTS`, axis names to lists of values, draws every version of an
@@ -392,7 +415,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check_asset.py" <contract
 `<kind>` is the kind of the kit plan entry being made; without one, ask the user. With no user
 to ask, skip the check and say so in your report: do not guess a kind.
 On exit 1, fix the script, run it again and check again: commit only once the check exits 0.
-For a `groundTile` kind, report the checks it prints as skipped. On exit 2 (usage error),
+For a `groundTile` kind, report the checks it prints as skipped, and for any kind its `skip`
+lines (a check that needs a field the contract leaves undecided). On exit 2 (usage error),
 commit nothing and report the message. An animation strip and a `VARIANTS` sheet are checked
 the same way, frame by frame: `<kind>` is then the kind of one frame, and each `fail` line names
 its row and frame.
