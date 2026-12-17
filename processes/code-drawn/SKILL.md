@@ -26,6 +26,10 @@ gives the same file.
    chimneys sink in or stand out, within the style document's shading rules.
 5. When a reference image is given, list its details (clothes, straps, face, materials) and draw
    each one the grid can hold: do not simplify the subject unless the style document asks.
+6. A pixel-art sprite (a character, a building) can be made in two ways: here, exact, free and
+   replayed from a script; or by [agy-sprite](../agy-sprite/SKILL.md#pixel-art), with a richer
+   look, agy quota and a committed image. When the project has not chosen, give the user both and
+   let them choose; with no user to ask, go on here.
 
 The palette file is a JSON object of colour names to `#rrggbb` or `#rrggbbaa` strings:
 
