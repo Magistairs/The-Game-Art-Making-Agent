@@ -26,7 +26,8 @@ def walker(neck, width, height, ink, *lifts):
     pen = ImageDraw.Draw(image)
     middle = WIDTH // 2
     head = (middle - width // 2, neck - height, middle + width // 2 - 1, neck - 1)
-    parts = [((middle - 6, neck, middle + 5, neck + 9), COAT)]
+    # The coat is narrower than the head and its hem: a thick outline must be thinned there too.
+    parts = [((middle - 5, neck, middle + 4, neck + 7), COAT), ((middle - 6, neck + 8, middle + 5, neck + 9), COAT)]
     parts += [((x, neck + 10, x + 3, HEIGHT - 3 - lift), BOOT)
               for x, lift in zip((middle - 5, middle + 1), lifts)]
     parts.append((head, SKIN))

@@ -283,7 +283,8 @@ those of 2). It does not hold, and propose no rewording, pose guide or frame ref
 three runs failed.
 
 When every item holds, commit the sheet, its prompt, the pose guide if there is one and the
-`<asset folder>/<name>/` folder.
+`<asset folder>/<name>/` folder. If `steady.py` ran, commit its command with the project too (for
+instance in its README): its `--head` and `--frame` values are written nowhere else.
 
 ### A walk in several directions
 

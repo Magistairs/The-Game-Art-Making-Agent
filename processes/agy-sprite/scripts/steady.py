@@ -103,15 +103,16 @@ def around(cell):
 
 def between(cell, lines, fill):
     """Whether a line of the drawing, not its outline, goes through the cell: other colours at
-    both ends of its run of `lines` cells, in its row or in its column."""
+    both ends of its run of `lines` cells, in its row or in its column. A run of SHAPE cells or
+    more does not count: it goes along the outline, as beside a waist between two wider parts."""
     for step_x, step_y in ((1, 0), (0, 1)):
-        ends = []
+        ends, run = [], 1
         for sign in (-1, 1):
-            x, y = cell
+            x, y = cell[0] + sign * step_x, cell[1] + sign * step_y
             while (x, y) in lines:
-                x, y = x + sign * step_x, y + sign * step_y
+                x, y, run = x + sign * step_x, y + sign * step_y, run + 1
             ends.append((x, y) in fill)
-        if all(ends):
+        if all(ends) and run < SHAPE:
             return True
     return False
 
