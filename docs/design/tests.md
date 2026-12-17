@@ -122,6 +122,10 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   image without a regular grid or with another block size, a drawing in 2x2 blocks (one drawn in the
   test, and the kit's first cottage), and a subject that would be cut; `--columns` leaves out the
   character beside the kit's fishing shop.
+- `recolour.py` (`agy-sprite`, no agy call): swaps two colours at once and gives every pixel the new
+  colour of its entry; recolours the kit's committed sailor sheet with the same alpha and drawing,
+  byte-identical on re-run; refuses, with one line and nothing written, an off-palette pixel, an
+  entry in use missing from the new palette or with another alpha, and one old colour with two new ones.
 - `pose.py`: one walking figure per cell on a shared baseline, in proportions that follow
   its height in heads, byte-identical on re-run; front and back views and side-view arms
   are drawn (front and back refuse other than 4 frames).

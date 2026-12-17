@@ -268,6 +268,13 @@ under First use):
   agy) that gives agy the size of a pixel, `pixel_grid.py` in place of `still.py` and `sheet.py`
   (whose checks alone are kept for a sheet), and one pixel size for the whole project: an asset is
   never scaled to fit.
+  `scripts/recolour.py` (#362) recolours such a sprite or strip after a palette change, with no agy
+  call and the same drawing: it takes the PNG, the old palette and the new one, and gives each pixel
+  the new colour of the same entry, all at once, so two colours can be swapped. Alpha and shape never
+  change. It writes nothing, prints one line and exits 1 for a pixel off the old palette, an entry in
+  use that the new palette lacks or gives another alpha, and entries that share an old colour but not
+  a new one (used in the image or not). It is run by hand, never on a palette change, and does not
+  apply to smooth agy images, whose gradients are not palette colours, nor to `agy-tiles`.
 - `agy-tiles`: seamless ground textures for tiles (not pixel art, not transition tiles). The
   agent asks agy, in one image to save quota, for a grid of flat-lit materials made to
   repeat; `scripts/tiles.py` cuts the grid, cross-fades each square's edges so that it
