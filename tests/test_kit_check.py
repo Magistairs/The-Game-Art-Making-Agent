@@ -165,6 +165,21 @@ class TestKitCheck(unittest.TestCase):
         code, lines = self.run_main(arguments)
         self.assertEqual((code, self.failures(lines)), (1, ["fail margin (frame 1) hero.png"]), lines)
 
+    def test_undecided_fields_are_one_skip_line_each_and_the_other_checks_still_fail(self):
+        kit = {"hero": character(), "ally": character(), "house": building(32), "coin": icon()}
+        self.contract["outline"] = None
+        self.contract["kinds"]["building"]["heightUnits"] = None
+        code, lines = self.check(kit)  # the house is at half scale, which is not known any more
+        self.assertEqual((code, self.failures(lines)), (0, []), lines)
+        self.assertEqual([line for line in lines if line.startswith("skip ")],
+                         ["skip outline: outline is undecided",
+                          "skip scale: kinds.building.heightUnits is undecided"])
+        self.contract["kinds"]["building"]["heightUnits"] = 4
+        self.contract["unit"] = None
+        code, lines = self.check({**kit, "wide": ("character", sprite((18, 25), 24))})
+        self.assertEqual((code, self.failures(lines)), (1, ["fail size wide.png"]), lines)
+        self.assertEqual(lines.count("skip scale: unit is undecided"), 1, lines)
+
     def test_missing_file_and_unknown_kind_are_one_error_line_each(self):
         code, lines = self.check({"hero": character(), "beast": ("dragon", sprite(CHARACTER, 24))},
                                  [{"file": "absent.png", "kind": "character"}])
