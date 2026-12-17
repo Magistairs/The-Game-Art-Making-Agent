@@ -205,6 +205,41 @@ def shade(pen, palette, pixels, material, middle, depth):
             pen.point(xy, fill=palette[f"{material}-{step}"])
 ```
 
+**Round volumes:** the rim suits small sprites with few shades, but leaves a bigger part flat. For
+a rounded part (head, limb, bag) whose material has 4 shades or more, pick the shade of each
+pixel from the direction the surface faces there: the more it faces the light, the lighter.
+
+```python
+import math
+
+LIGHT_3D = (-0.5, -0.62, 0.6)  # LIGHT with a part towards the viewer; its length is 1
+CUTS = (0.2, 0.66, 0.93)  # the light where shades 3, 4 and 5 start (two cuts for 4 shades)
+
+def ball(pixels):  # pixel -> (dx, dy), from -1 to 1: where the surface faces, (0, 0) the viewer
+    xs, ys = zip(*pixels)
+    left, right, top, bottom = min(xs), max(xs), min(ys), max(ys)
+    return {(x, y): ((2 * x - left - right) / (right - left + 1),
+                     (2 * y - top - bottom) / (bottom - top + 1)) for x, y in pixels}
+
+def mirror(faces, width):  # before the shading: the directions turn with the shape
+    return {(width - 1 - x, y): (-dx, dy) for (x, y), (dx, dy) in faces.items()}
+
+def shade_round(pen, palette, faces, material):
+    for xy, (dx, dy) in faces.items():
+        viewer = math.sqrt(max(1 - dx * dx - dy * dy, 0))
+        light = dx * LIGHT_3D[0] + dy * LIGHT_3D[1] + viewer * LIGHT_3D[2]
+        step = 2 + sum(light > cut for cut in CUTS)  # shade 1 is left to the outline
+        pen.point(xy, fill=palette[f"{material}-{step}"])
+```
+
+For a flatter part, multiply `dx` or `dy` by less than 1; for a slanted limb, measure them from
+its axis (`capsule` in the example below).
+
+**Mirrored views:** mirror the shapes first (the typed details too), then shade them, with either
+method: the light stays on the same side in the left and the right views. Flipping the shaded
+image, in the script or in the game, moves the light to the other side. Complete example of
+both: `${CLAUDE_PLUGIN_ROOT}/examples/courier/courier-walk.py`.
+
 **Groups of pixels:** draw clusters. A lone pixel, with no neighbour of its colour, even
 diagonal, reads as noise: keep only those you mean (the glint of an eye). Print them as you work:
 
