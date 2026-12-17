@@ -56,7 +56,7 @@ The same need, a walk cycle, made by two processes of the plugin:
 |---|---|
 | <img src="examples/sailor/walk.gif" alt="An animated young sailor with a wide straw hat and a red jacket, walking toward the viewer" height="256"> | <img src="examples/courier/courier-walk.gif" alt="An animated pixel-art courier with a red cap and a blue tunic, walking in four directions: down, left, right and up" height="384"> |
 | Antigravity draws the character once, then all the frames in one image, from that reference. A script cuts, aligns and checks them. | Claude writes a Python script that places each pixel and assembles each frame. |
-| Detailed, rounded shapes. Uses Antigravity's quota, with one image per direction (left can mirror right). This preview is scaled, so its pixels follow no exact grid or palette; for true pixel art, a script reads the same sheet at its own grid, as in the [example kit](examples/kit/README.md). | True pixel art, 16x24 here, with exact palette colours. Free, and a colour or a pose is a one-line edit. Shapes stay simpler and blockier at this size. |
+| Detailed, rounded shapes. Uses Antigravity's quota, with one image per direction (left can mirror right). This preview is scaled, so its pixels follow no exact grid or palette; for true pixel art, a script reads the same sheet at its own grid, as in the [example kit](examples/kit/README.md). | True pixel art, 32x48 here, with exact palette colours. Free, and a colour or a pose is a one-line edit. Shapes stay simpler and blockier at this size. |
 | [How it was made](examples/sailor/README.md) | [How it was made](examples/courier/README.md) |
 
 ### Illustrated characters
