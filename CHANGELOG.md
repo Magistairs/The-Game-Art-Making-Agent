@@ -22,6 +22,8 @@ The plugin is still a work in progress: expect missing features and changes betw
 - The README opens on the animated characters of `examples/sunquest/` and shows its boat; the scene of `examples/kit/` is now in the examples section. The potion, the explosion and the pixel potion share one row. The mercenary example (`examples/agy/`) is removed
 - The pixel-art character and ground drawn by code (`examples/pixel-meadow/`) are redrawn as a composed scene, shown in the README: a herb gatherer on a path, with bushes, stones and flowers, on a ground of several tile variants
 
+### Code-drawn art
+- `code-drawn` pixel art now explains how to shade a rounded part from the direction its surface faces, and to mirror a view before shading it, so that the light stays on the same side in the left and right views
 ### Animation
 - `breathe.py` turns one still character, made by `agy-sprite` or `code-drawn`, into a breathing loop (a strip and its `.json`) with no new image: you give the rows where the head and the chest end, and the depth in pixels
 

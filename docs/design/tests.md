@@ -30,8 +30,9 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   inputs and output on different Windows drives are refused.
 - Code-drawn fixtures: coin and shaded character are re-drawn and compared to their
   reference pixel hashes.
-- Pixel art section of the `code-drawn` skill: stays under 120 lines and its Python examples
-  run.
+- Pixel art section of the `code-drawn` skill: stays under 160 lines and its Python examples
+  run; its round shading keeps the light on the same side once the shape is mirrored, and
+  gives the shades of `examples/courier/`.
 - Example meadow (`examples/pixel-meadow/`): three shades or more of each main material in the
   scene; the ground tile variants differ, pass `tiles.py check` and are never laid next to
   themselves.
@@ -208,8 +209,8 @@ no reference there yet: only their exit code is checked.
 
 An image a doc shows (the README examples) is committed with its script and palette, or, for
 an agy example, with its prompt file (except `examples/sunquest/`, a temporary exception: a game's own scripts
-finished it and are still in that game's repository, until #397, #398 and #399 bring them into
-the plugin; its boat has no prompt): `tests/test_plugin.py` fails on a local link or image
+finished it and are still in that game's repository; #397, #398 and #399 brought the same steps
+into the plugin, but these images were not made again with them; its boat has no prompt): `tests/test_plugin.py` fails on a local link or image
 that does not exist, and on a `plugin install` line that does not match the manifests.
 Unattended runs rebuild the
 `examples/<name>/` assets declared in a `render.json` with `./tools/render-examples.ps1`: a new
