@@ -62,6 +62,8 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
 - Example kit (`examples/kit/`, `tests/test_kit.py`): the commands of its `render.json` give the
   committed pixels (PNG and GIF) and data files; `contract.py`, `kit_check.py` and `tiles.py
   check` pass, and `kit_check.py` fails the shop at half scale.
+- Example courier (`examples/courier/`): three shades or more per main material, six different
+  frames or more per direction, and the same head in every frame of a direction.
 - `check_frames.py` (`setup`): reports each defect of a strip drawn in the test with its frame
   and position, passes a clean one, follows the limits of the data file and `--island-size`,
   and gives JSON or a usage error.
