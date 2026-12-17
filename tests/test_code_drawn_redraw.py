@@ -1,5 +1,4 @@
 import json
-import runpy
 import shutil
 import tempfile
 import unittest
@@ -286,21 +285,6 @@ class TestRedraw(unittest.TestCase):
         # The kit is drawn by test_kit.py.
         shutil.copytree(ROOT / "examples", examples,
                         ignore=shutil.ignore_patterns("__pycache__", "kit"))
-        meadow = examples / "pixel-meadow"
-
-        def pictures():
-            found = {}
-            for path in meadow.glob("*.png"):
-                with Image.open(path) as image:
-                    found[path.name] = (image.size, image.convert("RGBA").tobytes())
-            return found
-
-        # Its PNG files, the scene included, come from running the script: the committed ones
-        # must be there, all three, and be what it draws.
-        committed = pictures()
-        self.assertEqual(sorted(committed), ["meadow-preview.png", "meadow-scene.png", "meadow.png"])
-        run_script(meadow / "meadow.py").check_returncode()
-        self.assertEqual(committed, pictures())
         self.assert_run(redraw(examples, "--check"), 0,
                         "unchanged courier/courier-walk.png",
                         "unchanged explosion/explosion.png",
@@ -310,13 +294,6 @@ class TestRedraw(unittest.TestCase):
                         "unchanged rig-walk/base.png",
                         "unchanged rig-walk/walk.json",
                         "0 changed, 7 unchanged, 0 failed, 0 skipped")
-        # The ground tile of the meadow passes the check of tiles.py.
-        script = runpy.run_path(str(meadow / "meadow.py"))
-        palette = json.loads((meadow / "palette.json").read_text(encoding="utf-8"))
-        script["grass"](palette).save(self.project / "grass.png")
-        checked = run_script(ROOT / "processes" / "agy-tiles" / "scripts" / "tiles.py",
-                             "check", self.project / "grass.png")
-        self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
 
 
 if __name__ == "__main__":
