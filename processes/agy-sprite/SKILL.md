@@ -140,7 +140,8 @@ changed what you asked of agy before accepting the image, add those changes to t
 first, so that the file alone describes the sprite.
 
 The human or the playtester then compares it at display size with the style document, the
-palette and the other sprites, which no script does. Say what differs, do not edit the image.
+palette and the other sprites, which no script does. Say what differs, do not edit the image. The
+only edit allowed is the one `steady.py` makes to a front or back walk ([Sprite sheet](#sprite-sheet)).
 
 ## Sprite sheet
 
@@ -211,6 +212,27 @@ one fails; an invalid contract or an unknown kind is one line and exit 2, with n
 It does not change the sheet. A long stride wider than the kind shrinks the whole strip: report
 that the contract's kind is too narrow rather than editing anything.
 
+**Steady a front or back walk.** agy redraws the head a little differently in each frame, so it
+trembles in play. Once every check of `sheet.py` passes, give every frame the same head, before the
+motion review (`python` on Windows):
+
+```
+python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/steady.py" <asset folder>/<name>-strip.png <asset folder>/<name>-strip.json <asset folder>/<name>-strip.png --head <rows> --idle <idle image at game size>.png
+```
+
+`--head` is the number of rows of the strip, from the top of the character, that hold the head and
+that no arm or leg enters. The head of frame 1, or of `--frame <N>`, replaces the others and follows
+the body of each frame by whole pixels, so the bob of the walk stays, and nothing changes below it.
+Pass `--idle` only when the idle image and the strip are both at game size. The script prints both
+head widths and exits 1 when they differ by more than 1 pixel, the strip being written all the same:
+propose a passing frame of this strip as the idle image (*Reference sprite* above), never scale one.
+After any other failure nothing is written: report the line.
+
+Only the strip changes: the `-frame<N>.png` files and the previews of `sheet.py` keep the heads that
+agy drew, so review the strip and tell the user not to use those. Leave a side view alone: the head
+turns and leans with the stride, and the arms and legs cross the body, so there is no steady body to
+place one head on, and a fixed head would look stuck on.
+
 **Check the strip.** With a contract, once the motion review below holds, run on each strip
 (`<name>-strip.png`, or `<name>-<row>-strip.png` for each row) (`python` on Windows):
 
@@ -252,7 +274,8 @@ naming the item and the frames. With a contract the strip is at the game's size,
 "Silhouette readable at 1x" from `<name>-x1.png`, which is at game size.
 
 An item that does not hold is a failed check (stop as above), but the user may accept the sheet;
-with no user to answer, commit nothing. Never edit a frame. `check_frames.py` does not apply: an
+with no user to answer, commit nothing. Never edit a frame: the only exception is `steady.py`, run as
+above on a front or back walk. `check_frames.py` does not apply: an
 anti-aliased image cannot pass it.
 
 agy often draws a two-pose walk that passes `feet` (frame 3 with the legs of 1, frame 4 with
@@ -318,7 +341,8 @@ sheet per direction, each as described above, with what follows.
    For `right`, add `--mirror left=right` only if the user accepted the mirror: it also writes the
    left walk. The files are named `<asset folder>/<name>/<name>-<direction>-strip.png` and so on.
    `--walk` checks the feet of `left` and `right` only, and prints `skipped` for the others.
-3. Review the motion and check each new strip as above, the mirrored one included.
+3. Steady the front and back strips, then review the motion and check each new strip as above, the
+   mirrored one included.
 4. Compare the directions: open the `<asset folder>/<name>/<name>-<direction>-x1.png` of every
    direction made so far. No script does it, as each sheet has its own scale. A difference in
    height, head width, proportions, clothes or colours is a failed check. A side walk smaller than
@@ -436,6 +460,12 @@ next to it, with your numbers:
 {"image": "<name>-strip.png", "frames": 4, "frameWidth": 48, "frameHeight": 64, "frameMs": 150}
 ```
 
+Steady a front or back walk as above. When its outline has one colour and changes thickness between
+frames, add `--outline <palette.json> <entry>`, with the palette entry of that colour: it removes the
+old outline, up to 2 pixels thick, and draws one of 1 pixel around every frame. An outline in several
+shades would get a second line around it: leave the option out. Pass the same option for the front and
+the back.
+
 Check the strip and review its motion as above (the strip is at the game's size: there is no
 `-x1.png`). Also run `check_frames.py`, which does apply here, and treat a defect as a failed
 check:
@@ -460,9 +490,9 @@ commit nothing, report the line and propose a change, but run agy again only whe
 | `size` | the subject is larger than its kind: ask for its size again, or let the user enlarge the kind. Never scale it |
 
 **Commit** agy's image, the prompt, the guide and its script if there is one, the result and, for a
-strip, its `.json`. Commit the `pixel_grid.py` command with the project too (for instance in its
-README): run on the committed image with the same palette, it rebuilds the asset for free, to the
-same pixels. After a palette change, recolour the asset instead, as below.
+strip, its `.json`. Commit the `pixel_grid.py` command, and the `steady.py` one if it ran, with the
+project too (for instance in its README): run on the committed image with the same palette, they
+rebuild the asset for free, to the same pixels. After a palette change, recolour the asset instead, as below.
 
 ## Recolour pixel art after a palette change
 

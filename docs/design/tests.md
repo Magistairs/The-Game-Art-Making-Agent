@@ -128,6 +128,11 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   colour of its entry; recolours the kit's committed sailor sheet with the same alpha and drawing,
   byte-identical on re-run; refuses, with one line and nothing written, an off-palette pixel, an
   entry in use missing from the new palette or with another alpha, and one old colour with two new ones.
+- `steady.py` (`agy-sprite`, no agy call): on a walk drawn in the test whose head and outline differ
+  between frames, puts the head of the first or of a chosen frame on each body, follows its bob,
+  changes nothing below the head, byte-identical on re-run; with `--outline`, leaves one outline of 1
+  pixel and a strip that `check_frames.py` passes, and refuses a colour that is not opaque; compares
+  the head of an idle image at and over the limit; refuses an empty frame with nothing written.
 - `pose.py`: one walking figure per cell on a shared baseline, in proportions that follow
   its height in heads, byte-identical on re-run; front and back views and side-view arms
   are drawn (front and back refuse other than 4 frames).
