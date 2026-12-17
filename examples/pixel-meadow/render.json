@@ -1,0 +1,6 @@
+{
+  "commands": [
+    ["processes/code-drawn/scripts/draw.py", "meadow.py", "palette.json", "meadow.png",
+     "--palette-only", "--preview", "meadow-preview.png", "--scale", "5"]
+  ]
+}

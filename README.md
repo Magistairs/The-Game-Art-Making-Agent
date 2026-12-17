@@ -82,6 +82,11 @@ The same need, a walk cycle, made by two processes of the plugin:
 Each one is a Python script and a palette file, with no generator, account or key. Run the script
 again to redraw it, for example after a palette change.
 
+<a href="examples/pixel-meadow/README.md"><img src="examples/pixel-meadow/meadow-preview.png" alt="A pixel-art herb gatherer with a straw hat, an auburn braid and a purple jacket holds flowers on a dirt path across a meadow, between bushes, stones and flowers" width="600"></a>
+
+A character and the meadow around it, 120x84 pixels shown at 5x: every pixel comes from the script
+([how it was made](examples/pixel-meadow/README.md)).
+
 | [Potion icon](examples/potion/README.md) | [Explosion, 8 frames](examples/explosion/README.md) | [Potion, 16x16](examples/pixel-potion/README.md) |
 |---|---|---|
 | <img src="examples/potion/potion.png" alt="A red health potion in a round glass flask" width="96"> | <img src="examples/explosion/explosion.gif" alt="An animated explosion: flash, fireball, smoke and sparks" width="96"> | <img src="examples/pixel-potion/pixel-potion-preview.png" alt="A red health potion in pixel art" width="64"> |
