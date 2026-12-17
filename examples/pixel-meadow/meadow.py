@@ -136,7 +136,8 @@ DETAILS = {"k": ("ink", None), "w": ("glint", None), "B": ("blush", None),
            "p": ("petal", 2), "P": ("petal", 4), "Q": ("petal", 5),
            "u": ("band", 2), "U": ("band", 4), "V": ("band", 5),
            "1": ("grass", 1), "2": ("grass", 2), "3": ("grass", 3), "4": ("grass", 4),
-           "5": ("grass", 5), "a": ("stone", 1), "A": ("stone", 5)}
+           "5": ("grass", 5), "a": ("stone", 2),
+           "e": ("path", 5), "d": ("path", 4), "f": ("path", 3), "n": ("path", 1)}
 
 
 # The character: 44 pixels wide, her soles on row 57.
@@ -232,11 +233,8 @@ def gatherer():
     thing.add(typed(FACE, 13, 13, "hs"), "hair")
     thing.add(typed(FACE, 13, 13, "s", 0.7, 0.75), "skin")
     thing.shift([(x, y) for x in range(13, 31) for y in range(13, 18)], -1)  # under the brim
-    for left in (17, 24):
-        thing.stamp(("kkk", "wk.", "kk."), left, 19)
-    thing.stamp(("BB......BB",), 17, 23)
-    thing.stamp(("ss",), 21, 22)
-    thing.stamp(("mm",), 21, 24)
+    thing.stamp(("kkk..kkk", ".wk..wk.", ".kk..kk."), 18, 19)
+    thing.stamp(("BB........BB", "BB.m..m..BB.", "....mm......"), 16, 22)
     # The braid, over the shoulder.
     for cx, cy, radius in ((28.3, 25.5, 2.4), (28, 28.6, 2.4), (27.6, 31.6, 2.2)):
         thing.add(ball(cx, cy, radius, 2.2), "hair")
@@ -246,6 +244,8 @@ def gatherer():
     # The hat.
     brim = ball(21.5, 11.5, 15.5, 4.9)
     thing.add({xy: (dx * 0.7, dy * 0.6) for xy, (dx, dy) in brim.items()}, "straw")
+    woven = [xy for xy, (dx, dy) in brim.items() if 0.5 < dx * dx + dy * dy < 0.72]
+    thing.shift([(x, y) for x, y in woven if x % 5 < 3], -1)  # the plaits
     crown = {(x, y): facing for (x, y), facing in ball(21.5, 7.5, 8.2, 7).items()
              if y <= crown_foot(x)}
     thing.add(crown, "straw")
@@ -265,7 +265,9 @@ PINK = (".QP.", "QggP", "PgyP", ".pp.")
 BLUE = (".VU", "VgU", "Uu.")
 BUD = ("VU", "Uu")
 
-LEAF = (".+++", "++++", "+--.")  # steps from the shade under it
+# Leaves: steps from the shade under them.
+LEAVES = ((".++", "+++", "+--", "-.."), ("++.", "+++", "--+", "..-"), (".+.", "+++", "++-", ".--"),
+          ("++", "+-", "-."))
 
 
 def bush(cx, base, rx, ry, seed, berries=0):
@@ -281,10 +283,11 @@ def bush(cx, base, rx, ry, seed, berries=0):
     thing = Thing()
     thing.add({(x, y): ((x - cx) / rx * 0.85, (y - cy) / ry * 0.85) for x, y in dome}, "leaf")
     for top in range(math.floor(base - 2 * ry), math.ceil(base), 4):
-        for left in range(math.floor(cx - rx), math.ceil(cx + rx), 5):
-            x, y = left + rng.randrange(3), top + rng.randrange(2)
+        for left in range(math.floor(cx - rx), math.ceil(cx + rx), 4):
+            x, y = left + rng.randrange(4), top + rng.randrange(4)
+            leaf = rng.choice(LEAVES)
             for key, steps in (("+", 1), ("-", -1)):
-                thing.shift([(x + i, y + j) for j, row in enumerate(LEAF)
+                thing.shift([(x + i, y + j) for j, row in enumerate(leaf)
                              for i, cell in enumerate(row) if cell == key], steps)
     for _ in range(berries):
         angle, far = rng.uniform(0, math.tau), rng.uniform(0.2, 0.7)
@@ -293,7 +296,7 @@ def bush(cx, base, rx, ry, seed, berries=0):
     return thing
 
 
-def stone(cx, base, rx, ry):
+def stone(cx, base, rx, ry, *details):
     """A block with three flat sides: the top, the front and the side in shadow."""
     def facet(dx, dy):
         if dy < -0.15 - dx * 0.25:
@@ -303,6 +306,11 @@ def stone(cx, base, rx, ry):
     thing = Thing()
     thing.add({(x, y): facet(dx, dy) for (x, y), (dx, dy) in ball(cx, base - ry * 0.7, rx, ry).items()
                if y <= base}, "stone")
+    # The edge that faces the light.
+    thing.shift([(x, y) for x, y in thing.pixels
+                 if x < cx + rx * 0.3 and (x, y - 1) not in thing.pixels], 1)
+    for rows, left, top in details:
+        thing.stamp(rows, left, top)
     return thing
 
 
@@ -317,10 +325,15 @@ TALL_GRASS = (
     "5...5...",
     "45..5..5",
     ".45.45.5",
-    ".445445.",
-    "..44443.",
-    "..34433.",
+    ".245425.",
+    "..24422.",
+    "...222..",
 )
+BLADES = (("5..5.", "45.45", ".424.", "..2.."), (".5..", ".45.5", "5425.", ".22.."))
+SPRIG = (".2..2", "..22.", ".52..")  # the stem and leaves under a flower
+PEBBLE = ("de.", "fdn", ".nn")
+MOSS = ("..MM..", ".MLMLM", "MLlLl.", ".l..l.")
+CRACK = ("a..", ".a.", ".aa", "..a")
 
 
 def tile(material, variant):
@@ -372,20 +385,42 @@ def ground():
     return pixels
 
 
+def flowers(*places):
+    """Flowers with a sprig of leaves under each."""
+    return typed_thing(*((SPRIG, left, top + 3) for _, left, top in places), *places)
+
+
+def verge():
+    """Blades of grass that lean over both sides of the path."""
+    rng = random.Random(5)
+    stamps = []
+    for side in (0, 1):
+        y = 2
+        while y < HEIGHT:
+            stamps.append((rng.choice(BLADES), path_sides()[y][side] - 2, y - 2))
+            y += rng.randint(5, 12)
+    return typed_thing(*stamps)
+
+
 def scene_things():
     """(thing, left, top, row of its foot), from back to front."""
     return (
-        (bush(0, 0, 16, 12, 3, berries=5), 112, 26, 0),
+        (verge(), 0, 0, None),
+        (typed_thing((PEBBLE, 83, 12), (PEBBLE, 92, 5), (PEBBLE, 76, 33), (PEBBLE, 45, 78),
+                     (PEBBLE, 63, 76), (PEBBLE, 79, 38)), 0, 0, None),
+        (bush(0, 0, 18, 13, 3, berries=12), 108, 28, 0),
         (bush(0, 0, 18, 15, 11), 14, 38, 0),
-        (typed_thing((BLUE, 0, 0), (BUD, 5, 3), (BLUE, 7, -1)), 97, 33, None),
-        (stone(0, 0, 9, 8), 104, 62, 0),
-        (stone(0, 0, 5, 4), 94, 66, 0),
-        (typed_thing((TALL_GRASS, 0, 0)), 107, 59, None),
+        (flowers((BLUE, 0, 2), (BLUE, 6, 5), (BLUE, 9, -1)), 95, 36, None),
+        (stone(0, 0, 9, 8, (MOSS, -7, -11), (CRACK, 0, -6)), 104, 63, 0),
+        (stone(0, 0, 5, 4), 94, 67, 0),
+        (typed_thing((TALL_GRASS, 0, 0)), 109, 60, None),
         (gatherer(), 36, 15, 57),
-        (typed_thing((DAISY, 0, 0), (DAISY, 6, 4), (DAISY, -5, 5), (TALL_GRASS, 0, 7)), 12, 58, None),
-        (typed_thing((PINK, 0, 0), (PINK, 6, 2), (BUD, 3, 6)), 98, 73, None),
+        (flowers((DAISY, 0, 0), (DAISY, 7, 5), (DAISY, -6, 5)), 12, 53, None),
+        (typed_thing((TALL_GRASS, 0, 0)), 24, 46, None),
+        (flowers((PINK, 0, 0), (PINK, 8, 2), (BLUE, 3, 5)), 92, 72, None),
         (stone(0, 0, 4, 3), 27, 76, 0),
-        (typed_thing((TALL_GRASS, 0, 0)), 70, 77, None),
+        (typed_thing((TALL_GRASS, 0, 0)), 18, 72, None),
+        (typed_thing((TALL_GRASS, 0, 0)), 74, 75, None),
     )
 
 
@@ -395,7 +430,7 @@ def draw(palette):
     shadow = set()  # slanted, away from the light; the feet of a thing touch it
     for thing, left, top, foot in things:
         if foot is not None:
-            shadow |= {(left + round(x + (foot - y) * 0.4), top + round(foot - (foot - y) * 0.2))
+            shadow |= {(left + round(x + (foot - y) * 0.3), top + round(foot - (foot - y) * 0.1))
                        for x, y in thing.pixels}
     for xy in shadow & pixels.keys():
         material, step = pixels[xy]
