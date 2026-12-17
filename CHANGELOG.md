@@ -4,7 +4,9 @@ All notable changes to this plugin are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## v0.4.0 (2026-12-17)
+
+The plugin is still a work in progress: expect missing features and changes between releases. Full changes: [v0.3.0...v0.4.0](https://github.com/Magistairs/The-Game-Making-Agent-Art/compare/v0.3.0...v0.4.0).
 
 ### Examples and README
 - The README explains first what the plugin does beyond drawing an image, puts the examples in one section and the first use right after the install, and calls the image generator by its name, Antigravity (`agy` is its command-line tool). How each example was made and the commands that draw it again are now in a README in its folder
