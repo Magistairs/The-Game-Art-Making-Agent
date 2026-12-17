@@ -1,195 +1,411 @@
-"""Mossmill: a 32x32 sailor and a 32x32 grass tile, one row each of an atlas. Drawn with Pillow 13.0.0.
+"""Mossmill: a herb gatherer on a meadow path, one 120x84 pixel-art scene. Drawn with Pillow 13.0.0.
 
-Style: style.md. Two assets share this script so that one command replays the example: in a
-game, write one drawing script per asset. Re-run from this folder; it writes meadow.png, its 8x preview and meadow-scene.png,
-the character on a repeated ground, at 6x:
-    python meadow.py
-The atlas, its data file and its preview through the process's runner:
-    python ../../processes/code-drawn/scripts/draw.py meadow.py palette.json meadow.png --preview meadow-preview.png --palette-only
+Style: style.md. The ground is laid from 32x32 tiles in several variants, the path is cut into it,
+then each thing (character, bush, stone, flowers) is drawn with its cast shadow, from back to front.
+
+A part is a dict of its pixels, each with the direction (x, y) its surface faces, from -1 to 1. The
+shade of a pixel comes from that direction and the light.
+
+Re-run from this folder:
+    python ../../processes/code-drawn/scripts/draw.py meadow.py palette.json meadow.png --preview meadow-preview.png --scale 5 --palette-only
 
 Batch re-run, paths relative to examples/:
-draw: palette=pixel-meadow/palette.json output=pixel-meadow/meadow.png preview=pixel-meadow/meadow-preview.png palette-only
+draw: palette=pixel-meadow/palette.json output=pixel-meadow/meadow.png preview=pixel-meadow/meadow-preview.png scale=5 palette-only
 """
-import json
+import math
 import random
-from pathlib import Path
 
-from PIL import Image, ImageColor, ImageDraw
+from PIL import Image, ImageDraw
 
-SIZE = 32
-LIGHT = (-1, -1)  # towards the light: the upper left
-NEIGHBOURS = ((1, 0), (-1, 0), (0, 1), (0, -1))
-VARIANTS = {"asset": ["sailor", "grass"]}
+WIDTH, HEIGHT = 120, 84
+LIGHT = (-0.5, -0.62, 0.6)  # towards the light: the upper left, in front
+CUTS = (0.2, 0.66, 0.93)  # the amounts of light where shades 3, 4 and 5 start; below, shade 2
+SIDES = ((0, -1), (-1, 0), (1, 0), (0, 1))
 
-# Grass details, typed as small grids: the digit is the shade, one step away from the base (3).
-CLUMPS = ((".22..", "22222", ".222."), ("222.", ".222", "..22"), (".22", "222", "22."))  # dark ground
-TUFTS = (("4..4", "44.4", ".444", ".22."), (".4.", ".44", "44.", "22."), ("4.", "44", "22"),
-         ("..4", "4.4", "444", ".22"))  # blades with their shadow
-CELL = 8  # one clump and one tuft per cell of this side; SIZE is a multiple of it
-
-
-def part(shape, box, **options):
-    """The pixels of a shape at the final size: a "1" image is never anti-aliased."""
-    mask = Image.new("1", (SIZE, SIZE))
-    getattr(ImageDraw.Draw(mask), shape)(box, fill=1, **options)
-    return {(x, y) for x in range(SIZE) for y in range(SIZE) if mask.getpixel((x, y))}
-
-
-def rim(pixels, dx, dy):
-    """The pixels whose neighbour (dx, dy) away is not one of them."""
-    return {(x, y) for x, y in pixels if (x + dx, y + dy) not in pixels}
+# The ground. A digit of a detail is a shade; the base shade is 4 for grass and 3 for the path.
+TILE = 32
+CELL = 8  # one detail per cell of this side
+TILE_VARIANTS = 4
+# How the variants are laid on the scene: never the same one twice side by side.
+TILE_MAP = ((0, 1, 2, 3), (2, 3, 0, 1), (1, 0, 3, 2))
+BASE = {"grass": 4, "path": 3}
+TILE_DETAILS = {
+    "grass": (("5..5", "55.5", ".553", ".33."), (".5.", ".55", "553", "33."), ("5.", "55", "33"),
+              (".33..", "33333", ".333."), ("333.", ".333"), ("..5", "5.5", "553", ".33")),
+    "path": (("444.", ".4444"), (".22", "22."), ("44", "42"), (".444", "4444", ".44."), ("222",)),
+}
 
 
-def paint(pen, pixels, colour):
-    for xy in pixels:
-        pen.point(xy, fill=colour)
+def capsule(start, end, first, last):
+    """A limb from start to end, its radius going from first to last."""
+    (ax, ay), (bx, by) = start, end
+    length = (bx - ax) ** 2 + (by - ay) ** 2 or 1
+    reach = math.ceil(max(first, last))
+    part = {}
+    for y in range(math.floor(min(ay, by)) - reach, math.ceil(max(ay, by)) + reach + 1):
+        for x in range(math.floor(min(ax, bx)) - reach, math.ceil(max(ax, bx)) + reach + 1):
+            along = min(max(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / length, 0), 1)
+            radius = first + (last - first) * along
+            dx = (x - ax - (bx - ax) * along) / radius
+            dy = (y - ay - (by - ay) * along) / radius
+            if dx * dx + dy * dy <= 1:
+                part[x, y] = (dx, dy)
+    return part
 
 
-def stamp(pen, grid, left, top, colours):
-    """A detail typed as a small grid; "." leaves what is under it."""
-    for y, row in enumerate(grid):
-        for x, key in enumerate(row):
-            if key != ".":
-                pen.point((left + x, top + y), fill=colours[key])
+def ball(cx, cy, rx, ry):
+    return {(x, y): ((x - cx) / rx, (y - cy) / ry)
+            for y in range(math.ceil(cy - ry), math.floor(cy + ry) + 1)
+            for x in range(math.ceil(cx - rx), math.floor(cx + rx) + 1)
+            if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1}
 
 
-def sailor(palette):
-    image = Image.new("RGBA", (SIZE, SIZE))
-    pen = ImageDraw.Draw(image)
-    silhouette = set()
+def typed(rows, left, top, keys, curve_x=1.0, curve_y=1.0):
+    """The pixels of a typed grid that hold one of the keys.
 
-    def add(pixels, material, depth=2):
-        """Base shade, a lit rim towards the light, a shaded band away from it."""
-        paint(pen, pixels, palette[f"{material}-3"])
-        paint(pen, rim(pixels, *LIGHT), palette[f"{material}-4"])
-        paint(pen, rim(pixels, -LIGHT[0] * depth, -LIGHT[1] * depth), palette[f"{material}-2"])
-        silhouette.update(pixels)
-
-    def cast(over, under, material, depth=1):
-        """The shadow a part drops on what lies under it."""
-        paint(pen, {(x, y) for x, y in under - over
-                    if any((x, y - i) in over for i in range(1, depth + 1))},
-              palette[f"{material}-2"])
-
-    # Shapes, from back to front.
-    for left in (11, 17):
-        add(part("rectangle", (left, 22, left + 3, 27)), "trousers", 1)
-        add(part("rounded_rectangle", (left - 1, 28, left + 4, 30), radius=1), "leather", 1)
-        paint(pen, part("rectangle", (left, 27, left + 3, 27)), palette["trousers-5"])  # rolled up
-    for arm in ((7, 17, 10, 22), (21, 17, 24, 22)):
-        add(part("rounded_rectangle", arm, radius=2), "jacket", 1)
-    for hand in ((7, 21, 10, 24), (21, 21, 24, 24)):
-        add(part("ellipse", hand), "skin", 1)
-    torso = part("rounded_rectangle", (10, 16, 21, 23), radius=1)
-    add(torso, "jacket", 2)
-    paint(pen, {(x, y) for x in (10, 21) for y in range(19, 23)}, palette["jacket-1"])
-    shirt = part("rectangle", (14, 16, 17, 22))
-    add(shirt, "shirt", 1)
-    paint(pen, part("line", (18, 17, 18, 23)), palette["jacket-1"])  # the open edge, in shadow
-    face = part("rounded_rectangle", (9, 5, 22, 16), radius=4)
-    add(face, "skin", 1)
-    cast(face, shirt, "shirt")
-    brim = part("ellipse", (4, 4, 27, 10))
-    cast(brim, face, "skin")
-    add(brim, "straw", 1)
-    crown = part("rounded_rectangle", (10, 1, 21, 7), radius=3)
-    add(crown, "straw", 2)
-    band = part("rectangle", (10, 5, 21, 6))
-    add(band, "band", 1)
-    cast(band, brim, "straw")
-    strap = part("line", (19, 17, 11, 21))
-    paint(pen, strap & torso, palette["leather-1"])
-    satchel = part("rounded_rectangle", (8, 20, 12, 24), radius=1)
-    add(satchel, "leather", 1)
-    cast(satchel, part("rectangle", (11, 22, 14, 25)), "trousers")
-
-    # Pixel passes: details typed by hand over the shapes.
-    colours = {"k": palette["ink"], "w": palette["glint"], "c": palette["jacket-4"],
-               "m": palette["skin-1"], "h": palette["straw-5"], "l": palette["leather-5"]}
-    for left in (12, 18):
-        stamp(pen, ("wk", "kk"), left, 12, colours)
-    for left in (10, 20):
-        stamp(pen, ("cc",), left, 14, colours)
-    stamp(pen, ("m..m", ".mm."), 14, 14, colours)
-    stamp(pen, (".hhh", "hh.."), 12, 2, colours)
-    stamp(pen, ("hhhh",), 7, 7, colours)
-    stamp(pen, ("ll",), 10, 22, colours)
-
-    # Outline on the side away from the light only.
-    around = {(x + i, y + j) for x, y in silhouette for i, j in NEIGHBOURS} - silhouette
-    paint(pen, {(x, y) for x, y in around
-                if (x + LIGHT[0], y) in silhouette or (x, y + LIGHT[1]) in silhouette},
-          palette["ink"])
-    tidy(image, keep=ImageColor.getcolor(palette["glint"], "RGBA"))
-    return image
-
-
-def tidy(image, keep):
-    """Removes the lone pixels the shapes left (no neighbour of their colour), but not the glints.
-
-    A stray of the shading takes the colour most of its neighbours have; one of the outline, at
-    the edge of the sprite, goes away.
+    The curves go from 1, rounded like a ball, to 0, flat, across and down the part.
     """
-    pixels = image.load()
-    for y in range(SIZE):
-        for x in range(SIZE):
-            colour = pixels[x, y]
-            around = [pixels[i, j] for i in range(max(x - 1, 0), min(x + 2, SIZE))
-                      for j in range(max(y - 1, 0), min(y + 2, SIZE)) if (i, j) != (x, y)]
-            if not colour[3] or colour == keep or colour in around:
-                continue
-            sides = [pixels[x + i, y + j] for i, j in NEIGHBOURS
-                     if 0 <= x + i < SIZE and 0 <= y + j < SIZE]
-            opaque = [side for side in sides if side[3]]
-            on_edge = len(opaque) < len(NEIGHBOURS) - 1
-            pixels[x, y] = (0, 0, 0, 0) if on_edge else max(opaque, key=opaque.count)
+    cells = [(x, y) for y, row in enumerate(rows) for x, key in enumerate(row) if key in keys]
+    xs, ys = zip(*cells)
+    middle_x, middle_y = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    radius_x, radius_y = (max(xs) - min(xs) + 1) / 2, (max(ys) - min(ys) + 1) / 2
+    return {(left + x, top + y): ((x - middle_x) / radius_x * curve_x,
+                                  (y - middle_y) / radius_y * curve_y) for x, y in cells}
 
 
-def grass(palette):
-    rng = random.Random(56)  # chosen by eye among many, on the 3x3 preview
-    image = Image.new("RGBA", (SIZE, SIZE), palette["grass-3"])
+def shade(dx, dy):
+    facing = math.sqrt(max(1 - dx * dx - dy * dy, 0))
+    amount = dx * LIGHT[0] + dy * LIGHT[1] + facing * LIGHT[2]
+    return 2 + sum(amount > cut for cut in CUTS)
+
+
+class Thing:
+    """The painted pixels of one thing: position -> (material, shade), or (colour, None)."""
+
+    def __init__(self):
+        self.pixels = {}
+
+    def add(self, part, material, darker=0):
+        """Shades a part over the others, with a dark line where it meets its own material."""
+        for x, y in part:
+            for i, j in SIDES:
+                near = (x + i, y + j)
+                if near not in part and near in self.pixels and self.pixels[near][1]:
+                    under = self.pixels[near][0]
+                    away = i > 0 or j > 0  # from the light
+                    if under == material or away:
+                        self.pixels[near] = (under, 1 if under == material and away else 2)
+        for xy, facing in part.items():
+            self.pixels[xy] = (material, max(shade(*facing) - darker, 2))
+
+    def shift(self, pixels, steps):
+        """Moves the pixels that are already painted along their shades."""
+        for xy in pixels:
+            material, old = self.pixels.get(xy, (None, None))
+            if old:
+                self.pixels[xy] = (material, min(max(old + steps, 1), 5))
+
+    def stamp(self, rows, left, top):
+        """Details typed over the parts; "." leaves what is under."""
+        for y, row in enumerate(rows):
+            for x, key in enumerate(row):
+                if key != ".":
+                    self.pixels[left + x, top + y] = DETAILS[key]
+
+    def outlined(self):
+        """With a line around it, in the dark shades of the material it borders: darker away
+        from the light."""
+        outline = {}
+        for (x, y), (material, old) in self.pixels.items():
+            for i, j in SIDES:
+                near = (x + i, y + j)
+                if near not in self.pixels and old:
+                    step = 1 if i > 0 or j > 0 else 2
+                    outline[near] = min(outline.get(near, (material, 5)), (material, step),
+                                        key=lambda line: line[1])
+        return {**outline, **self.pixels}
+
+
+DETAILS = {"k": ("ink", None), "w": ("glint", None), "B": ("blush", None),
+           "m": ("skin", 1), "s": ("skin", 2), "S": ("skin", 4), "Z": ("skin", 5),
+           "h": ("hair", 2), "H": ("hair", 5), "r": ("hair", 1),
+           "y": ("straw", 2), "Y": ("straw", 5), "g": ("straw", 4), "G": ("straw", 1),
+           "j": ("jacket", 5), "J": ("jacket", 1), "c": ("shirt", 2), "C": ("shirt", 5),
+           "b": ("leather", 2), "x": ("leather", 5), "t": ("trousers", 5), "T": ("trousers", 1),
+           "l": ("leaf", 2), "L": ("leaf", 4), "M": ("leaf", 5),
+           "p": ("petal", 2), "P": ("petal", 4), "Q": ("petal", 5),
+           "u": ("band", 2), "U": ("band", 4), "V": ("band", 5),
+           "1": ("grass", 1), "2": ("grass", 2), "3": ("grass", 3), "4": ("grass", 4),
+           "5": ("grass", 5), "a": ("stone", 1), "A": ("stone", 5)}
+
+
+# The character: 44 pixels wide, her soles on row 57.
+FACE = (
+    "..hhhhhhhhhhhhhh..",
+    ".hhhhhhhhhhhhhhhh.",
+    ".hhhhhhhhhhhhhhhh.",
+    ".hhhhsshhhhhhhhhh.",
+    ".hhhssssshhhsshhh.",
+    ".hhsssssssssssshh.",
+    ".hhsssssssssssshh.",
+    ".hhsssssssssssshh.",
+    ".hhsssssssssssshh.",
+    ".hhsssssssssssshh.",
+    "..hssssssssssssh..",
+    "..hssssssssssssh..",
+    "....ssssssssss....",
+    "......ssssss......",
+)
+TORSO = (
+    "...jjjccccccjjj...",
+    ".jjjjjccccccjjjjj.",
+    "jjjjjjccccccjjjjjj",
+    "jjjjjjccccccjjjjjj",
+    ".jjjjjccccccjjjjj.",
+    ".jjjjjccccccjjjjj.",
+    ".jjjjjccccccjjjjj.",
+    "..jjjjccccccjjjj..",
+    "..jjjjccccccjjjj..",
+    "..jjjjccccccjjjj..",
+    "..jjjjccccccjjjj..",
+    ".jjjjjccccccjjjjj.",
+    ".jjjjjccccccjjjjj.",
+    ".jjjj.cccccc.jjjj.",
+    "......llllll......",
+)
+BOOT = (
+    "..xxxxx.",
+    ".xxxxxx.",
+    "xxxxxxx.",
+    "xxxxxxx.",
+)
+BAG = (
+    "xxxxxxxxx",
+    "xxxxxxxxx",
+    "xxxxxxxxx",
+    "xxxxxxxxx",
+    "xxxxxxxxx",
+    "xxxxxxxxx",
+    "xxxxxxxxx",
+    ".xxxxxxx.",
+)
+
+
+def gatherer():
+    thing = Thing()
+    for side in (-1, 1):
+        x = 21.5 + side * 3.8
+        thing.add(capsule((x - side * 0.4, 41), (x, 49), 3.6, 3.1), "trousers")
+        thing.add(capsule((x, 51), (x, 53), 2.6, 2.6), "leather")
+        boot = BOOT if side < 0 else tuple(row[::-1] for row in BOOT)
+        thing.add(typed(boot, 14 if side < 0 else 22, 54, "x"), "leather")
+        cuff = typed(("xxxxxxx", "xxxxxxx"), round(x - 3.4), 49, "x", 1, 0.3)
+        thing.add(cuff, "trousers")
+        thing.shift(cuff, 1)
+
+    # The trunk: the shirt, then the open jacket over it.
+    thing.add(typed(TORSO, 13, 26, "c", 0.8, 0.3), "shirt")
+    thing.add(typed(TORSO, 13, 26, "l", 0.8, 0), "leather")
+    thing.add(capsule((21.5, 24), (21.5, 26.4), 2.4, 1.8), "skin", 1)
+    for columns in (slice(0, 9), slice(9, 18)):
+        half = tuple("." * columns.start + row[columns] for row in TORSO)
+        thing.add(typed(half, 13, 26, "j", 0.75, 0.35), "jacket")
+    strap = capsule((15.5, 27), (29, 39), 0.9, 0.9)
+    thing.add({xy: (0, 0) for xy in strap if xy in thing.pixels}, "leather")
+
+    # The right arm (for the viewer), a hand on the bag.
+    thing.add(typed(BAG, 26, 38, "x", 0.6, 0.7), "leather")
+    thing.stamp(("b.......b", ".bbbbbbb.", "...gy....", "...yG...."), 26, 40)
+    thing.add(capsule((31.2, 38), (31, 39), 1.9, 1.9), "skin")
+    thing.add(capsule((31.3, 33.5), (31.2, 35.6), 2.3, 2.2), "jacket")
+    thing.add(capsule((28.8, 28.8), (31.3, 33.5), 2.4, 2.2), "jacket")
+
+    # The other arm holds flowers out.
+    thing.stamp(("l.l.l", ".lLl.", "..Ll."), 5, 27)
+    thing.add(capsule((7.4, 31.6), (7.4, 31.6), 2, 2), "skin")
+    thing.add(capsule((11.4, 34), (9, 33), 2.3, 2), "jacket")
+    thing.add(capsule((14.2, 28.8), (11.4, 34), 2.4, 2.2), "jacket")
+    for left, top, flower in ((2, 23, PINK), (8, 23, BLUE), (5, 20, DAISY), (5, 25, PINK)):
+        thing.stamp(flower, left, top)
+
+    # The head.
+    thing.add(typed(FACE, 13, 13, "hs"), "hair")
+    thing.add(typed(FACE, 13, 13, "s", 0.7, 0.75), "skin")
+    thing.shift([(x, y) for x in range(13, 31) for y in range(13, 18)], -1)  # under the brim
+    for left in (17, 24):
+        thing.stamp(("kkk", "wk.", "kk."), left, 19)
+    thing.stamp(("BB......BB",), 17, 23)
+    thing.stamp(("ss",), 21, 22)
+    thing.stamp(("mm",), 21, 24)
+    # The braid, over the shoulder.
+    for cx, cy, radius in ((28.3, 25.5, 2.4), (28, 28.6, 2.4), (27.6, 31.6, 2.2)):
+        thing.add(ball(cx, cy, radius, 2.2), "hair")
+    thing.stamp(("VUu",), 26, 34)
+    thing.add(ball(27.3, 36, 1.7, 1.8), "hair")
+
+    # The hat.
+    brim = ball(21.5, 11.5, 15.5, 4.9)
+    thing.add({xy: (dx * 0.7, dy * 0.6) for xy, (dx, dy) in brim.items()}, "straw")
+    crown = {(x, y): facing for (x, y), facing in ball(21.5, 7.5, 8.2, 7).items()
+             if y <= crown_foot(x)}
+    thing.add(crown, "straw")
+    thing.add({xy: (facing[0], 0) for xy, facing in crown.items()
+               if xy[1] > crown_foot(xy[0]) - 3}, "band")
+    return thing
+
+
+def crown_foot(x):
+    """The lowest row of the crown, curved as the brim is."""
+    return 9 + 2 * math.sqrt(max(1 - ((x - 21.5) / 8.5) ** 2, 0))
+
+
+# Flowers, seen from above.
+DAISY = (".CC.", "CggC", "cgyc", ".cc.")
+PINK = (".QP.", "QggP", "PgyP", ".pp.")
+BLUE = (".VU", "VgU", "Uu.")
+BUD = ("VU", "Uu")
+
+LEAF = (".+++", "++++", "+--.")  # steps from the shade under it
+
+
+def bush(cx, base, rx, ry, seed, berries=0):
+    """A dome of leaves: the light of the dome, then leaves one step lighter or darker."""
+    rng = random.Random(seed)
+    cy = base - ry
+    dome = set(ball(cx, cy, rx * 0.85, ry * 0.88))
+    for i in range(11):
+        angle = math.tau * i / 11 + rng.uniform(-0.15, 0.15)
+        radius = rng.uniform(0.24, 0.34)
+        dome.update(ball(cx + math.cos(angle) * rx * 0.72, cy + math.sin(angle) * ry * 0.72,
+                         rx * radius, ry * radius))
+    thing = Thing()
+    thing.add({(x, y): ((x - cx) / rx * 0.85, (y - cy) / ry * 0.85) for x, y in dome}, "leaf")
+    for top in range(math.floor(base - 2 * ry), math.ceil(base), 4):
+        for left in range(math.floor(cx - rx), math.ceil(cx + rx), 5):
+            x, y = left + rng.randrange(3), top + rng.randrange(2)
+            for key, steps in (("+", 1), ("-", -1)):
+                thing.shift([(x + i, y + j) for j, row in enumerate(LEAF)
+                             for i, cell in enumerate(row) if cell == key], steps)
+    for _ in range(berries):
+        angle, far = rng.uniform(0, math.tau), rng.uniform(0.2, 0.7)
+        thing.stamp(("QP", "Pp"), round(cx + math.cos(angle) * rx * far),
+                    round(cy + math.sin(angle) * ry * far))
+    return thing
+
+
+def stone(cx, base, rx, ry):
+    """A block with three flat sides: the top, the front and the side in shadow."""
+    def facet(dx, dy):
+        if dy < -0.15 - dx * 0.25:
+            return (-0.2, -0.45)
+        return (-0.3, 0.35) if dx < 0.25 - dy * 0.2 else (0.6, 0.4)
+
+    thing = Thing()
+    thing.add({(x, y): facet(dx, dy) for (x, y), (dx, dy) in ball(cx, base - ry * 0.7, rx, ry).items()
+               if y <= base}, "stone")
+    return thing
+
+
+def typed_thing(*stamps):
+    thing = Thing()
+    for rows, left, top in stamps:
+        thing.stamp(rows, left, top)
+    return thing
+
+
+TALL_GRASS = (
+    "5...5...",
+    "45..5..5",
+    ".45.45.5",
+    ".445445.",
+    "..44443.",
+    "..34433.",
+)
+
+
+def tile(material, variant):
+    """The shades of one ground tile. A detail stays inside it, so any variant goes next to any."""
+    rng = random.Random(f"{material} {variant}")
+    shades = {(x, y): BASE[material] for x in range(TILE) for y in range(TILE)}
+    for top in range(0, TILE, CELL):
+        for left in range(0, TILE, CELL):
+            detail = rng.choice(TILE_DETAILS[material])
+            x = min(left + rng.randrange(CELL), TILE - max(map(len, detail)))
+            y = min(top + rng.randrange(CELL), TILE - len(detail))
+            for j, row in enumerate(detail):
+                for i, key in enumerate(row):
+                    if key != ".":
+                        shades[x + i, y + j] = int(key)
+    return shades
+
+
+def path_sides():
+    """The first and last column of the path on each row, with uneven edges."""
+    rng = random.Random(7)
+    edges, sides = [0, 0], []
+    for y in range(HEIGHT):
+        for side in (0, 1):
+            if rng.random() < 0.55:
+                edges[side] = rng.randint(-1, 2)
+        middle = 90 - 0.47 * y + 4 * math.sin(y / 12)
+        sides.append((round(middle - 13 + edges[0]), round(middle + 13 + edges[1])))
+    return sides
+
+
+def ground():
+    """position -> (material, shade) of the meadow and its path."""
+    tiles = {(material, variant): tile(material, variant)
+             for material in BASE for variant in range(TILE_VARIANTS)}
+    sides = path_sides()
+    pixels = {}
+    for y in range(HEIGHT):
+        first, last = sides[y]
+        for x in range(WIDTH):
+            variant = TILE_MAP[y // TILE][x // TILE]
+            material = "path" if first <= x <= last else "grass"
+            step = tiles[material, variant][x % TILE, y % TILE]
+            if material == "path":  # sunk into the grass: one bank in shadow, the other lit
+                step = 1 if x == first else 2 if x <= first + 2 else 4 if x >= last - 1 else step
+            elif x == last + 1 or x == first - 1:
+                step = 5 if x < first else 2
+            pixels[x, y] = (material, step)
+    return pixels
+
+
+def scene_things():
+    """(thing, left, top, row of its foot), from back to front."""
+    return (
+        (bush(0, 0, 16, 12, 3, berries=5), 112, 26, 0),
+        (bush(0, 0, 18, 15, 11), 14, 38, 0),
+        (typed_thing((BLUE, 0, 0), (BUD, 5, 3), (BLUE, 7, -1)), 97, 33, None),
+        (stone(0, 0, 9, 8), 104, 62, 0),
+        (stone(0, 0, 5, 4), 94, 66, 0),
+        (typed_thing((TALL_GRASS, 0, 0)), 107, 59, None),
+        (gatherer(), 36, 15, 57),
+        (typed_thing((DAISY, 0, 0), (DAISY, 6, 4), (DAISY, -5, 5), (TALL_GRASS, 0, 7)), 12, 58, None),
+        (typed_thing((PINK, 0, 0), (PINK, 6, 2), (BUD, 3, 6)), 98, 73, None),
+        (stone(0, 0, 4, 3), 27, 76, 0),
+        (typed_thing((TALL_GRASS, 0, 0)), 70, 77, None),
+    )
+
+
+def draw(palette):
+    pixels = ground()
+    things = scene_things()
+    shadow = set()  # slanted, away from the light; the feet of a thing touch it
+    for thing, left, top, foot in things:
+        if foot is not None:
+            shadow |= {(left + round(x + (foot - y) * 0.4), top + round(foot - (foot - y) * 0.2))
+                       for x, y in thing.pixels}
+    for xy in shadow & pixels.keys():
+        material, step = pixels[xy]
+        pixels[xy] = (material, max(step - (2 if material == "grass" else 1), 1))
+    for thing, left, top, foot in things:
+        painted = thing.pixels if foot is None else thing.outlined()
+        pixels.update({(left + x, top + y): colour for (x, y), colour in painted.items()})
+
+    image = Image.new("RGBA", (WIDTH, HEIGHT))
     pen = ImageDraw.Draw(image)
-    for details in (CLUMPS, TUFTS):  # the ground first, then the blades over it
-        for top in range(0, SIZE, CELL):
-            for left in range(0, SIZE, CELL):
-                x, y = left + rng.randrange(CELL), top + rng.randrange(CELL)
-                for dy, line in enumerate(rng.choice(details)):
-                    for dx, key in enumerate(line):
-                        if key != ".":  # % SIZE wraps what leaves a side onto the other
-                            pen.point(((x + dx) % SIZE, (y + dy) % SIZE),
-                                      fill=palette[f"grass-{key}"])
-    # No lone pixel: one with no neighbour of its colour takes the colour on its left.
-    pixels = image.load()
-    for y in range(SIZE):
-        for x in range(SIZE):
-            if all(pixels[x, y] != pixels[(x + i) % SIZE, (y + j) % SIZE] for i, j in NEIGHBOURS):
-                pixels[x, y] = pixels[(x - 1) % SIZE, y]
+    for xy, (material, step) in pixels.items():
+        pen.point(xy, fill=palette[f"{material}-{step}" if step else material])
     return image
-
-
-def draw(palette, asset):
-    return {"sailor": sailor, "grass": grass}[asset](palette)
-
-
-def enlarge(image, scale):
-    return image.resize((image.width * scale, image.height * scale), Image.Resampling.NEAREST)
-
-
-def main():
-    folder = Path(__file__).resolve().parent
-    palette = json.loads((folder / "palette.json").read_text(encoding="utf-8"))
-    atlas = Image.new("RGBA", (SIZE, SIZE * len(VARIANTS["asset"])))
-    for row, asset in enumerate(VARIANTS["asset"]):
-        atlas.paste(draw(palette, asset), (0, row * SIZE))
-    atlas.save(folder / "meadow.png", "PNG")
-    enlarge(atlas, 8).save(folder / "meadow-preview.png", "PNG")
-    scene = Image.new("RGBA", (SIZE * 5, SIZE * 3))
-    for column in range(5):
-        for row in range(3):
-            scene.paste(grass(palette), (column * SIZE, row * SIZE))
-    scene.alpha_composite(sailor(palette), (SIZE * 2, SIZE))
-    enlarge(scene, 6).save(folder / "meadow-scene.png", "PNG")
-
-
-if __name__ == "__main__":
-    main()
