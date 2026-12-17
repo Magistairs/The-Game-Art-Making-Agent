@@ -28,8 +28,9 @@ whose commands need a working directory (`tests/test_kit.py`), still start an in
   inputs and output on different Windows drives are refused.
 - Code-drawn fixtures: coin and shaded character are re-drawn and compared to their
   reference pixel hashes.
-- Pixel art section of the `code-drawn` skill: stays under 120 lines and its Python examples
-  run.
+- Pixel art section of the `code-drawn` skill: stays under 160 lines and its Python examples
+  run; its round shading keeps the light on the same side once the shape is mirrored, and
+  gives the shades of `examples/courier/`.
 - Example meadow (`examples/pixel-meadow/`): three shades or more of each main material in the
   scene; the ground tile variants differ, pass `tiles.py check` and are never laid next to
   themselves.
