@@ -285,6 +285,29 @@ class TestAgySheet(unittest.TestCase):
             self.assertEqual(len(result.stderr.splitlines()), 1, result.stderr)
             self.assertEqual({path.name: path.read_bytes() for path in self.out.iterdir()}, before)
 
+    def test_undecided_field_exits_2_naming_it_for_sheet_and_still(self):
+        self.run_sheet(GOOD)
+        before = {path.name: path.read_bytes() for path in self.out.iterdir()}
+        source, still = self.folder / "walk.png", self.folder / "still.png"
+        path = Path(self.contract())
+        contract = json.loads(path.read_text(encoding="utf-8"))
+        kind = contract["kinds"]["character"]
+        for target, field, name in ((contract, "unit", "unit"),
+                                    *((kind, field, "kinds.character." + field)
+                                      for field in ("size", "anchor", "heightUnits"))):
+            decided, target[field] = target[field], None
+            path.write_text(json.dumps(contract), encoding="utf-8")
+            target[field] = decided
+            for result in (self.run_script(source, "--contract", path, "--kind", "character"),
+                           run_script(SCRIPT.with_name("still.py"), source, still, path,
+                                      "--kind", "character")):
+                with self.subTest(field=name, script=result.args[0]):
+                    self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                    [line] = result.stderr.splitlines()
+                    self.assertTrue(line.startswith(name + " is undecided"), line)
+                    self.assertFalse(still.exists())
+                    self.assertEqual({path.name: path.read_bytes() for path in self.out.iterdir()}, before)
+
     def test_wrong_row_count_writes_nothing(self):
         sheet(self.folder / "walk.png", FRONT, FRONT)
         self.assert_fails(self.run_script(self.folder / "walk.png", *ROWS), "rows: found 2, asked 3")
