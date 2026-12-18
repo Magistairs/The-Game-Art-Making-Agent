@@ -105,5 +105,12 @@
   "routing": {
     "mode": "volume"
   },
-  "isolation": "this-machine"
+  "isolation": "this-machine",
+  "watchedPrPaths": [
+    "assets/sprites/**",
+    "docs/art-drafts/**",
+    "tools/gen/**",
+    "docs/design/style*.md",
+    "**/palette*"
+  ]
 }
