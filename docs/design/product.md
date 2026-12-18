@@ -149,7 +149,10 @@ Built so far (M1 to M3, and the first M4 work; `setup` is described under First 
   the script draws at the grid size the style document gives (it stops and reports when none
   is given and no human can answer), never downscales or resizes, uses no anti-aliasing or
   blending, and places palette colours pixel by pixel, typically from a text grid of one
-  character per pixel. For pixel art the skill adds `--palette-only`: `draw.py` then writes
+  character per pixel. It shades a small part by its rim and a rounded part with 4 shades or
+  more by the direction its surface faces, and mirrors a view before shading it, so that the light
+  stays on the same side in the left and right views (#402; `examples/courier/` shows the last two).
+  For pixel art the skill adds `--palette-only`: `draw.py` then writes
   nothing when a pixel that is not fully transparent has no palette colour (the RGB of a
   `#rrggbb` entry or the RGBA of a `#rrggbbaa` one), lists the off-palette colours (most
   pixels first, at most five) and exits 1. A script that defines `FRAMES` and
@@ -648,5 +651,8 @@ recipes, and (since M3) kits checked by script to fit one game (view, scale, out
 - One agy sheet per walking direction (see [decisions.md](decisions.md), 2026-12-16): a bad
   direction is redone alone, but each drawn direction costs one agy image, and the directions
   are compared by eye, as no script compares separate sheets.
+- Contrast on each ground tile is a warning, not a failure (#373): the kit list does not say which
+  asset stands on which ground, so a warning never changes the exit code of `kit_check.py`: the user
+  must read its `warn` lines and choose to change the asset, change the ground or accept it.
 - One pixel size per project in pixel art: assets fit together on screen, but another character
   size later means drawing everything again, never scaling a sprite.
