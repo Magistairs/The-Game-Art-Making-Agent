@@ -21,8 +21,6 @@
   each run started, so no cause could be fixed here (kit proposal filed by this pass).
 - Base conflicts again: PR #416 (#402) was sent back by the human to merge `develop` and
   resolve a conflict, the same cause as in M2 (parallel tickets on shared docs and skills).
-- Duplicate tickets: #410 and #417 have the same title, and so do #373 and #427; all four
-  are open. Kit #1646 covers duplicate maintenance tickets.
 - Refused calls in 6 of 16 runs: implementers starting `python3` directly, which
   `docs/design/stack.md` already forbids, and `git grep` patterns holding `|` or `\|` (5 in
   the 2 security sweeps; kit #1610, #1715, #1969 cover them).
@@ -32,6 +30,5 @@
 - The two human exit criteria: one Sunquest screen loading a character, a building and a
   ground tile made with the plugin, with `kit_check.py` output quoted in #383, and the
   owner's verdict on scale, contrast and the walk.
-- Close one ticket of each duplicate pair (#410/#417, #373/#427).
 - `examples/sunquest/` is still an exception to pillar 2 (`docs/design/product.md`): the
   images were not made again with `objects.py`, `breathe.py` and `steady.py`.
