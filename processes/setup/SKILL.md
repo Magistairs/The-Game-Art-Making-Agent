@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Use when setting up game art, planning an asset kit, or fixing missing art tools, palettes or style contracts. Establish the project's own style and make the first asset.
+description: Use when setting up art for a project, planning an asset kit or fixing missing art tools, palettes or style contracts. Establish the project's style and make the first asset.
 ---
 
 # Project setup
