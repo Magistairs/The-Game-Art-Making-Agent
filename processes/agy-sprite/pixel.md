@@ -7,16 +7,19 @@ makes pixel art too. This way looks richer, but uses agy quota and keeps a commi
 user both and let them choose; with no user to ask, go on here only if the ticket or plan names
 this process.
 
+For generation, follow [agy-sprite](SKILL.md) with the changes below.
+
 **One pixel size.** Every asset of a project has the same pixel size: one drawn block is one
 pixel of the game. Never scale an asset to fit, and do not use the output of `still.py` or
 `sheet.py`, which scale: `pixel_grid.py` replaces them. An asset at another size is drawn again.
 
-Python 3.11+ and Pillow are always needed, and a still sprite always has its `.agy` image (step 2),
-with or without a contract. Its size, in drawn pixels, is the kind's, else the one the style
-document gives; without either, ask, or stop and report it. The script stands the subject on the
-bottom edge, so a `centre` kind (an icon) is for `code-drawn`.
+Check Python 3.11+ and Pillow before generation. Always use the [step 2 paths](SKILL.md#2-choose-the-paths)
+with an `.agy` image for a still, even without a contract. Take the size in drawn pixels
+from the kind or, failing that, the style document. If neither gives a size, ask or stop
+and report it. The script stands the subject on the bottom edge, so use `code-drawn` for
+a `centre` kind (an icon).
 
-**Prompt.** In place of `Not pixel art.`, write:
+**Prompt.** Replace `Not pixel art.` in the [step 3 template](SKILL.md#3-write-the-prompt) with
 
 ```text
 True low-resolution pixel art: the whole image is a canvas of {columns} x {rows} pixels, enlarged
@@ -86,10 +89,14 @@ python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/pixel_grid.py" <asse
 
 Without a guide, leave `--columns` out, and give `--block <LOW>-<HIGH>` in place of `--grid` when
 agy did not keep the canvas you asked for: the size range of a drawn block in image pixels, read
-on the image (one pixel of the outline), such as `8-10`. Then run `check_asset.py` as in step 5.
+on the image (one pixel of the outline), such as `8-10`. With a contract and a kind, run
+[`check_asset.py` from step 5](SKILL.md#5-convert-check-and-commit) on the converted PNG.
+Commit only on exit 0.
 
-**Sprite sheet.** Read [Sprite sheet](sheet.md) for the checks and commands below. Run its `sheet.py` command, but to a temporary folder: only its checks count here.
-Then write the strip from the sheet itself:
+### Pixel art sprite sheets
+
+Follow the [sprite sheet guide](sheet.md). Run its `sheet.py` command in a temporary output
+folder for the checks only. Write the strip from the original sheet with this command
 
 ```
 python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/pixel_grid.py" <asset folder>/<name>.<png or jpg> <asset folder>/<name>-strip.png <palette.json> --size <width>x<height> --block <LOW>-<HIGH> --frames <N> --head <rows>
@@ -109,9 +116,9 @@ old outline, up to 2 pixels thick, and draws one of 1 pixel around every frame. 
 shades would get a second line around it: leave the option out. Pass the same option for the front and
 the back.
 
-Check the strip and review its motion as in the sheet guide (the strip is at the game's size: there is no
-`-x1.png`). Also run `check_frames.py`, which does apply here, and treat a defect as a failed
-check:
+[Review the motion](sheet.md#review-the-motion) at game size on the strip itself.
+With a contract, run [`check_asset.py`](sheet.md#check-the-strip) on the strip.
+Always run `check_frames.py` on pixel art strips. A defect blocks the commit.
 
 ```
 python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check_frames.py" <asset folder>/<name>-strip.png <asset folder>/<name>-strip.json <palette.json>
@@ -120,7 +127,9 @@ python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check_frames.py" <asset f
 For several directions, name the strips `<name>-<direction>-strip.png`. No script writes a
 mirrored one: when the user accepts a mirror, the game flips the strip as it draws it.
 
-**When `pixel_grid.py` refuses** (exit 1, one `FAIL` line, nothing written), first correct its
+### Conversion failures and commits
+
+When `pixel_grid.py` refuses (exit 1, one `FAIL` line, nothing written), first correct its
 options, which is free: the canvas, the block size, the column. If the image itself is at fault,
 commit nothing, report the line and propose a change, but run agy again only when the user asks:
 

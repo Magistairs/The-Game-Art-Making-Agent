@@ -1,8 +1,9 @@
 ## Sprite sheet
 
 An animation, such as a walk cycle, is one image holding all its frames, so that the
-character stays the same from one frame to the next. Steps 1 to 5 apply, with what follows:
-a sheet has no `.agy` image and `still.py` does not run on it. The script needs Python 3.11+
+character stays the same from one frame to the next. Follow [steps 1 to 5](SKILL.md) with the
+changes below. For pixel art, also follow [pixel art sprite sheets](pixel.md#pixel-art-sprite-sheets).
+A sheet has no `.agy` image and `still.py` does not run on it. The script needs Python 3.11+
 and Pillow: check them before you run agy, and stop if one is missing. For a standing character that
 only breathes, ask for no sheet: see [Breathing loop](breathe.md).
 
@@ -13,8 +14,8 @@ at game size, tell the user to use a passing frame of the strip as the idle imag
 direction. The head-width item then holds once that frame replaces the idle image. In the front
 and back views a passing frame has one foot lifted: say so when you propose it.
 
-**Frame list.** In the step 3 template, ask for a sheet instead of one sprite, and replace
-the `Composition` lines with these, one numbered entry per frame:
+**Frame list.** In the [step 3 template](SKILL.md#3-write-the-prompt), ask for a sheet
+and replace the `Composition` lines with these, one numbered entry per frame:
 
 ```text
 One sprite sheet image: {N} frames of the same character in one horizontal row, evenly
@@ -57,8 +58,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/processes/agy-sprite/scripts/sheet.py" <asset fol
 With a style contract and the sprite's kind (step 2), pass `--contract` and `--kind`: the strip,
 its `.json` and the previews are then at the kind's size, with one ratio for all frames (the
 tallest has the kind's height). Without a contract or a kind, pass `--height <pixels>` (the
-character's height in the game) instead of both: nothing is converted and no check follows; say
-so in your report. `--ground` is a ground colour of the
+character's height in the game) instead of both. Report that you skipped the contract check.
+The sheet checks and motion review still apply. `--ground` is a ground colour of the
 project's palette. Keep `--walk` for a 4-frame walk cycle only. The script keeps the alpha
 of a transparent PNG or keys out flat magenta, cuts the frames on empty columns, aligns them
 (same scale, feet on one baseline) and writes `<name>-frame1.png`..., `<name>-strip.png`,
@@ -90,7 +91,9 @@ agy drew, so review the strip and tell the user not to use those. Leave a side v
 turns and leans with the stride, and the arms and legs cross the body, so there is no steady body to
 place one head on, and a fixed head would look stuck on.
 
-**Check the strip.** With a contract, once the motion review below holds, run on each strip
+### Check the strip
+
+With a contract, once the motion review below holds, run on each strip
 (`<name>-strip.png`, or `<name>-<row>-strip.png` for each row) (`python` on Windows):
 
 ```
@@ -103,8 +106,10 @@ Keying takes purple and pink close to the silhouette for background colour, and 
 sees it: when the palette has such colours, compare the frames with the sheet before you
 accept them.
 
-**On a failed check, stop.** Run agy again only when the user asks, and commit nothing: each
-run uses the user's quota. Look at the sheet and any previews, then report the printed line,
+### Failed checks
+
+Stop and commit nothing. Run agy again only when the user asks. Each run uses quota.
+Look at the sheet and any previews, then report the printed line,
 what you see and the change to the prompt you propose.
 
 | Failed check | Meaning | Change to propose |
@@ -118,7 +123,9 @@ what you see and the change to the prompt you propose.
 When the script cannot judge well (for example a jump that changes the height), say so and
 let the user accept the sheet; do not edit the script or the frames to pass.
 
-**Review the motion.** Once every check of `sheet.py` passes, render the review sheet from the
+### Review the motion
+
+Once every check of `sheet.py` passes, render the review sheet from the
 strip and look at it (`python` on Windows; do not commit it):
 
 ```
@@ -126,14 +133,14 @@ python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/motion_sheet.py" <asset f
 ```
 
 Answer each item of the [motion checklist](../code-drawn/motion-checklist.md) in your report,
-naming the item and the frames. With a contract the strip is at the game's size, as is
-`<asset folder>/<name>-x1.png`; without one the strip is at the sheet's scale, so answer
-"Silhouette readable at 1x" from `<name>-x1.png`, which is at game size.
+naming the item and the frames. For "Silhouette readable at 1x", use the strip itself
+for pixel art or when converted to the contract size. Otherwise use `<name>-x1.png`
+to see the frames at game size.
 
 An item that does not hold is a failed check (stop as above), but the user may accept the sheet;
 with no user to answer, commit nothing. Never edit a frame: the only exception is `steady.py`, run as
-above on a front or back walk. `check_frames.py` does not apply: an
-anti-aliased image cannot pass it.
+above on a front or back walk. Run [`check_frames.py`](pixel.md#pixel-art-sprite-sheets)
+only on pixel art strips. Anti-aliased images cannot pass it.
 
 agy often draws a two-pose walk that passes `feet` (frame 3 with the legs of 1, frame 4 with
 those of 2). It does not hold, and propose no rewording, pose guide or frame reference for it:
@@ -161,7 +168,7 @@ sheet per direction, each as described above, with what follows.
 
 **Files.** Each drawn direction has its own folder, so that all the strips share one `<name>`:
 `<asset folder>/<direction>/<name>.<png or jpg>`, with its `<name>.prompt.md` and, for `right`, its
-`<name>.guide.png` next to it. Use these paths in step 4.
+`<name>.guide.png` next to it. Use these paths in [step 4](SKILL.md#4-run-agy-headless).
 
 **Then, one direction at a time**, starting with the one the still sprite faces if it is wanted:
 

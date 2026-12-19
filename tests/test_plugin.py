@@ -39,8 +39,10 @@ class TestPlugin(unittest.TestCase):
 
     def test_descriptions_lead_with_the_trigger(self):
         for skill in (ROOT / "processes").glob("*/SKILL.md"):
-            self.assertRegex(skill.read_text(encoding="utf-8").split("---")[1],
-                             r"(?m)^description: Use when .{1,291}$", skill)
+            header = skill.read_text(encoding="utf-8").split("---")[1]
+            description = re.search(r"^description: (Use when .+)$", header, re.MULTILINE)
+            self.assertIsNotNone(description, skill)
+            self.assertLessEqual(len(description[1]), 300, skill)
 
     def test_setup_skill_and_declaration_are_found(self):
         folder = ROOT / "processes" / "setup"
@@ -73,20 +75,16 @@ class TestPlugin(unittest.TestCase):
         self.assertLess(step.index("asset_data.py"), step.index("kit_check.py"))
         self.assertLess(step.index("kit_check.py"), step.index("scene.py"))
 
-    def test_sprite_guides_keep_their_scripts_available_to_unattended_hosts(self):
-        folder = ROOT / "processes/agy-sprite"
-        entry = (folder / "SKILL.md").read_text(encoding="utf-8")
+    def test_runnable_scripts_cover_all_process_guides(self):
+        # The host already discovers scripts in any SKILL.md, including other processes.
+        direct, guided = set(), set()
+        for path in (ROOT / "processes").rglob("*.md"):
+            scripts = direct if path.name == "SKILL.md" else guided
+            scripts.update(re.findall(r'\$\{CLAUDE_PLUGIN_ROOT\}/([\w./+-]+\.py)\b',
+                                      path.read_text(encoding="utf-8")))
         declared = json.loads((ROOT / "runnable-scripts.json").read_text(encoding="utf-8"))["scripts"]
-        referenced = set()
-        for guide in folder.glob("*.md"):
-            if guide.name == "SKILL.md":
-                continue
-            self.assertIn(f"]({guide.name})", entry)
-            referenced.update(re.findall(r'\$\{CLAUDE_PLUGIN_ROOT\}/([^"]+\.py)"',
-                                         guide.read_text(encoding="utf-8")))
-        direct = set(re.findall(r'\$\{CLAUDE_PLUGIN_ROOT\}/([^"]+\.py)"', entry))
-        self.assertEqual(set(declared), referenced - direct)
-        for script in declared:
+        self.assertCountEqual(declared, guided - direct)
+        for script in guided | direct:
             self.assertTrue((ROOT / script).is_file(), script)
 
     def test_agy_sprite_links_to_readme_process_requirements(self):
@@ -105,6 +103,15 @@ class TestPlugin(unittest.TestCase):
         self.assertIn("#ff00ff", template)
         self.assertNotIn("Not verified yet", skill)
 
+    def test_controlled_image_command_replaces_generation_and_fetch(self):
+        skill = (ROOT / "processes/agy-sprite/SKILL.md").read_text(encoding="utf-8")
+        step = skill.split("## 4. Run agy headless")[1].split("Otherwise,")[0]
+        for rule in ("run it once", "Skip the timestamp, direct agy call and fetch",
+                     "one unambiguous image", "Never retry directly", "real extension", "checks"):
+            self.assertIn(rule, " ".join(step.split()))
+        tiles = (ROOT / "processes/agy-tiles/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("](../agy-sprite/SKILL.md#4-run-agy-headless)", tiles)
+
     def test_sprite_guides_route_offline_work_and_failed_checks(self):
         folder = ROOT / "processes/agy-sprite"
         entry = (folder / "SKILL.md").read_text(encoding="utf-8")
@@ -112,7 +119,13 @@ class TestPlugin(unittest.TestCase):
             if guide.name != "SKILL.md":
                 self.assertIn(f"]({guide.name})", entry)
                 self.assertNotIn(f"]({guide.name})", guide.read_text(encoding="utf-8"))
-        self.assertIn("](redo.md)", (folder / "recolour.md").read_text(encoding="utf-8"))
+        recolour = (folder / "recolour.md").read_text(encoding="utf-8")
+        self.assertIn("](redo.md)", recolour)
+        self.assertIn("](SKILL.md#5-convert-check-and-commit)", recolour)
+        breathe = (folder / "breathe.md").read_text(encoding="utf-8")
+        for script in ("breathe", "check_frames", "motion_sheet", "check_asset"):
+            self.assertIn(f'processes/setup/scripts/{script}.py"', breathe)
+        self.assertIn("](../code-drawn/motion-checklist.md)", breathe)
         sheet = (folder / "sheet.md").read_text(encoding="utf-8")
         self.assertNotIn("](recolour.md)", sheet)
         self.assertNotIn("--view", sheet)
@@ -149,10 +162,17 @@ class TestPlugin(unittest.TestCase):
         for path in markdown_files():
             text = path.read_text(encoding="utf-8")
             for target in re.findall(r'\]\(([^)\s]+)\)|src="([^"]+)"', text):
-                target = (target[0] or target[1]).split("#")[0]
-                if not target or "://" in target or target.startswith("mailto:"):
+                link = target[0] or target[1]
+                if "://" in link or link.startswith("mailto:"):
                     continue
-                self.assertTrue((path.parent / target).exists(), f"{path.relative_to(ROOT)}: {target}")
+                name, _, anchor = link.partition("#")
+                dest = path.parent / name if name else path
+                message = f"{path.relative_to(ROOT)}: {link}"
+                self.assertTrue(dest.exists(), message)
+                if anchor and dest.suffix == ".md":
+                    headings = re.findall(r"^#+ (.+)$", dest.read_text(encoding="utf-8"), re.MULTILINE)
+                    anchors = [re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in headings]
+                    self.assertIn(anchor, anchors, message)
 
     def test_readme_links_the_game_making_agent_once(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")

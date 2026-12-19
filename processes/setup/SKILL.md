@@ -1,11 +1,9 @@
 ---
 name: setup
-description: Use when setting up art for a project, planning an asset kit or fixing missing art tools, palettes or style contracts. Establish the project's style and make the first asset.
+description: Use when setting up project art, planning a kit or making the first asset. Also use when a process lacks a style document, palette, style contract or tool. Report missing tools without installing them.
 ---
 
 # Project setup
-
-Use relevant project skills and conventions. Keep required checks, flag conflicts and never call back into the invoking skill.
 
 Writes the project's style document, palette file and style contract, says which processes
 can run, plans the asset kit and has the planned process make the first asset. It installs nothing: tell
@@ -14,7 +12,8 @@ an account detail.
 
 ## 1. Look for existing files
 
-Search the project (its design docs, asset folders and `CLAUDE.md`) for a style document
+Follow the project's art skills when choosing files and processes.
+Search its design docs, asset folders and `CLAUDE.md` for a style document
 (art direction), a palette file, a style contract (a JSON file in the format of
 [style-contract.md](../../docs/style-contract.md)) and an asset kit plan (step 5), and ask the
 user when you are not sure which files they are.

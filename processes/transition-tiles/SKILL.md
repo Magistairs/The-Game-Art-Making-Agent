@@ -5,15 +5,13 @@ description: Use when blending two existing seamless ground tiles into a set of 
 
 # Transition tiles
 
-Use relevant project skills and conventions. Keep required checks, flag conflicts and never call back into the invoking skill.
-
 A script builds the tiles where two grounds meet from the two tiles themselves: same pixels,
 so they match by construction. It needs Python 3.11+ and Pillow, and no other tool.
 
 It takes two seamless square tiles of one size: drawn by code
 ([code-drawn](../code-drawn/SKILL.md)) or cut by [agy-tiles](../agy-tiles/SKILL.md).
 
-From the project's root folder (`python` on Windows):
+Use the project's tile naming conventions. From its root folder (`python` on Windows):
 
 ```
 python3 "${CLAUDE_PLUGIN_ROOT}/processes/transition-tiles/scripts/transitions.py" <lower.png> <upper.png> <output folder> --name <name> [--pixel-art] [--seed N]

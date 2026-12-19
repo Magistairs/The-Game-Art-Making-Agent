@@ -1,11 +1,9 @@
 ---
 name: agy-sprite
-description: Use when generating or redoing 2D sprites, walk cycles or object sheets with agy, including pixel art, or recolouring a sprite or adding a breathing loop offline.
+description: Use when generating or redoing 2D sprites, sprite sheets, walk cycles or object sets with agy (Antigravity CLI), including pixel art. Recolour pixel art or add a breathing loop offline.
 ---
 
 # Sprite generation through agy
-
-Use relevant project skills and conventions. Keep required checks, flag conflicts and never call back into the invoking skill.
 
 For [recolouring](recolour.md) or [breathing](breathe.md), start with that guide and skip agy.
 For generation, read the matching additions before step 1:
@@ -21,7 +19,7 @@ requirements](../../README.md#what-each-process-needs)). Check that `agy` is on 
 
 ## 1. Read the project's style
 
-Find the project's style document (art direction) and its palette file. Look in its design
+Follow the project's art skills. Find its style document (art direction) and palette in its design
 docs, or ask the user where they are. If either is missing, ask the user to write it first:
 never invent a style or a palette. With no user to ask, stop and report what is missing.
 When the project has a style contract ([format](../../docs/style-contract.md)), take the
@@ -86,10 +84,11 @@ character must not resemble a famous one: change the clothes or colours of `Subj
 
 ## 4. Run agy headless
 
-If the host requires a controlled image command, use it once with the prompt file
-instead of this entire step (including the timestamp and fetch). Require one unambiguous
-output. Keep its real extension at the step 2 destination. Respect failures and quota
-signals, never retry directly. Continue with the checks for your asset.
+If the host requires a controlled image command, run it once with the prompt file.
+Skip the timestamp, direct agy call and fetch below. Stop and report any failure,
+quota limit or result other than one unambiguous image. Never retry directly.
+Save the image at the asset destination with its real extension, then continue
+with the checks for that asset.
 
 Otherwise, from the project's root folder, record the start time (`python` on Windows):
 

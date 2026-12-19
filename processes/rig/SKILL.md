@@ -1,11 +1,9 @@
 ---
 name: rig
-description: Use when animating a side-view character from separate rigid parts with pivots, such as a cutout walk or attack. Works offline.
+description: Use when animating a side-view character offline with rigid parts and pivots, as in a cutout walk or attack. A rig is one option, never the default. Draw frame by frame when in doubt.
 ---
 
 # Rigged animation
-
-Use relevant project skills and conventions. Keep required checks, flag conflicts and never call back into the invoking skill.
 
 One base drawing of the parts + a rig file + a pose file + the project's palette = one sprite
 strip. Running it again gives the same file.
@@ -15,7 +13,7 @@ strip. Running it again gives the same file.
 A rig keeps a character the same from frame to frame by construction, but it only moves rigid
 pieces. It is one option, never the default: when in doubt, draw frame by frame.
 
-Choose a **rig** when all of these hold:
+Check the project's animation rules first. Choose a **rig** when all of these hold:
 - the character is seen from one side (side view; or a 3/4 view whose facing never changes in
   the animation);
 - its sprite is made of small, rigid-looking parts (head, torso, upper and lower limbs);

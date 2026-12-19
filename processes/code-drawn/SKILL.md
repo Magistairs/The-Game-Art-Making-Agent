@@ -1,11 +1,9 @@
 ---
 name: code-drawn
-description: Use when drawing replayable PNG sprites, icons, UI, effects or backgrounds in code with Pillow, including pixel art without agy.
+description: Use when drawing replayable PNG sprites, icons, UI, effects or backgrounds in Python with Pillow, including pixel art. Free, unattended, no agy. Not for SVG.
 ---
 
 # Code-drawn art
-
-Use relevant project skills and conventions. Keep required checks, flag conflicts and never call back into the invoking skill.
 
 One asset = one drawing script + the project's palette file = one PNG. Running it again
 gives the same file.
@@ -20,8 +18,8 @@ gives the same file.
    When the project has a style contract ([format](../../docs/style-contract.md)), take the
    asset's size, the view and, for pixel art, its grid from its kind there; without one,
    take them from the style document as before.
-3. Read the drawing scripts the project already has, and keep the same outline width,
-   shading and proportions.
+3. Follow the project's coding conventions and drawing skills. Match the outline width,
+   shading and proportions of its existing drawing scripts.
 4. Draw in the project's view. Seen from above or at three-quarter, a building or a large object
    is a volume, never a textured front elevation: its top and its front read apart, each with
    its own light, what overhangs casts a shadow on what is below, and doors, windows and

@@ -20,6 +20,6 @@ off the old palette, an entry in use that the new palette lacks (renamed or remo
 alpha, or two entries that shared one old colour and no longer do. Report that line and do not edit
 the image. Run it once per palette change: the result has the new colours, not the old ones.
 
-With a style contract and a kind, run `check_asset.py` as in step 5 and commit only once it exits 0.
-Copy the new colours into `<name>.prompt.md`, for a later redo. agy's own image keeps the old
-colours: do not convert it again with the new palette, recolour the sprite.
+With a style contract and a kind, run only the [`check_asset.py` command from step 5](SKILL.md#5-convert-check-and-commit)
+on the recoloured PNG. Commit only on exit 0. Update the colours in `<name>.prompt.md` for
+a later redo. Keep agy's original image unchanged and skip conversion.

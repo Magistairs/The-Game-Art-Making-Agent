@@ -5,8 +5,6 @@ description: Use when making seamless ground textures such as grass or sand from
 
 # Ground tiles through agy
 
-Use relevant project skills and conventions. Keep required checks, flag conflicts and never call back into the invoking skill.
-
 One agy image holds several materials, which saves quota. A script cuts it, makes each
 square wrap and checks its seam. A crop of a painted scene does not work: its light and its
 features show in the repeat. Transitions between materials (sand to water) are not made
@@ -55,8 +53,9 @@ Not pixel art.
 
 ## 2. Run agy
 
-Run [agy-sprite](../agy-sprite/SKILL.md) step 4 with `<set>` as `<name>`, and stop as its
-**When to stop** says. Keep the image as `<set>.png` or `<set>.jpg`, with its real extension.
+Run [step 4 of agy-sprite](../agy-sprite/SKILL.md#4-run-agy-headless) with `<set>` as
+`<name>` and follow its [stop rules](../agy-sprite/SKILL.md#when-to-stop).
+Keep the image as `<set>.png` or `<set>.jpg`, with its real extension.
 Check by eye that it holds the grid you asked for: the script cuts equal cells.
 
 ## 3. Cut the tiles
