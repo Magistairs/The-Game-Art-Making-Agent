@@ -5,8 +5,7 @@ description: Use when animating a side-view character from separate rigid parts 
 
 # Rigged animation
 
-Apply the project's relevant skills once, including code and naming rules.
-Keep required checks. Stop on conflicts or missing prerequisites.
+Use relevant project skills and conventions. Keep required checks, flag conflicts and never call back into the invoking skill.
 
 One base drawing of the parts + a rig file + a pose file + the project's palette = one sprite
 strip. Running it again gives the same file.

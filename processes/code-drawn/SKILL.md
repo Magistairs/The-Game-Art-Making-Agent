@@ -5,8 +5,7 @@ description: Use when drawing replayable PNG sprites, icons, UI, effects or back
 
 # Code-drawn art
 
-Apply the project's relevant skills once, including code and naming rules.
-Keep required checks. Stop on conflicts or missing prerequisites.
+Use relevant project skills and conventions. Keep required checks, flag conflicts and never call back into the invoking skill.
 
 One asset = one drawing script + the project's palette file = one PNG. Running it again
 gives the same file.
@@ -458,7 +457,7 @@ or unusable input is `failed`.
   `rig` skill. A strip without a recipe is not listed: run `rig.py` on it once more.
 
 The batch does not touch sprites made with agy: recolour the pixel art ones with
-[agy-sprite](../agy-sprite/SKILL.md)'s `recolour.py`.
+[`recolour.py`](../agy-sprite/recolour.md).
 
 Commit the batch command with the project (for instance in its README), as the place of a
 transition set's own command.

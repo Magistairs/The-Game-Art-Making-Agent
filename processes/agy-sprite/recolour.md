@@ -4,8 +4,8 @@ When only colours of the palette changed, do not generate a pixel art sprite aga
 the user's quota and gives another drawing. Recolour it, without agy. It applies to a PNG, a sprite
 or a strip, whose pixels are all colours of the old palette, as `scripts/pixel_grid.py` writes it.
 It does not apply to images that are not pixel art, such as those `still.py` and `sheet.py` make:
-their gradients are not palette colours, so redo them as in [Recolour](recolour.md). Redo a pixel art sprite too when its
-drawing must change.
+their gradients are not palette colours. For those images or a change to the drawing,
+explain that a [redo](redo.md) uses quota and proceed only if requested.
 
 Get the palette as it was when the sprite was made, for instance `git show <commit>:<palette.json>`
 saved in a temporary file. Then, for each sprite (`python` on Windows):

@@ -5,8 +5,7 @@ description: Use when making seamless ground textures such as grass or sand from
 
 # Ground tiles through agy
 
-Apply the project's relevant skills once, including code and naming rules.
-Keep required checks. Stop on conflicts or missing prerequisites.
+Use relevant project skills and conventions. Keep required checks, flag conflicts and never call back into the invoking skill.
 
 One agy image holds several materials, which saves quota. A script cuts it, makes each
 square wrap and checks its seam. A crop of a painted scene does not work: its light and its

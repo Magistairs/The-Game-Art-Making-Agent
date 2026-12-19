@@ -105,6 +105,18 @@ class TestPlugin(unittest.TestCase):
         self.assertIn("#ff00ff", template)
         self.assertNotIn("Not verified yet", skill)
 
+    def test_sprite_guides_route_offline_work_and_failed_checks(self):
+        folder = ROOT / "processes/agy-sprite"
+        entry = (folder / "SKILL.md").read_text(encoding="utf-8")
+        for guide in folder.glob("*.md"):
+            if guide.name != "SKILL.md":
+                self.assertIn(f"]({guide.name})", entry)
+                self.assertNotIn(f"]({guide.name})", guide.read_text(encoding="utf-8"))
+        self.assertIn("](redo.md)", (folder / "recolour.md").read_text(encoding="utf-8"))
+        sheet = (folder / "sheet.md").read_text(encoding="utf-8")
+        self.assertNotIn("](recolour.md)", sheet)
+        self.assertNotIn("--view", sheet)
+
     def test_agy_sprite_reviews_the_motion_of_a_sheet(self):
         skill = (ROOT / "processes/agy-sprite/sheet.md").read_text(encoding="utf-8")
         self.assertIn('processes/setup/scripts/motion_sheet.py"', skill)

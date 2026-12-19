@@ -5,8 +5,7 @@ description: Use when blending two existing seamless ground tiles into a set of 
 
 # Transition tiles
 
-Apply the project's relevant skills once, including code and naming rules.
-Keep required checks. Stop on conflicts or missing prerequisites.
+Use relevant project skills and conventions. Keep required checks, flag conflicts and never call back into the invoking skill.
 
 A script builds the tiles where two grounds meet from the two tiles themselves: same pixels,
 so they match by construction. It needs Python 3.11+ and Pillow, and no other tool.

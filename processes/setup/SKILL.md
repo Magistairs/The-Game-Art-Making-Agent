@@ -5,8 +5,7 @@ description: Use when setting up game art, planning an asset kit, or fixing miss
 
 # Project setup
 
-Apply the project's relevant skills once, including code and naming rules.
-Keep required checks. Report conflicts and missing prerequisites.
+Use relevant project skills and conventions. Keep required checks, flag conflicts and never call back into the invoking skill.
 
 Writes the project's style document, palette file and style contract, says which processes
 can run, plans the asset kit and has the planned process make the first asset. It installs nothing: tell

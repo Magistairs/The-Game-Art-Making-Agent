@@ -5,11 +5,10 @@ description: Use when generating or redoing 2D sprites, walk cycles or object sh
 
 # Sprite generation through agy
 
-Apply the project's relevant skills once, including code and naming rules.
-Keep required checks. Stop on conflicts or missing prerequisites.
+Use relevant project skills and conventions. Keep required checks, flag conflicts and never call back into the invoking skill.
 
-For [recolouring](recolour.md) or [breathing](breathe.md) follow only that guide.
-Neither needs agy. For generation, read the matching additions before step 1:
+For [recolouring](recolour.md) or [breathing](breathe.md), start with that guide and skip agy.
+For generation, read the matching additions before step 1:
 [sprite sheet or walk](sheet.md), [multiple objects](objects.md), [pixel art](pixel.md),
 [redo](redo.md). For an ordinary still use just the steps here.
 

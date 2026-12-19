@@ -88,7 +88,7 @@ Without a guide, leave `--columns` out, and give `--block <LOW>-<HIGH>` in place
 agy did not keep the canvas you asked for: the size range of a drawn block in image pixels, read
 on the image (one pixel of the outline), such as `8-10`. Then run `check_asset.py` as in step 5.
 
-**Sprite sheet.** Read [Sprite sheet](sheet.md) for the checks and commands below. Run `sheet.py` as above, but to a temporary folder: only its checks count here.
+**Sprite sheet.** Read [Sprite sheet](sheet.md) for the checks and commands below. Run its `sheet.py` command, but to a temporary folder: only its checks count here.
 Then write the strip from the sheet itself:
 
 ```
@@ -103,13 +103,13 @@ next to it, with your numbers:
 {"image": "<name>-strip.png", "frames": 4, "frameWidth": 48, "frameHeight": 64, "frameMs": 150}
 ```
 
-Steady a front or back walk as above. When its outline has one colour and changes thickness between
+Steady a front or back walk as in the sheet guide. When its outline has one colour and changes thickness between
 frames, add `--outline <palette.json> <entry>`, with the palette entry of that colour: it removes the
 old outline, up to 2 pixels thick, and draws one of 1 pixel around every frame. An outline in several
 shades would get a second line around it: leave the option out. Pass the same option for the front and
 the back.
 
-Check the strip and review its motion as above (the strip is at the game's size: there is no
+Check the strip and review its motion as in the sheet guide (the strip is at the game's size: there is no
 `-x1.png`). Also run `check_frames.py`, which does apply here, and treat a defect as a failed
 check:
 

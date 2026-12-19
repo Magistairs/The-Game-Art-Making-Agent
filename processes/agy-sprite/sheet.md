@@ -97,7 +97,7 @@ place one head on, and a fixed head would look stuck on.
 python3 "${CLAUDE_PLUGIN_ROOT}/processes/setup/scripts/check_asset.py" <contract.json> <asset folder>/<name>-strip.png --kind <kind>
 ```
 
-Commit only when every strip exits 0; else stop as in [Recolour](recolour.md).
+Commit only when every strip exits 0. Otherwise follow the failed check instructions below.
 
 Keying takes purple and pink close to the silhouette for background colour, and no check
 sees it: when the palette has such colours, compare the frames with the sheet before you
