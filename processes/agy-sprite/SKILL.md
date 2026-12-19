@@ -1,6 +1,6 @@
 ---
 name: agy-sprite
-description: Generate 2D sprites, walks or object sheets with agy, including pixel art. Recolour or animate breathing offline.
+description: Use when generating or redoing 2D sprites, walk cycles or object sheets with agy, including pixel art, or recolouring a sprite or adding a breathing loop offline.
 ---
 
 # Sprite generation through agy

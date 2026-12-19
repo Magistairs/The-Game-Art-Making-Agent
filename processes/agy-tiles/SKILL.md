@@ -1,6 +1,6 @@
 ---
 name: agy-tiles
-description: Generate seamless non-pixel ground textures from one agy image. For transitions use transition-tiles.
+description: Use when making seamless ground textures such as grass or sand from an agy image. For non-pixel art only. Use transition-tiles for edges between materials.
 ---
 
 # Ground tiles through agy

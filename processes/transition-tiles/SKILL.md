@@ -1,6 +1,6 @@
 ---
 name: transition-tiles
-description: Build 16 corner transitions from two seamless ground tiles, including pixel art. No agy.
+description: Use when blending two existing seamless ground tiles into a set of 16 corner transitions, including pixel art. No agy needed.
 ---
 
 # Transition tiles

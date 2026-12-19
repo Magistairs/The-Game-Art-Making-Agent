@@ -1,6 +1,6 @@
 ---
 name: code-drawn
-description: Draw replayable 2D PNG sprites, icons, effects, UI or backgrounds with Pillow, including pixel art. No agy.
+description: Use when drawing replayable PNG sprites, icons, UI, effects or backgrounds in code with Pillow, including pixel art without agy.
 ---
 
 # Code-drawn art

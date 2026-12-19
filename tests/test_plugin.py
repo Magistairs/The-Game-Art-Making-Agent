@@ -37,6 +37,11 @@ class TestPlugin(unittest.TestCase):
     def test_processes_are_loaded_as_skills(self):
         self.assertIn("./processes/", manifest("plugin.json")["skills"])
 
+    def test_descriptions_lead_with_the_trigger(self):
+        for skill in (ROOT / "processes").glob("*/SKILL.md"):
+            self.assertRegex(skill.read_text(encoding="utf-8").split("---")[1],
+                             r"(?m)^description: Use when .{1,291}$", skill)
+
     def test_setup_skill_and_declaration_are_found(self):
         folder = ROOT / "processes" / "setup"
         skill = (folder / "SKILL.md").read_text(encoding="utf-8")

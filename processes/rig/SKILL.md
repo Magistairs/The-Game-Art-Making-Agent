@@ -1,6 +1,6 @@
 ---
 name: rig
-description: Animate a side-view character from rigid parts and pivots, offline. Use for cutout walks and attacks.
+description: Use when animating a side-view character from separate rigid parts with pivots, such as a cutout walk or attack. Works offline.
 ---
 
 # Rigged animation
