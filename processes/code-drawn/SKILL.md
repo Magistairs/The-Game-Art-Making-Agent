@@ -1,9 +1,12 @@
 ---
 name: code-drawn
-description: Draw a 2D game asset (sprite, icon, UI element, effect, background) as a PNG with a committed Pillow drawing script, from the project's style document and palette, in flat shapes, simple illustration or pixel art. Free, unattended, replayable. Not for SVG.
+description: Draw replayable 2D PNG sprites, icons, effects, UI or backgrounds with Pillow, including pixel art. No agy.
 ---
 
 # Code-drawn art
+
+Apply the project's relevant skills once, including code and naming rules.
+Keep required checks. Stop on conflicts or missing prerequisites.
 
 One asset = one drawing script + the project's palette file = one PNG. Running it again
 gives the same file.
@@ -27,7 +30,7 @@ gives the same file.
 5. When a reference image is given, list its details (clothes, straps, face, materials) and draw
    each one the grid can hold: do not simplify the subject unless the style document asks.
 6. A pixel-art sprite (a character, a building) can be made in two ways: here, exact, free and
-   replayed from a script; or by [agy-sprite](../agy-sprite/SKILL.md#pixel-art), with a richer
+   replayed from a script; or by [agy-sprite](../agy-sprite/pixel.md), with a richer
    look, agy quota and a committed image. When the project has not chosen, give the user both and
    let them choose; with no user to ask, go on here.
 

@@ -1,9 +1,12 @@
 ---
 name: agy-tiles
-description: Make seamless ground tile textures (grass, sand, water...) from one agy image of a grid of flat-lit materials, then a script that cuts and wraps them. Not pixel art, not transition or autotile tiles. Uses agy's quota.
+description: Generate seamless non-pixel ground textures from one agy image. For transitions use transition-tiles.
 ---
 
 # Ground tiles through agy
+
+Apply the project's relevant skills once, including code and naming rules.
+Keep required checks. Stop on conflicts or missing prerequisites.
 
 One agy image holds several materials, which saves quota. A script cuts it, makes each
 square wrap and checks its seam. A crop of a painted scene does not work: its light and its

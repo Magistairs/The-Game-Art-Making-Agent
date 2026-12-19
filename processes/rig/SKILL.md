@@ -1,9 +1,12 @@
 ---
 name: rig
-description: Animate one drawn 2D character by cutting it into rigid parts with pivots and posing them per frame (a walk, an attack), when it is seen from one side and made of small parts. Free, unattended, replayable. One option, never the default - many styles need sheets drawn frame by frame.
+description: Animate a side-view character from rigid parts and pivots, offline. Use for cutout walks and attacks.
 ---
 
 # Rigged animation
+
+Apply the project's relevant skills once, including code and naming rules.
+Keep required checks. Stop on conflicts or missing prerequisites.
 
 One base drawing of the parts + a rig file + a pose file + the project's palette = one sprite
 strip. Running it again gives the same file.

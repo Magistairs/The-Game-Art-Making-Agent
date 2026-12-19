@@ -68,6 +68,22 @@ class TestPlugin(unittest.TestCase):
         self.assertLess(step.index("asset_data.py"), step.index("kit_check.py"))
         self.assertLess(step.index("kit_check.py"), step.index("scene.py"))
 
+    def test_sprite_guides_keep_their_scripts_available_to_unattended_hosts(self):
+        folder = ROOT / "processes/agy-sprite"
+        entry = (folder / "SKILL.md").read_text(encoding="utf-8")
+        declared = json.loads((ROOT / "runnable-scripts.json").read_text(encoding="utf-8"))["scripts"]
+        referenced = set()
+        for guide in folder.glob("*.md"):
+            if guide.name == "SKILL.md":
+                continue
+            self.assertIn(f"]({guide.name})", entry)
+            referenced.update(re.findall(r'\$\{CLAUDE_PLUGIN_ROOT\}/([^"]+\.py)"',
+                                         guide.read_text(encoding="utf-8")))
+        direct = set(re.findall(r'\$\{CLAUDE_PLUGIN_ROOT\}/([^"]+\.py)"', entry))
+        self.assertEqual(set(declared), referenced - direct)
+        for script in declared:
+            self.assertTrue((ROOT / script).is_file(), script)
+
     def test_agy_sprite_links_to_readme_process_requirements(self):
         skill = (ROOT / "processes/agy-sprite/SKILL.md").read_text(encoding="utf-8")
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -85,7 +101,7 @@ class TestPlugin(unittest.TestCase):
         self.assertNotIn("Not verified yet", skill)
 
     def test_agy_sprite_reviews_the_motion_of_a_sheet(self):
-        skill = (ROOT / "processes/agy-sprite/SKILL.md").read_text(encoding="utf-8")
+        skill = (ROOT / "processes/agy-sprite/sheet.md").read_text(encoding="utf-8")
         self.assertIn('processes/setup/scripts/motion_sheet.py"', skill)
         self.assertIn("](../code-drawn/motion-checklist.md)", skill)
         self.assertTrue((ROOT / "processes/code-drawn/motion-checklist.md").is_file())

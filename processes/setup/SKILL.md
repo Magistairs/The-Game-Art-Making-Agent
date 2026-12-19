@@ -1,9 +1,12 @@
 ---
 name: setup
-description: Set up a project for the art processes - write its own style document, palette file and style contract with the user, check the prerequisites (Python, Pillow, agy), plan its asset kit from the game design and make the first asset. Use for a new project, to plan its assets, or when a process fails on a missing style document, palette, style contract or tool.
+description: Set up art direction, palette, style contract and first asset. Use to plan an asset kit or check missing tools.
 ---
 
 # Project setup
+
+Apply the project's relevant skills once, including code and naming rules.
+Keep required checks. Report conflicts and missing prerequisites.
 
 Writes the project's style document, palette file and style contract, says which processes
 can run, plans the asset kit and has the planned process make the first asset. It installs nothing: tell
@@ -41,7 +44,7 @@ Ask first only what the first asset needs:
 - The camera view: side, top-down or three-quarter. `three-quarter` includes a top-down view
   whose buildings are seen strictly from the front.
 - Whether the game is pixel art. If it is, say that its characters and buildings can be made in two
-  ways, chosen per asset in step 5: [agy-sprite](../agy-sprite/SKILL.md#pixel-art) (richer look,
+  ways, chosen per asset in step 5: [agy-sprite](../agy-sprite/pixel.md) (richer look,
   agy quota, committed image) or [code-drawn](../code-drawn/SKILL.md#pixel-art) (exact, free,
   replayed from a script).
 - The colours and the role of each. With shading, include the shade and light colours; for

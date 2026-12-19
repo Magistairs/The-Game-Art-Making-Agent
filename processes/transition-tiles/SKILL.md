@@ -1,9 +1,12 @@
 ---
 name: transition-tiles
-description: Build by script the 16 transition tiles of a corner-based set (grass against sand...) from two existing seamless ground tiles of a top-down or 3/4 map, code-drawn pixel art included. Free, unattended, replayable, no agy. It makes no ground tile itself.
+description: Build 16 corner transitions from two seamless ground tiles, including pixel art. No agy.
 ---
 
 # Transition tiles
+
+Apply the project's relevant skills once, including code and naming rules.
+Keep required checks. Stop on conflicts or missing prerequisites.
 
 A script builds the tiles where two grounds meet from the two tiles themselves: same pixels,
 so they match by construction. It needs Python 3.11+ and Pillow, and no other tool.

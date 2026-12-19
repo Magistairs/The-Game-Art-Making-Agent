@@ -151,7 +151,7 @@ class TestAgyPose(unittest.TestCase):
             self.assertFalse((self.folder / "six.png").exists())
 
     def test_skill_gives_the_guide_to_agy_for_layout_and_poses_only(self):
-        skill = (ROOT / "processes/agy-sprite/SKILL.md").read_text(encoding="utf-8")
+        skill = (ROOT / "processes/agy-sprite/sheet.md").read_text(encoding="utf-8")
         self.assertIn("scripts/pose.py", skill)
         prompt = " ".join(skill.split("```text\nPose guide")[1].split("```")[0].split())
         self.assertIn("Copy its layout and poses only", prompt)
